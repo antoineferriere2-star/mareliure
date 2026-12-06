@@ -8,7 +8,7 @@ import { PARTNER_FAQ } from "@/marketplace/pages/landing/partnersContent";
 
 const TITLE = "Ma Reliure pour les relieurs — Devis, ouvrages et facturation";
 const DESCRIPTION =
-  "Devis, ouvrages, clients, factures et page vitrine pour les relieurs et restaurateurs : 15 € HT par mois pour les nouveaux ateliers. Paiement en ligne facultatif.";
+  "Devis, ouvrages, clients, factures et page vitrine pour les relieurs et restaurateurs : 19,90 € HT par mois, essai gratuit de 14 jours sans carte.";
 
 export const Route = createFileRoute("/partenaires-relieurs")({
   head: () => ({
