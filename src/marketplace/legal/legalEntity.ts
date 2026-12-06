@@ -65,7 +65,7 @@ export const MARELIURE_PROVIDERS = {
 export const SUMMARY_LINK_VALIDITY_DAYS = 90;
 
 /** La date affichée en tête des pages légales, au format ISO. À changer à chaque révision. */
-export const LEGAL_PAGES_UPDATED_AT = "2026-09-10";
+export const LEGAL_PAGES_UPDATED_AT = "2026-12-06";
 
 /**
  * Marque une clause de CGV qui énonce une position juridique — délai de
