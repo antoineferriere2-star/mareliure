@@ -38,10 +38,13 @@ describe("l'offre atelier", () => {
     }
   });
 
-  it("les CGV des deux marques disent que la marque choisit l'atelier, que le client accepte le devis et qui facture", () => {
+  it("les pages françaises disent que l'atelier est seul vendeur et qu'Oppe n'encaisse rien", () => {
     const legal = read("src/marketplace/pages/legal/LegalPages.tsx");
-    for (const needle of ["vous ne le choisissez pas lors de votre commande", "you do not choose it when you order", "Vous l'acceptez expressément", "You accept it expressly", "L'atelier qui réalise le travail ne vous facture rien", "does not invoice you: it invoices"]) {
+    for (const needle of ["Chaque atelier est seul vendeur", "n'encaisse aucun paiement", "ne vend plus de prestation au client final", "l'atelier est responsable de vos données"]) {
       expect(legal).toContain(needle);
+    }
+    for (const gone of ["vous ne le choisissez pas lors de votre commande", "Vous l'acceptez expressément", "L'atelier qui réalise le travail ne vous facture rien", "Transport aller-retour (option)"]) {
+      expect(legal).not.toContain(gone);
     }
   });
 });

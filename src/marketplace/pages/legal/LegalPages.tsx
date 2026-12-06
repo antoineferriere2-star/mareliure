@@ -52,7 +52,7 @@ const LEGAL_PAGES_FR = [
   { href: "/mentions-legales", label: "mentions légales" },
   { href: "/confidentialite", label: "confidentialité" },
   { href: "/conditions", label: "conditions d'utilisation" },
-  { href: "/conditions-generales-de-vente", label: "conditions générales de vente" },
+  { href: "/conditions-generales-de-vente", label: "conditions de vente" },
 ] as const;
 
 /**
@@ -133,31 +133,44 @@ function LegalLayout({
 }
 
 // ---------------------------------------------------------------------------
-// Confidentialité
+// Confidentialité — deux volets (pivot du 22 novembre 2026)
 // ---------------------------------------------------------------------------
 
 const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "Qui est responsable de vos données",
     body: [
+      `Ma Reliure est un outil de devis, de facturation et de suivi de clientèle pour les ateliers de reliure et de restauration, édité par ${MARELIURE_PUBLISHER.name}. Deux situations se distinguent.`,
+      "Si vous avez écrit à un atelier, ou visité le site : lorsque vous envoyez une demande de projet à un atelier, l'atelier est responsable de vos données et décide de ce qu'il en fait. Oppe les traite pour son compte et sur ses instructions, uniquement pour faire fonctionner l'outil. Pour la mesure de fréquentation du site et la sécurité du service, Oppe est responsable du traitement.",
+      "Si vous êtes un atelier : Oppe est responsable du traitement des données de votre compte, de votre abonnement et de votre usage de l'outil.",
       <>
-        Ma Reliure est un service édité par {MARELIURE_PUBLISHER.name}, responsable du traitement
-        des données décrites ici. Son identité complète figure dans les{" "}
+        L'identité complète d'Oppe figure dans les{" "}
         <a href="/mentions-legales" className="mr-link">
           mentions légales
         </a>
-        .
-      </>,
-      <>
-        Pour toute question ou demande : <Mail />.
+        . Pour toute question ou demande : <Mail />.
       </>,
     ],
   },
   {
-    heading: "Les informations que vous nous confiez",
+    heading: "Vous avez écrit à un atelier : ce que vous transmettez",
     body: [
-      "En présentant votre livre : ce que vous décrivez de l'ouvrage et du projet — titre, auteur, nature, dimensions, état, travaux souhaités, valeur et budget indicatifs, délai —, les photos que vous ajoutez, et vos coordonnées : nom, adresse e-mail, téléphone, code postal et ville.",
+      "Ce que vous décrivez de l'ouvrage et du projet — titre, auteur, nature, dimensions, état, travaux souhaités, valeur et budget indicatifs, délai —, les photos que vous ajoutez, et vos coordonnées : nom, adresse e-mail, téléphone, code postal et ville.",
       "Si vous créez un compte client : votre adresse e-mail et les informations nécessaires à la connexion.",
+    ],
+  },
+  {
+    heading: "Pourquoi, et sur quelle base",
+    body: [
+      "Permettre à l'atelier de répondre à votre demande, de chiffrer le travail et de vous suivre ; vous envoyer le récapitulatif de votre demande ; protéger le service contre les abus ; mesurer, de façon agrégée, l'usage du site.",
+      "La base est votre consentement, recueilli avant l'envoi de votre demande, et les échanges précontractuels menés à votre demande. Vous pouvez retirer votre consentement à tout moment, sans effet sur ce qui a été fait avant ce retrait.",
+    ],
+  },
+  {
+    heading: "Qui y a accès",
+    body: [
+      "L'atelier destinataire et son équipe ; l'équipe technique d'Oppe, pour le support et la sécurité. Oppe ne transmet votre demande à aucun autre atelier. Vos données ne sont ni vendues ni louées.",
+      "Les photos de votre livre ne sont jamais publiées par Oppe. Un atelier ne peut publier une réalisation qu'avec votre accord.",
     ],
   },
   {
@@ -168,44 +181,34 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     ],
   },
   {
-    heading: "Pourquoi nous les utilisons",
+    heading: "Vous êtes un atelier : vos données",
     body: [
-      "Étudier votre projet, en établir le prix, sélectionner l'atelier dont le savoir-faire lui correspond, vous répondre et suivre le travail ; vous envoyer le récapitulatif de votre projet ; protéger le service contre les abus ; comprendre, de façon agrégée, comment le site est utilisé.",
-    ],
-  },
-  {
-    heading: "Sur quelle base",
-    body: [
-      "Votre consentement, recueilli avant l'envoi de votre projet, et les échanges précontractuels menés à votre demande. Vous pouvez retirer votre consentement à tout moment, sans effet sur ce qui a été fait avant ce retrait.",
-    ],
-  },
-  {
-    heading: "Qui y a accès",
-    body: [
-      "L'équipe Ma Reliure. Les ateliers partenaires sollicités pour évaluer le travail reçoivent la description du projet et ses photos, sans vos coordonnées. Seul l'atelier retenu pour réaliser votre projet reçoit vos coordonnées.",
-      "Vos données ne sont ni vendues ni louées. Les photos de votre livre ne sont jamais publiées.",
+      "Identité et coordonnées professionnelles, informations légales (SIRET, adresse, numéro de TVA), identifiants de connexion, journaux d'usage, données de facturation de l'abonnement et contenus de votre vitrine.",
+      "Elles servent à exécuter le contrat d'abonnement, à facturer et respecter les obligations comptables, à assurer la sécurité et prévenir la fraude, à améliorer le service (intérêt légitime) et à vous adresser les messages liés à votre compte. Elles sont conservées pendant l'abonnement, puis selon les durées légales applicables aux données comptables ; les autres durées sont en cours de fixation.",
+      "Pour les données de vos propres clients, vous êtes responsable du traitement et Oppe est votre sous-traitant : vous garantissez la licéité de la collecte, informez vos clients (cette page peut y servir) et recueillez les consentements nécessaires, notamment avant de publier une photo. À la fin de l'abonnement, ces données sont supprimées ou restituées selon vos instructions.",
     ],
   },
   {
     heading: "Nos prestataires",
     body: [
       `L'application est hébergée par ${MARELIURE_PROVIDERS.webHost.name}. La base de données et les photos sont hébergées par ${MARELIURE_PROVIDERS.dataHost.name}, dans une région de l'${MARELIURE_PROVIDERS.dataHost.region}.`,
-      `Les e-mails, dont le récapitulatif de votre projet, sont envoyés par le service de messagerie de ${MARELIURE_PROVIDERS.email.name}, depuis une adresse du domaine ${MARELIURE_PROVIDERS.email.senderDomain}.`,
-      `Lorsque vous ajoutez une photo d'inspiration, elle est analysée par un modèle d'intelligence artificielle via ${MARELIURE_PROVIDERS.ai.name} ; certaines analyses internes d'un dossier y recourent aussi. L'intelligence artificielle ne fixe jamais le prix d'un projet.`,
+      `Les e-mails, dont le récapitulatif de votre demande, sont envoyés par le service de messagerie de ${MARELIURE_PROVIDERS.email.name}, depuis une adresse du domaine ${MARELIURE_PROVIDERS.email.senderDomain}.`,
+      `Lorsque vous ajoutez une photo, elle peut être analysée par un modèle d'intelligence artificielle via ${MARELIURE_PROVIDERS.ai.name} ; certaines analyses internes y recourent aussi. L'intelligence artificielle ne décide jamais d'un prix : l'atelier relit et valide tout avant envoi.`,
+      "Le paiement de l'abonnement d'un atelier est assuré par Stripe, lorsque l'abonnement payant est ouvert. Oppe n'encaisse aucun paiement des clients des ateliers.",
       "Certains de ces prestataires sont établis hors de l'Union européenne. La liste détaillée des sous-traitants et des garanties encadrant d'éventuels transferts sera publiée sur cette page.",
     ],
   },
   {
     heading: "Combien de temps nous les conservons",
     body: [
-      `Le lien vers le récapitulatif de votre projet reste valable ${SUMMARY_LINK_VALIDITY_DAYS} jours.`,
-      "Les informations de votre projet sont conservées le temps de son étude et de son suivi. Les durées de conservation définitives sont en cours de fixation et seront indiquées ici. Vous pouvez demander la suppression de vos données à tout moment.",
+      `Le lien vers le récapitulatif de votre demande reste valable ${SUMMARY_LINK_VALIDITY_DAYS} jours.`,
+      "Vos informations sont conservées par l'atelier le temps de la relation commerciale, puis selon ses obligations légales. Les durées définitives sont en cours de fixation et seront indiquées ici. Vous pouvez demander la suppression de vos données à tout moment.",
     ],
   },
   {
     heading: "Ce que le site enregistre dans votre navigateur",
     body: [
-      "Un identifiant de session, pour que vous retrouviez un projet interrompu — « Présenter un autre projet » l'efface ; un identifiant de visite, effacé à la fermeture de l'onglet, pour la mesure de fréquentation ; et, si vous avez un compte, les informations de connexion.",
+      "Un identifiant de session, pour que vous retrouviez une demande interrompue — « Envoyer une autre demande » l'efface ; un identifiant de visite, effacé à la fermeture de l'onglet, pour la mesure de fréquentation ; et, si vous avez un compte, les informations de connexion.",
       "Aucun cookie publicitaire ni de mesure d'audience tierce n'est utilisé.",
     ],
   },
@@ -214,7 +217,8 @@ const PRIVACY_SECTIONS: LegalSection[] = [
     body: [
       "Vous pouvez accéder à vos données, les rectifier, les faire effacer, en limiter le traitement, vous y opposer, en recevoir une copie dans un format réutilisable, retirer votre consentement et définir des directives sur leur sort après votre décès.",
       <>
-        Écrivez-nous à <Mail />. Vous pouvez aussi adresser une réclamation à la CNIL,{" "}
+        Si vous avez écrit à un atelier, adressez-vous d'abord à lui ; vous pouvez aussi écrire à{" "}
+        <Mail />, qui transmettra. Vous pouvez adresser une réclamation à la CNIL,{" "}
         <a href="https://www.cnil.fr" className="mr-link" rel="noreferrer" target="_blank">
           www.cnil.fr
         </a>
@@ -232,7 +236,7 @@ export function ConfidentialitePage() {
       eyebrow="Informations légales"
       updatedLabel={`Dernière mise à jour : ${formatLegalPagesUpdatedAt("fr-FR")}`}
       seeAlso="Voir aussi :"
-      intro="Ce que nous faisons des informations que vous nous confiez en présentant votre livre, et comment garder la main dessus."
+      intro="Qui est responsable de vos données selon que vous avez écrit à un atelier ou que vous en êtes un, et comment garder la main dessus."
       sections={PRIVACY_SECTIONS}
     />
   );
@@ -246,23 +250,31 @@ const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: "Objet",
     body: [
-      `Ces conditions encadrent l'accès au site Ma Reliure et l'utilisation de son service de présentation de projet. Le site est édité par ${MARELIURE_PUBLISHER.name}.`,
+      `Ces conditions encadrent l'accès au site Ma Reliure, édité par ${MARELIURE_PUBLISHER.name}. Les mentions légales figurent sur le site.`,
     ],
   },
   {
-    heading: "Le service",
+    heading: "Deux usages du site",
     body: [
-      "Vous pouvez présenter un livre et décrire un projet — réparation, restauration, reliure, embellissement, transformation ou protection — gratuitement et sans engagement. Ma Reliure étudie le travail à réaliser, peut vous proposer un prix et confie le projet à un atelier artisanal indépendant dont le savoir-faire lui correspond.",
-    ],
-  },
-  {
-    heading: "Aucun engagement à ce stade",
-    body: [
-      "L'envoi d'un projet ne constitue ni une commande, ni une acceptation. Un prix ne devient ferme qu'une fois confirmé par Ma Reliure pour votre projet.",
       <>
-        La commande, le paiement et l'acheminement de votre livre sont régis par les{" "}
+        Atelier : il crée un compte et utilise l'outil selon les{" "}
+        <a href="/conditions-ateliers" className="mr-link">
+          conditions ateliers
+        </a>
+        .
+      </>,
+      "Visiteur d'un atelier : lorsque vous envoyez une demande de projet depuis le site ou le lien d'un atelier, vous vous adressez directement à cet atelier. L'atelier est seul vendeur : c'est lui qui répond, établit un devis et facture. Ma Reliure fournit l'outil qui transmet la demande ; elle n'est pas partie au contrat et n'encaisse aucun paiement.",
+    ],
+  },
+  {
+    heading: "Aucun engagement",
+    body: [
+      <>
+        L'envoi d'une demande de projet ne constitue ni une commande, ni une acceptation. Un prix
+        n'est ferme qu'une fois indiqué dans le devis de l'atelier, dont les conditions de vente
+        s'appliquent. Voir les{" "}
         <a href="/conditions-generales-de-vente" className="mr-link">
-          conditions générales de vente
+          conditions de vente
         </a>
         .
       </>,
@@ -271,13 +283,13 @@ const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: "Vos informations et vos photos",
     body: [
-      "Vous vous engagez à fournir des informations exactes et garantissez disposer des droits sur les photos que vous envoyez. Ces photos servent uniquement à étudier et suivre votre projet ; elles ne sont jamais publiées.",
+      "Vous ne transmettez que des informations exactes et des photos dont vous avez les droits. Les photos de votre livre ne sont jamais publiées par Ma Reliure ; un atelier ne peut publier une réalisation qu'avec votre accord.",
     ],
   },
   {
     heading: "Utilisation du site",
     body: [
-      "Le site ne doit pas être utilisé de façon abusive : envois automatisés, contenus illicites, tentative d'accès aux données d'autrui ou de perturbation du service.",
+      "Le site ne doit pas être utilisé de façon abusive : envois automatisés, contenus illicites, tentative d'accès aux comptes ou aux données d'autrui ou de perturbation du service.",
     ],
   },
   {
@@ -323,78 +335,40 @@ export function ConditionsPage() {
       eyebrow="Informations légales"
       updatedLabel={`Dernière mise à jour : ${formatLegalPagesUpdatedAt("fr-FR")}`}
       seeAlso="Voir aussi :"
-      intro="Ce que vous pouvez attendre du site, et ce qu'il n'engage pas encore."
+      intro="Ce que vous pouvez attendre du site, et qui est votre interlocuteur lorsque vous écrivez à un atelier."
       sections={TERMS_SECTIONS}
     />
   );
 }
 
 // ---------------------------------------------------------------------------
-// Conditions générales de vente (chantier GTM du 18 septembre 2026, §9)
-//
-// Publiées maintenant plutôt que "à venir" — voir LandingChrome.tsx. Deux
-// registres de contenu, marqués distinctement :
-// - Des faits : qui est partie au contrat, qui vend, qui exécute — tirés du
-//   modèle réel (OPPE vend, l'atelier exécute séparément, le client paie
-//   OPPE), jamais inventés.
-// - Des positions juridiques (rétractation, garanties, responsabilité,
-//   médiation) : formulations usuelles du secteur, explicitement marquées
-//   une mention de revue tant qu'un juriste ne les a pas validées pour OPPE.
+// Conditions de vente : l'atelier vend, Oppe ne vend plus rien au client final
+// (pivot du 22 novembre 2026). La page reste en ligne pour les commandes
+// antérieures et pour orienter les visiteurs.
 // ---------------------------------------------------------------------------
 
 const SALES_TERMS_SECTIONS_FR: LegalSection[] = [
   {
-    heading: "Objet et champ d'application",
+    heading: "Qui vend",
     body: [
-      `Les présentes conditions générales de vente encadrent la commande d'une prestation de reliure, réparation, restauration, embellissement, transformation ou protection de livre auprès de Ma Reliure, une fois un prix confirmé pour votre projet. Elles complètent, sans les remplacer, les conditions d'utilisation du site et sont soumises au droit français.`,
+      "Depuis le 22 novembre 2026, Ma Reliure ne vend plus de prestation au client final. Chaque atelier est seul vendeur : il fixe ses prix, ses délais et ses conditions, établit son devis et sa facture, et contracte directement avec vous.",
+      `${MARELIURE_PUBLISHER.name} fournit l'outil qui transmet votre demande à l'atelier. Elle n'est partie à aucun contrat entre l'atelier et vous, n'encaisse aucun paiement et ne prélève aucun frais sur le prix de la prestation.`,
     ],
   },
   {
-    heading: "Les parties au contrat",
+    heading: "Les conditions de vente applicables",
     body: [
-      `Votre contrat de vente se forme avec ${MARELIURE_PUBLISHER.name} ("Ma Reliure"), qui vend la prestation et reste votre interlocuteur pour la commande, le paiement, le suivi et le service après-vente.`,
-      "Ma Reliure choisit l'atelier artisanal qui réalise le travail sur votre livre : vous ne le choisissez pas lors de votre commande, et l'atelier retenu vous est présenté dans votre espace client. Cet atelier est un partenaire d'exécution indépendant, sélectionné pour son savoir-faire. Il n'est pas partie à votre contrat de vente : vous ne le payez pas directement, et c'est Ma Reliure qui reste responsable envers vous de la bonne exécution de la prestation vendue.",
+      "Les conditions de vente qui s'appliquent à votre commande sont celles de l'atelier, indiquées sur son devis ou sa page. Elles précisent notamment le prix, le paiement, le délai, la garantie, le transport éventuel, le droit de rétractation lorsqu'il s'applique et les modalités de réclamation.",
+      "Demandez-les à l'atelier avant d'accepter un devis. Le transport de votre livre, son assurance éventuelle et le choix du transporteur relèvent de l'atelier et de vous.",
     ],
   },
   {
-    heading: "Prix",
+    heading: "Commandes antérieures au 22 novembre 2026",
     body: [
-      "Le prix qui vous est proposé pour votre projet devient définitif au moment où vous le confirmez ; il correspond au prix affiché dans votre espace client au moment de la commande, toutes taxes comprises.",
-      "Le prix ne devient exigible qu'une fois votre commande passée selon les modalités décrites ci-dessous ; le paiement s'effectue par carte bancaire via notre prestataire de paiement, Stripe.",
-    ],
-  },
-  {
-    heading: "Commande, acceptation du devis et formation du contrat",
-    body: [
-      "Le devis que Ma Reliure vous adresse est établi sous la marque Ma Reliure ; il reprend la prestation, le prix toutes taxes comprises et le délai annoncé. Vous l'acceptez expressément, en cochant l'acceptation du devis et des présentes conditions, avant de payer. Cette acceptation est enregistrée avec la version des conditions affichée.",
-      "Le contrat de vente est formé lorsque vous avez accepté le devis et validé le paiement de votre commande. Vous recevez une confirmation de commande par e-mail.",
-    ],
-  },
-  {
-    heading: "Facturation",
-    body: [
-      "La facture de votre commande est émise par " + MARELIURE_PUBLISHER.name + " sous la marque Ma Reliure, à l'adresse de facturation que vous indiquez en acceptant le devis. Elle est disponible dans votre espace client. En cas de remboursement, un avoir est émis.",
-      "L'atelier qui réalise le travail ne vous facture rien : il facture " + MARELIURE_PUBLISHER.name + ".",
-    ],
-  },
-  {
-    heading: "Droit de rétractation",
-    body: [
-      "En tant que consommateur, vous disposez en principe d'un délai de 14 jours pour vous rétracter d'un achat conclu à distance, sans avoir à vous justifier.",
-    ],
-  },
-  {
-    heading: "Exécution de la prestation",
-    body: [
-      "Ma Reliure organise la prise en charge de votre livre et sa restitution une fois la prestation réalisée, selon les modalités indiquées dans votre espace client. Un retard d'exécution vous est signalé dès qu'il est connu.",
-    ],
-  },
-  {
-    heading: "Transport aller-retour (option)",
-    body: [
-      "Pour un livre courant, d'une valeur déclarée inférieure à 100 €, emballé dans un colis de 500 g et 35 × 25 × 8 cm au plus, entre deux adresses de France métropolitaine (hors Corse), votre proposition peut inclure une ligne distincte « Transport aller-retour » de 15 € TTC. Elle couvre l'étiquette aller, que nous vous remettons, et l'étiquette retour, que nous remettons à l'atelier. Hors de ce cadre, le transport fait l'objet d'une proposition distincte, ou vous choisissez de l'organiser vous-même ou de remettre le livre en main propre.",
-      "Ce forfait n'inclut aucune assurance. En cas de perte ou d'avarie, seule l'indemnisation prévue par le transporteur peut s'appliquer : pour Mondial Relay, 25 € par colis au plus, port compris, sur justificatif de valeur. Pour un livre confié pour travaux, aucune indemnisation n'est garantie. Les livres anciens, rares, uniques ou de plus grande valeur ne voyagent pas par ce forfait.",
-      "La livraison annoncée par le transporteur ne vaut pas réception : l'atelier confirme lui-même la réception physique et l'état du livre, photos à l'appui. En cas d'incident, nous ouvrons la réclamation auprès du transporteur dans ses délais (avarie : 3 jours ouvrés après livraison ; perte : 30 jours) et vous tenons informé dans votre espace client.",
+      <>
+        Une commande passée auprès de Ma Reliure avant cette date reste régie par les conditions
+        applicables à sa date. Vous pouvez les obtenir en écrivant à <Mail />.
+      </>,
     ],
   },
   {
@@ -412,7 +386,7 @@ const SALES_TERMS_SECTIONS_FR: LegalSection[] = [
   {
     heading: "Droit applicable et litiges",
     body: [
-      "Ces conditions sont soumises au droit français, sous réserve des dispositions plus protectrices dont vous bénéficiez en tant que consommateur dans votre pays de résidence.",
+      "Ces informations sont soumises au droit français, sous réserve des dispositions plus protectrices dont vous bénéficiez en tant que consommateur dans votre pays de résidence.",
       <>
         Pour toute question : <Mail />.
       </>,
@@ -424,15 +398,16 @@ export function ConditionsVentePage() {
   return (
     <LegalLayout
       path="/conditions-generales-de-vente"
-      title="Conditions générales de vente"
+      title="Conditions de vente"
       eyebrow="Informations légales"
       updatedLabel={`Dernière mise à jour : ${formatLegalPagesUpdatedAt("fr-FR")}`}
       seeAlso="Voir aussi :"
-      intro="Ce qui régit votre commande, à partir du moment où un prix est confirmé pour votre projet."
+      intro="Ma Reliure ne vend pas : c'est l'atelier auquel vous écrivez qui vend et dont les conditions s'appliquent."
       sections={SALES_TERMS_SECTIONS_FR}
     />
   );
 }
+
 
 // ---------------------------------------------------------------------------
 // Mentions légales
