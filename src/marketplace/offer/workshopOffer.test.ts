@@ -57,4 +57,10 @@ describe("l'offre atelier", () => {
       expect(legal).not.toContain(gone);
     }
   });
+
+  it("le prix de Fine Bindery est en euros dans les cinq langues, sans prix en dollars", () => {
+    const home = read("src/marketplace/i18n/locales/homeCopy.ts");
+    expect(home).not.toMatch(/19[.,]90 ?$|$ ?19[.,]90/);
+    expect(home.match(/19[.,]90 €|€19.90/g)?.length).toBeGreaterThanOrEqual(5);
+  });
 });

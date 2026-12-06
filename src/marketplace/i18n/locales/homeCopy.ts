@@ -6,7 +6,7 @@ import type { FineBinderyHomeCopy } from "./types";
  * qui oriente le propriétaire d'un livre vers un atelier.
  *
  * L'anglais est la référence. Le bloc « en pratique » illustre un principe, sans
- * document réel. Tarif unique publié le 25 novembre 2026 : 19,90 $ par mois, essai de 14 jours.
+ * document réel. Tarif unique : 19,90 € HT par mois (en euros, y compris pour Fine Bindery ; décision du 6 décembre 2026), essai de 14 jours.
  */
 export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBinderyHomeCopy> = {
   en: {
@@ -36,7 +36,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       { title: "Payments and clients", body: "What has been paid, what is still due, and each client’s history." },
       { title: "Requests already structured", body: "A link to share: the client describes their book (project type, condition, dimensions, photos) and you receive a brief ready to quote." },
     ],
-    pricingEyebrow: "Pricing", pricingTitle: "One plan: $19.90 per month.",
+    pricingEyebrow: "Pricing", pricingTitle: "One plan: €19.90 per month (excl. VAT).",
     pricingBody: "14-day free trial, no credit card required. No commitment: cancel anytime.",
     pricingIncluded: ["Unlimited quotes and invoices","Simple CRM: clients, projects, history","A project intake link to share with your own clients","PDF export"],
     faqEyebrow: "Questions", faqTitle: "Before you start.",
@@ -75,7 +75,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       { title: "Les règlements et les clients", body: "Ce qui est réglé, ce qui reste dû, et l’historique de chaque client." },
       { title: "Des demandes déjà structurées", body: "Un lien à partager : le client décrit son livre (type de projet, état, dimensions, photos) et vous recevez une fiche prête à chiffrer." },
     ],
-    pricingEyebrow: "Tarifs", pricingTitle: "Un seul abonnement : 19,90 $ par mois.",
+    pricingEyebrow: "Tarifs", pricingTitle: "Un seul abonnement : 19,90 € HT par mois.",
     pricingBody: "Essai gratuit de 14 jours, sans carte bancaire. Sans engagement : résiliable à tout moment.",
     pricingIncluded: ["Devis et factures illimités","CRM simple : clients, projets, historique","Un lien de prise de projet à partager avec vos clients","Export PDF"],
     faqEyebrow: "Questions", faqTitle: "Avant de vous lancer.",
@@ -114,7 +114,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       { title: "Zahlungen und Kunden", body: "Was bezahlt ist, was noch offen ist, und die Historie jedes Kunden." },
       { title: "Bereits strukturierte Anfragen", body: "Ein Link zum Teilen: Der Kunde beschreibt sein Buch (Projektart, Zustand, Maße, Fotos), und Sie erhalten ein Dossier, das sofort kalkulierbar ist." },
     ],
-    pricingEyebrow: "Preise", pricingTitle: "Ein einziges Abo: 19,90 $ pro Monat.",
+    pricingEyebrow: "Preise", pricingTitle: "Ein einziges Abo: 19,90 € netto pro Monat.",
     pricingBody: "14 Tage kostenlos testen, ohne Kreditkarte. Keine Bindung: jederzeit kündbar.",
     pricingIncluded: ["Unbegrenzte Angebote und Rechnungen","Einfaches CRM: Kunden, Projekte, Verlauf","Ein Link zur Projektaufnahme für Ihre eigenen Kunden","PDF-Export"],
     faqEyebrow: "Fragen", faqTitle: "Bevor Sie starten.",
@@ -153,7 +153,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       { title: "Pagamenti e clienti", body: "Ciò che è stato pagato, ciò che resta da incassare e la storia di ogni cliente." },
       { title: "Richieste già strutturate", body: "Un link da condividere: il cliente descrive il suo libro (tipo di progetto, stato, dimensioni, foto) e voi ricevete una scheda pronta per il preventivo." },
     ],
-    pricingEyebrow: "Prezzi", pricingTitle: "Un solo abbonamento: 19,90 $ al mese.",
+    pricingEyebrow: "Prezzi", pricingTitle: "Un solo abbonamento: 19,90 € IVA esclusa al mese.",
     pricingBody: "Prova gratuita di 14 giorni, senza carta di credito. Nessun vincolo: disdicibile in qualsiasi momento.",
     pricingIncluded: ["Preventivi e fatture illimitati","CRM semplice: clienti, progetti, storico","Un link di raccolta del progetto da condividere con i vostri clienti","Esportazione PDF"],
     faqEyebrow: "Domande", faqTitle: "Prima di iniziare.",
@@ -192,7 +192,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       { title: "Cobros y clientes", body: "Lo que está pagado, lo que queda pendiente y el historial de cada cliente." },
       { title: "Solicitudes ya estructuradas", body: "Un enlace para compartir: el cliente describe su libro (tipo de proyecto, estado, dimensiones, fotos) y usted recibe una ficha lista para presupuestar." },
     ],
-    pricingEyebrow: "Precios", pricingTitle: "Una sola suscripción: 19,90 $ al mes.",
+    pricingEyebrow: "Precios", pricingTitle: "Una sola suscripción: 19,90 € sin IVA al mes.",
     pricingBody: "Prueba gratuita de 14 días, sin tarjeta. Sin permanencia: cancele cuando quiera.",
     pricingIncluded: ["Presupuestos y facturas ilimitados","CRM sencillo: clientes, proyectos, historial","Un enlace de toma de proyecto para compartir con sus propios clientes","Exportación a PDF"],
     faqEyebrow: "Preguntas", faqTitle: "Antes de empezar.",
