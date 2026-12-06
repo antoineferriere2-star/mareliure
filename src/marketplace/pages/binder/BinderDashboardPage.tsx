@@ -21,7 +21,6 @@ import {
   FilePenLine,
   FilePlus2,
   Inbox,
-  MessageSquare,
   ReceiptText,
 } from "lucide-react";
 import { getMyBinderProfile, listMyBinderCases } from "@/marketplace/services/marketplace.data.functions";
@@ -52,7 +51,6 @@ const FOCUS =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7a2230]/55 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f4efe6]";
 
 const KIND_ICONS: Record<AgendaKind, ComponentType<{ className?: string; "aria-hidden"?: "true" }>> = {
-  message: MessageSquare,
   request: Inbox,
   payment_overdue: CircleAlert,
   case_work: BookOpen,
@@ -122,9 +120,8 @@ export function BinderDashboardPage() {
 
       <section aria-labelledby="overview-heading">
         <h2 id="overview-heading" className="sr-only">{t.overview}</h2>
-        <ul className="grid grid-cols-2 gap-px overflow-hidden border border-[#cfc5b6] bg-[#cfc5b6] lg:grid-cols-5 [&>li:last-child]:col-span-2 lg:[&>li:last-child]:col-span-1">
+        <ul className="grid grid-cols-2 gap-px overflow-hidden border border-[#cfc5b6] bg-[#cfc5b6] lg:grid-cols-4">
           <SummaryTile t={t} to="/atelier/leads" query={cases} value={summary.newRequests} label={tiles.requests(summary.newRequests)} hint={tiles.requestsHint(summary.newRequests ?? 0)} urgent={Boolean(summary.newRequests)} />
-          <SummaryTile t={t} to="/atelier/messages" query={cases} value={summary.unreadMessages} label={tiles.messages(summary.unreadMessages)} hint={tiles.messagesHint(summary.unreadMessages ?? 0)} urgent={Boolean(summary.unreadMessages)} />
           <SummaryTile t={t} to="/atelier/devis" query={quotes} value={summary.sentQuotes} label={tiles.sent(summary.sentQuotes)} hint={tiles.sentHint(summary.quotesToFollowUp ?? 0)} urgent={Boolean(summary.quotesToFollowUp)} />
           <SummaryTile t={t} to="/atelier/ouvrages" query={works} value={summary.activeWorks} label={tiles.works(summary.activeWorks)} hint={tiles.worksHint} urgent={false} />
           <SummaryTile t={t} to="/atelier/factures" query={invoices} value={summary.awaitingPayment} label={tiles.payments(summary.awaitingPayment)} hint={tiles.paymentsHint(summary.overduePayments ?? 0)} urgent={Boolean(summary.overduePayments)} />
@@ -185,7 +182,7 @@ function SummaryTile({
   urgent,
 }: {
   t: DashboardCopy;
-  to: "/atelier/leads" | "/atelier/messages" | "/atelier/devis" | "/atelier/ouvrages" | "/atelier/factures";
+  to: "/atelier/leads" | "/atelier/devis" | "/atelier/ouvrages" | "/atelier/factures";
   query: UseQueryResult<unknown>;
   value: number | null;
   label: string;
@@ -313,15 +310,6 @@ function WorkshopSetup() {
     <section aria-labelledby="setup-heading" className="space-y-4">
       <BinderSectionTitle id="setup-heading" title={t.title} />
       <ul className="divide-y divide-[#d8d0c4] border border-[#cfc5b6] bg-[#fffdf8]">
-        <SetupRow
-          t={t}
-          title={t.access}
-          query={binder}
-          state={approved ? "ready" : "waiting"}
-          status={approved ? t.active : t.waiting}
-          detail={approved ? t.accessOn(brand) : t.accessOff(brand)}
-          onRetry={() => void binder.refetch()}
-        />
         <SetupRow
           t={t}
           title={t.billing}

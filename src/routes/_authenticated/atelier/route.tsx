@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { setInternalVisitor } from "@/build/analytics/internalVisitor";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, FileText, Globe2, House, Inbox, LibraryBig, Menu, MessageSquare, ReceiptText, Users } from "lucide-react";
+import { BookOpen, FileText, Globe2, House, Inbox, LibraryBig, Menu, ReceiptText, Users } from "lucide-react";
 import { SignOutButton } from "@/marketplace/pages/SignOutButton";
 import { getMyBinderProfile, listMyBinderCases } from "@/marketplace/services/marketplace.data.functions";
 import { NoWorkshopNotice } from "@/marketplace/pages/binder/NoWorkshopNotice";
@@ -17,7 +17,6 @@ export const Route = createFileRoute("/_authenticated/atelier")({ ssr: false, co
 const PRIMARY_NAV = [
   { to: "/atelier", key: "today", icon: House, exact: true },
   { to: "/atelier/leads", key: "projects", icon: Inbox, exact: false },
-  { to: "/atelier/messages", key: "messages", icon: MessageSquare, exact: false },
   { to: "/atelier/devis", key: "quotes", icon: FileText, exact: false },
 ] as const;
 const SECONDARY_NAV = [
@@ -57,8 +56,7 @@ function AtelierLayoutContent() {
   // Atelier de test : ce navigateur sort de la fréquentation et de l'entonnoir, comme avec ?interne=1.
   useEffect(() => { if (profile.data?.is_demo) setInternalVisitor(true); }, [profile.data?.is_demo]);
   const newCount = (cases.data ?? []).filter((row) => row.state === "offered" || row.state === "invited").length;
-  const unreadCount = (cases.data ?? []).reduce((total, row) => total + row.unreadCount, 0);
-  const badgeFor = (key: string) => key === "projects" ? newCount : key === "messages" ? unreadCount : 0;
+  const badgeFor = (key: string) => key === "projects" ? newCount : 0;
 
   return (
     <div className="min-h-screen bg-[#f4efe6] text-[#241a12] lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
@@ -104,7 +102,7 @@ function AtelierLayoutContent() {
         </main>
       </div>
 
-      <nav aria-label={copy.mobileNavigation} className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t border-[#cfc5b6] bg-[#fffdf8]/95 px-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur lg:hidden">
+      <nav aria-label={copy.mobileNavigation} className="fixed inset-x-0 bottom-0 z-50 grid grid-cols-4 border-t border-[#cfc5b6] bg-[#fffdf8]/95 px-1 pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1 backdrop-blur lg:hidden">
         {PRIMARY_NAV.map((item) => { const Icon = item.icon; return (
           <Link key={item.to} to={item.to} activeOptions={item.exact ? { exact: true } : undefined} className="relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-sm text-[0.65rem] font-medium text-[#74695d]" activeProps={{ className: "bg-[#f0e9df] text-[#5f1b27]" }}>
             <Icon aria-hidden="true" className="h-[1.1rem] w-[1.1rem]" />{copy[item.key]}{badgeFor(item.key) > 0 && <span className="absolute right-[23%] top-1.5 h-2 w-2 rounded-full bg-[#7a2230]" />}

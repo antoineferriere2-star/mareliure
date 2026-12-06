@@ -45,7 +45,6 @@ export type AgendaInvoice = {
 export type AgendaWork = { id: string; caseId?: string | null; status: string };
 
 export type AgendaKind =
-  | "message"
   | "request"
   | "payment_overdue"
   | "case_work"
@@ -57,7 +56,6 @@ export type AgendaKind =
   | "invoice_draft";
 
 export type AgendaLink =
-  | { to: "/atelier/messages/$conversationId"; params: { conversationId: string } }
   | { to: "/atelier/leads/$leadId"; params: { leadId: string } }
   | { to: "/atelier/devis/$quoteId"; params: { quoteId: string } }
   | { to: "/atelier/devis/$quoteId/modifier"; params: { quoteId: string } }
@@ -88,7 +86,6 @@ export type AgendaItem = {
 
 /** L'ordre de traitement : d'abord les personnes qui attendent une réponse, puis l'argent en retard, puis le reste. */
 const ORDER: readonly AgendaKind[] = [
-  "message",
   "request",
   "payment_overdue",
   "case_work",
@@ -139,17 +136,6 @@ export function buildAgenda(input: {
     if (isClosed(row)) continue;
     const project = { title: row.title || row.reference, reference: row.reference, clientName: row.clientName };
     const caseLink = { to: "/atelier/leads/$leadId", params: { leadId: row.caseId } } as const;
-    if (row.unreadCount > 0) {
-      items.push({
-        key: `message:${row.caseId}`,
-        kind: "message",
-        ...project,
-        unreadCount: row.unreadCount,
-        link: { to: "/atelier/messages/$conversationId", params: { conversationId: row.caseId } },
-        late: false,
-      });
-      continue;
-    }
     if (isNewRequest(row)) {
       items.push({ key: `request:${row.caseId}`, kind: "request", ...project, link: caseLink, late: false });
       continue;
@@ -204,7 +190,6 @@ export function summarize(input: {
   const { cases, quotes, invoices, works, today } = input;
   return {
     newRequests: cases ? cases.filter((row) => !isClosed(row) && isNewRequest(row)).length : null,
-    unreadMessages: cases ? cases.reduce((total, row) => total + row.unreadCount, 0) : null,
     sentQuotes: quotes ? quotes.filter((quote) => quote.status === "sent").length : null,
     quotesToFollowUp: quotes ? quotes.filter((quote) => quoteFollowUp(quote, today) !== null).length : null,
     activeWorks: works ? works.filter((work) => work.status === "active").length : null,
