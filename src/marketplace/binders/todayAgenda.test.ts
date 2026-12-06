@@ -57,10 +57,9 @@ describe("« À traiter maintenant »", () => {
     const items = agenda({
       quotes: [aQuote({ id: "draft" }), aQuote({ id: "accepted", status: "accepted" }), aQuote({ id: "expiring", status: "sent", validUntil: "2026-09-28" })],
       invoices: [anInvoice({ id: "late", dueDate: "2026-09-01" }), anInvoice({ id: "draft-invoice", status: "draft", number: "Brouillon" })],
-      cases: [aCase({ caseId: "selected" }), aCase({ caseId: "new", state: "offered" }), aCase({ caseId: "unread", unreadCount: 2 })],
+      cases: [aCase({ caseId: "selected" }), aCase({ caseId: "new", state: "offered" })],
     });
     expect(items.map((item) => item.kind)).toEqual([
-      "message",
       "request",
       "payment_overdue",
       "case_work",
@@ -71,10 +70,9 @@ describe("« À traiter maintenant »", () => {
     ]);
   });
 
-  it("un message non lu mène à la conversation, et ne double pas la ligne du dossier", () => {
+  it("un message non lu ne crée plus de ligne : la messagerie n'existe plus dans l'outil", () => {
     const items = agenda({ cases: [aCase({ unreadCount: 3 })] });
-    expect(items).toHaveLength(1);
-    expect(items[0]).toMatchObject({ kind: "message", unreadCount: 3, link: { to: "/atelier/messages/$conversationId", params: { conversationId: "case-1" } } });
+    expect(items.map((item) => item.kind)).not.toContain("message");
   });
 
   it("n'affiche pas le nom du client d'une demande que l'atelier n'a pas encore obtenue", () => {
@@ -139,19 +137,18 @@ describe("compteurs de synthèse", () => {
   it("sont des comptes de données réelles", () => {
     expect(
       summarize({
-        cases: [aCase({ caseId: "a", state: "offered" }), aCase({ caseId: "b", unreadCount: 2 }), aCase({ caseId: "c", unreadCount: 1 })],
+        cases: [aCase({ caseId: "a", state: "offered" })],
         quotes: [aQuote({ status: "sent", validUntil: "2026-09-26" }), aQuote({ status: "sent", validUntil: "2026-12-01" }), aQuote()],
         invoices: [anInvoice({ dueDate: "2026-09-01" }), anInvoice({ status: "deposit_paid" }), anInvoice({ status: "paid" }), anInvoice({ status: "credited" })],
         works: [aWork(), aWork({ id: "w2", status: "archived" })],
         today: TODAY,
       }),
-    ).toEqual({ newRequests: 1, unreadMessages: 3, sentQuotes: 2, quotesToFollowUp: 1, activeWorks: 1, awaitingPayment: 2, overduePayments: 1 });
+    ).toEqual({ newRequests: 1, sentQuotes: 2, quotesToFollowUp: 1, activeWorks: 1, awaitingPayment: 2, overduePayments: 1 });
   });
 
   it("une source indisponible vaut `null`, jamais zéro", () => {
     expect(summarize({ cases: null, quotes: null, invoices: null, works: null, today: TODAY })).toEqual({
       newRequests: null,
-      unreadMessages: null,
       sentQuotes: null,
       quotesToFollowUp: null,
       activeWorks: null,

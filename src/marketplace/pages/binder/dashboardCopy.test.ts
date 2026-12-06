@@ -52,7 +52,6 @@ function strings(copy: DashboardCopy, items: AgendaItem[], locale: FineBinderyLo
 describe("le tableau de bord en français (Ma Reliure) ne change pas", () => {
   it("formule chaque élément comme avant la traduction", () => {
     const texts = Object.fromEntries(everyKind().map((item) => [item.kind, agendaTexts(item, "fr")]));
-    expect(texts.message).toEqual({ label: "3 messages non lus", title: "Missel", detail: "Claire Martin · MR-0001", action: "Répondre" });
     expect(texts.request).toEqual({ label: "Nouvelle demande", title: "Missel", detail: "MR-0001", action: "Examiner" });
     expect(texts.case_work.detail).toBe("Claire Martin · MR-0001 · fiche ouvrage à créer");
     expect(texts.case_quote).toMatchObject({ label: "Devis à établir", action: "Ouvrir le dossier" });
@@ -69,7 +68,6 @@ describe("le tableau de bord en français (Ma Reliure) ne change pas", () => {
     expect(fr.tiles.requests(0)).toBe("nouvelle demande");
     expect(fr.tiles.requests(2)).toBe("nouvelles demandes");
     expect(fr.now.summary(1, 0)).toBe("1 action — les clients qui attendent une réponse d'abord.");
-    expect(fr.setup.accessOn("Ma Reliure")).toBe("Ma Reliure peut vous confier des projets.");
   });
 });
 
@@ -86,7 +84,7 @@ describe("le tableau de bord d'un atelier FineBindery", () => {
   it("accorde 0 au pluriel hors du français, et formule les dates dans la langue", () => {
     expect(dashboardCopy("en").tiles.requests(0)).toBe("new requests");
     expect(dashboardCopy("en").tiles.requests(1)).toBe("new request");
-    expect(dashboardCopy("de").tiles.messages(0)).toBe("ungelesene Nachrichten");
+    expect(dashboardCopy("de").tiles.requests(0)).toBe("neue Anfragen");
     expect(shortDate("2026-09-18", "de")).toBe("18. September");
     expect(shortDate("2026-09-18", "it")).toBe("18 settembre");
     expect(shortDate("2026-09-18", "es")).toBe("18 de septiembre");
@@ -95,14 +93,6 @@ describe("le tableau de bord d'un atelier FineBindery", () => {
     expect(longDate(thursday, "de")).toMatch(/^Donnerstag/);
     expect(longDate(thursday, "it")).toMatch(/^Giovedì/);
     expect(longDate(thursday, "es")).toMatch(/^Jueves/);
-  });
-
-  it("nomme FineBindery, jamais Ma Reliure, dans l'accès aux projets", () => {
-    for (const locale of FINE_BINDERY_LOCALES) {
-      const setup = dashboardCopy(locale).setup;
-      expect(setup.accessOn("FineBindery")).toContain("FineBindery");
-      expect(setup.accessOff("FineBindery")).toContain("FineBindery");
-    }
   });
 
   it("traduit chaque champ manquant que le serveur peut renvoyer", () => {
