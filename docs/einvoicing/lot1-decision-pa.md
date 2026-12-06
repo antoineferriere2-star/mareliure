@@ -26,13 +26,13 @@ Les statuts et les tarifs ci-dessous viennent du rapport de Codex et de sites ti
 | Travail déjà réalisé chez nous | Essais en bac à sable, PR #185 | Aucun | Aucun | Aucun |
 | Support et taille de l'équipe | Équipe réduite (source tierce) | À confirmer | À confirmer | À confirmer |
 
-**Hypothèse de coût pour un atelier type** : 100 factures par an ≈ 1 € de facturation à la facture chez Super PDP, plus les frais de vérification et le minimum annuel. Le coût n'est pas le facteur déterminant au prix de l'abonnement (19,90 € HT par mois) ; le sont le périmètre (émission, réception, e-reporting, archivage) et la qualité de l'API. À confirmer sur devis.
+**Hypothèse de coût pour un atelier type** : 100 factures par an ≈ 1 € de facturation à la facture chez Super PDP, plus les frais de vérification et le minimum annuel. Le coût n'est pas le facteur déterminant au prix de l'abonnement (19,90 € HT par mois) ; le sont le périmètre (émission, e-reporting, archivage) et la qualité de l'API. À confirmer sur devis.
 
 ### Grille de décision (note de 0 à 3, puis pondération à fixer par Antoine)
 
 | Critère | Poids proposé |
 |---|---|
-| Couvre émission, réception et e-reporting dans le même contrat | 5 |
+| Couvre l'émission et le e-reporting dans le même contrat (la réception n'est pas demandée) | 5 |
 | API documentée, bac à sable, notifications authentifiées, reprise après panne | 5 |
 | Cas métier : particulier, entreprise, franchise de TVA, avoirs, acomptes | 4 |
 | Coût complet par atelier (KYB, minimum, archivage, support) | 3 |
@@ -83,10 +83,10 @@ Qualifier **Super PDP en premier** (travail réutilisable), le comparer à **IOP
 >
 > Bonjour, nous éditons OPPE SAS (Ma Reliure, Fine Bindery), un logiciel de devis, de facturation et de suivi de clientèle pour les relieurs et les ateliers de restauration. Nous cherchons une plateforme agréée à intégrer par API, en marque grise, pour nos ateliers (de très petites entreprises, la plupart en France, quelques-unes à l'étranger). Pouvez-vous nous indiquer :
 > 1. le statut d'immatriculation à ce jour ;
-> 2. le tarif complet pour un éditeur : mise en service, vérification de chaque atelier, minimum annuel, prix par facture émise, par facture reçue, par déclaration de e-reporting, archivage ;
+> 2. le tarif complet pour un éditeur : mise en service, vérification de chaque atelier, minimum annuel, prix par facture émise, par déclaration de e-reporting, archivage (la réception de factures fournisseurs n'est pas demandée) ;
 > 3. les cas couverts : client particulier, entreprise, franchise de TVA, avoirs, acomptes, TVA sur les débits, plusieurs taux, client étranger ;
 > 4. le fonctionnement de l'API : bac à sable, authentification, notifications, idempotence, reprise après panne, statuts de cycle de vie ;
-> 5. la réception des factures de fournisseurs, avec mise à disposition de l'original ;
+> 5. le format d'entrée accepté pour l'émission (JSON conforme EN 16931, Factur-X, ou fichier généré par la plateforme à partir de nos données) et les statuts de cycle de vie renvoyés ;
 > 6. le mandat à confier par chaque atelier et le parcours d'inscription à l'annuaire ;
 > 7. l'export des preuves et la réversibilité ;
 > 8. le délai d'accès à un environnement de recette, et le support proposé.
@@ -107,4 +107,8 @@ Qualifier **Super PDP en premier** (travail réutilisable), le comparer à **IOP
 
 ## 7. Ce qui ne dépend pas de la décision
 
-Le lot 3 (reprise de la PR #185 : traduction EN 16931 et règles françaises) et le lot 4 (service Factur-X isolé) peuvent avancer avant le choix de la plateforme, car ils produisent le fichier et ne le transmettent pas. Les lots 2 (réception), 5, 6, 7 et 8 attendent la décision.
+Le lot 3 (reprise de la PR #185 : traduction EN 16931 et règles françaises) et le lot 4 (service Factur-X isolé) peuvent avancer avant le choix de la plateforme, car ils produisent le fichier et ne le transmettent pas. Les lots 5, 6, 7 et 8 attendent la décision.
+
+## 8. Périmètre décidé le 6 décembre 2026 : émission seule
+
+Le produit n'émet que des factures conformes ; il ne reçoit pas de factures fournisseurs. **Le lot 2 (réception) est abandonné.** La réception reste une obligation de l'atelier depuis le 1er septembre 2026, qu'il remplit avec sa propre plateforme ou boîte de réception ; les conditions d'abonnement le précisent. Avant le 1er septembre 2027, l'émission de factures valides (mentions légales, numérotation continue, avoirs, PDF figé, journal chaîné) est déjà couverte par la phase 1 ; la plateforme et le format structuré deviennent obligatoires à cette date, pas pour le pilote.
