@@ -473,24 +473,37 @@ const PRIVACY_SECTIONS_EN: LegalSection[] = [
   {
     heading: "Who is responsible for your data",
     body: [
+      `Fine Bindery is a quoting, invoicing and customer-tracking tool for bookbinding and restoration workshops, published by ${MARELIURE_PUBLISHER.name}. Two situations need to be told apart.`,
+      "If you wrote to a workshop, or visited the site: when you send a project request to a workshop, that workshop is responsible for your data and decides what to do with it. Oppe processes it on the workshop's behalf and on its instructions, solely to run the tool. For the measurement of site traffic and the security of the service, Oppe is the controller.",
+      "If you are a workshop: Oppe is the controller of the data relating to your account, your subscription and your use of the tool.",
       <>
-        Fine Bindery is a service published by {MARELIURE_PUBLISHER.name}, the data controller
-        described here. Its full identity appears in the{" "}
+        Oppe's full identity is set out in the{" "}
         <a href="/legal-notice" className="mr-link">
           legal notice
         </a>
-        .
-      </>,
-      <>
-        For any question or request: <Mail />.
+        . For any question or request: <Mail />.
       </>,
     ],
   },
   {
-    heading: "The information you give us",
+    heading: "You wrote to a workshop: what you send",
     body: [
-      "When you present your book: what you describe about the book and the project — title, author, nature, dimensions, condition, work requested, indicative value and budget, timeline —, the photographs you add, and your contact details: name, email address, phone number, ZIP/postal code and city.",
+      "What you describe about the book and the project — title, author, nature, dimensions, condition, work requested, indicative value and budget, timeline —, the photographs you add, and your contact details: name, email address, phone number, ZIP/postal code and city.",
       "If you create a customer account: your email address and the information required to sign in.",
+    ],
+  },
+  {
+    heading: "Why, and on what basis",
+    body: [
+      "To let the workshop respond to your request, price the work and follow up with you; to send you your request summary; to protect the service from abuse; to understand, in aggregate, how the site is used.",
+      "The basis is your consent, collected before your request is sent, and the pre-contractual exchanges carried out at your request. You may withdraw your consent at any time, without effect on what was done before that withdrawal.",
+    ],
+  },
+  {
+    heading: "Who has access",
+    body: [
+      "The workshop that receives your request and its team; Oppe's technical team, for support and security. Oppe does not pass your request to any other workshop. Your data is neither sold nor rented.",
+      "Oppe never publishes photographs of your book. A workshop may publish a piece of work only with your agreement.",
     ],
   },
   {
@@ -501,44 +514,34 @@ const PRIVACY_SECTIONS_EN: LegalSection[] = [
     ],
   },
   {
-    heading: "Why we use it",
+    heading: "You are a workshop: your data",
     body: [
-      "To review your project, price it, select the workshop whose skills match it, respond to you and follow up on the work; to send you your project summary; to protect the service from abuse; to understand, in aggregate, how the site is used.",
-    ],
-  },
-  {
-    heading: "On what basis",
-    body: [
-      "Your consent, collected before your project is sent, and the pre-contractual exchanges carried out at your request. You may withdraw your consent at any time, without effect on what was done before that withdrawal.",
-    ],
-  },
-  {
-    heading: "Who has access",
-    body: [
-      "The Fine Bindery team. Partner workshops consulted to assess the work receive the project description and its photographs, without your contact details. Only the workshop selected to carry out your project receives your contact details.",
-      "Your data is neither sold nor rented. Photographs of your book are never published.",
+      "Your professional identity and contact details, legal information (company number, address, VAT or sales-tax number), sign-in credentials, usage logs, subscription billing data and the content of your showcase.",
+      "It is used to perform the subscription contract, to invoice and meet accounting obligations, to keep the service secure and prevent fraud, to improve the service (legitimate interest) and to send you messages about your account. It is kept for the duration of the subscription, then for the legal periods applying to accounting data; other retention periods are still being set.",
+      "For your own customers' data, you are the controller and Oppe is your processor: you warrant that the data was lawfully collected, inform your customers (this page may be used for that purpose) and obtain any consent required, in particular before publishing a photograph. When the subscription ends, this data is deleted or returned according to your instructions.",
     ],
   },
   {
     heading: "Our providers",
     body: [
       `The application is hosted by ${MARELIURE_PROVIDERS.webHost.name}. The database and photographs are hosted by ${MARELIURE_PROVIDERS.dataHost.name}, in a region of the ${MARELIURE_PROVIDERS.dataHost.region}.`,
-      `Emails, including your project summary, are sent through ${MARELIURE_PROVIDERS.email.name}'s email service, from an address on the ${MARELIURE_PROVIDERS.email.senderDomain} domain.`,
-      `When you add an inspiration photograph, it is analysed by an artificial intelligence model via ${MARELIURE_PROVIDERS.ai.name}; some internal review of a project also uses it. Artificial intelligence never sets a project's price.`,
+      `Emails, including your request summary, are sent through ${MARELIURE_PROVIDERS.email.name}'s email service, from an address on the ${MARELIURE_PROVIDERS.email.senderDomain} domain.`,
+      `When you add a photograph, it may be analysed by an artificial intelligence model via ${MARELIURE_PROVIDERS.ai.name}; some internal analyses also use it. Artificial intelligence never sets a price: the workshop reviews and approves everything before it is sent.`,
+      "A workshop's subscription is paid through Stripe, when the paid subscription is open. Oppe collects no payment from workshops' customers.",
       "Some of these providers are established outside the European Union. A detailed list of subprocessors and the safeguards governing any transfers will be published on this page.",
     ],
   },
   {
     heading: "How long we keep it",
     body: [
-      `The link to your project summary remains valid for ${SUMMARY_LINK_VALIDITY_DAYS} days.`,
-      "Your project information is kept for as long as it is being reviewed and followed up. Final retention periods are still being set and will be shown here. You may request deletion of your data at any time.",
+      `The link to your request summary remains valid for ${SUMMARY_LINK_VALIDITY_DAYS} days.`,
+      "Your information is kept by the workshop for the duration of the commercial relationship, then according to its legal obligations. Final retention periods are still being set and will be shown here. You may request deletion of your data at any time.",
     ],
   },
   {
     heading: "What the site stores in your browser",
     body: [
-      "A session identifier, so you can return to an interrupted project — \"Present another project\" clears it; a visit identifier, cleared when the tab is closed, for traffic measurement; and, if you have an account, your sign-in information.",
+      "A session identifier, so you can return to an interrupted request — \"Send another request\" clears it; a visit identifier, cleared when the tab is closed, for traffic measurement; and, if you have an account, your sign-in information.",
       "No advertising or third-party audience-measurement cookies are used.",
     ],
   },
@@ -547,9 +550,9 @@ const PRIVACY_SECTIONS_EN: LegalSection[] = [
     body: [
       "You may access your data, correct it, have it erased, restrict its processing, object to it, receive a copy in a reusable format, withdraw your consent, and set directives for its fate after your death.",
       <>
-        Write to us at <Mail />. Depending on your country of residence, you may also have the
-        right to lodge a complaint with your local data protection authority — in France, the
-        CNIL,{" "}
+        If you wrote to a workshop, contact it first; you may also write to <Mail />, which will
+        forward your request. Depending on your country of residence, you may also have the right
+        to lodge a complaint with your local data protection authority — in France, the CNIL,{" "}
         <a href="https://www.cnil.fr" className="mr-link" rel="noreferrer" target="_blank">
           www.cnil.fr
         </a>
@@ -568,7 +571,7 @@ export function PrivacyPage() {
       eyebrow="Legal information"
       updatedLabel={`Last updated: ${formatLegalPagesUpdatedAt("en-US")}`}
       seeAlso="See also:"
-      intro="What we do with the information you give us when presenting your book, and how to stay in control of it."
+      intro="Who is responsible for your data depending on whether you wrote to a workshop or are one, and how to stay in control of it."
       sections={PRIVACY_SECTIONS_EN}
     />
   );
@@ -578,21 +581,22 @@ const TERMS_SECTIONS_EN: LegalSection[] = [
   {
     heading: "Purpose",
     body: [
-      `These terms govern access to the Fine Bindery site and the use of its project-presentation service. The site is published by ${MARELIURE_PUBLISHER.name}.`,
+      `These terms govern access to the Fine Bindery site, published by ${MARELIURE_PUBLISHER.name}. The legal notice is available on the site.`,
     ],
   },
   {
-    heading: "The service",
+    heading: "Two ways of using the site",
     body: [
-      "You may present a book and describe a project — repair, restoration, binding, embellishment, transformation or protection — free of charge and without commitment. Fine Bindery reviews the work required, may offer you a price, and entrusts the project to an independent craft workshop in France whose skills match it.",
+      "Workshop: it creates an account and uses the tool under the workshop terms provided to it at sign-up.",
+      "Visitor of a workshop: when you send a project request from a workshop's site or link, you are addressing that workshop directly. The workshop is the sole seller: it replies, issues a quote and invoices. Fine Bindery provides the tool that passes the request on; it is not a party to the contract and collects no payment.",
     ],
   },
   {
-    heading: "No commitment at this stage",
+    heading: "No commitment",
     body: [
-      "Sending a project constitutes neither an order nor an acceptance. A price only becomes firm once confirmed by Fine Bindery for your project.",
+      "Sending a project request constitutes neither an order nor an acceptance. A price only becomes firm once stated in the workshop's quote, and the workshop's terms of sale then apply.",
       <>
-        Ordering, payment and the shipment of your book are governed by the{" "}
+        See the{" "}
         <a href="/terms-of-sale" className="mr-link">
           Terms of Sale
         </a>
@@ -603,13 +607,13 @@ const TERMS_SECTIONS_EN: LegalSection[] = [
   {
     heading: "Your information and photographs",
     body: [
-      "You undertake to provide accurate information and warrant that you hold the rights to the photographs you send. These photographs are used solely to review and follow up on your project; they are never published.",
+      "You undertake to provide accurate information and warrant that you hold the rights to the photographs you send. Fine Bindery never publishes photographs of your book; a workshop may publish a piece of work only with your agreement.",
     ],
   },
   {
     heading: "Use of the site",
     body: [
-      "The site must not be used abusively: automated submissions, unlawful content, attempts to access other people's data, or attempts to disrupt the service.",
+      "The site must not be used abusively: automated submissions, unlawful content, attempts to access other people's accounts or data, or attempts to disrupt the service.",
     ],
   },
   {
@@ -656,76 +660,41 @@ export function TermsPage() {
       eyebrow="Legal information"
       updatedLabel={`Last updated: ${formatLegalPagesUpdatedAt("en-US")}`}
       seeAlso="See also:"
-      intro="What you can expect from the site, and what it does not yet commit to."
+      intro="What you can expect from the site, and who your counterpart is when you write to a workshop."
       sections={TERMS_SECTIONS_EN}
     />
   );
 }
 
 // ---------------------------------------------------------------------------
-// Terms of Sale (GTM chantier, 18 September 2026, §9)
-//
-// Fine Bindery is "Worldwide service" (international: true in brandConfig.ts)
-// — a customer's own country's consumer-protection law may add rights this
-// page does not list, and the EU 14-day withdrawal right below only actually
-// applies to a customer buying from within the EU. That variation is exactly
-// why every position below (not the facts about who sells and who executes)
-// carries a review mention rather than a single confident paragraph.
+// Terms of Sale: the workshop sells, Oppe sells nothing to the end customer
+// (pivot of 22 November 2026). Fine Bindery is a worldwide service: the
+// workshop's own terms carry the price, tax and withdrawal rules of its
+// country, so this page only says who sells and points to them.
 // ---------------------------------------------------------------------------
 
 const SALES_TERMS_SECTIONS_EN: LegalSection[] = [
   {
-    heading: "Purpose and scope",
+    heading: "Who sells",
     body: [
-      `These Terms of Sale govern ordering a bookbinding, repair, restoration, embellishment, transformation or protection service from Fine Bindery, once a price has been confirmed for your project. They complement, without replacing, the Terms of Use, and are governed by French law.`,
+      "Since 22 November 2026, Fine Bindery no longer sells a service to the end customer. Each workshop is the sole seller: it sets its own prices, lead times and terms, issues its own quote and invoice, and contracts directly with you.",
+      `${MARELIURE_PUBLISHER.name} provides the tool that passes your request on to the workshop. It is not a party to any contract between the workshop and you, collects no payment and takes no fee on the price of the service.`,
     ],
   },
   {
-    heading: "The parties to the contract",
+    heading: "The terms of sale that apply",
     body: [
-      `Your sales contract is formed with ${MARELIURE_PUBLISHER.name} ("Fine Bindery"), which sells the service and remains your point of contact for ordering, payment, follow-up and after-sales support.`,
-      "Fine Bindery chooses the craft workshop that carries out the work on your book: you do not choose it when you order, and the workshop selected is shown in your customer space. It is an independent execution partner, selected for its skills. It is not a party to your sales contract: you do not pay it directly, and Fine Bindery remains responsible to you for the proper execution of the service sold.",
+      "The terms of sale that apply to your order are the workshop's, shown on its quote or its page. They set out in particular the price, payment, lead time, warranty, any shipping, the right of withdrawal where it applies, and how to make a complaint. Taxes are those of the workshop's own regime and country.",
+      "Ask the workshop for them before accepting a quote. Shipping your book, any insurance and the choice of carrier are matters for the workshop and you.",
     ],
   },
   {
-    heading: "Price",
+    heading: "Orders placed before 22 November 2026",
     body: [
-      "The price offered for your project becomes final once you confirm it; it matches the price shown in your customer space at the time of ordering, all taxes included.",
-      "The price is only due once your order is placed as described below; payment is made by card through our payment provider, Stripe.",
-    ],
-  },
-  {
-    heading: "Ordering, quote acceptance and formation of the contract",
-    body: [
-      "The quote Fine Bindery sends you is issued under the Fine Bindery brand; it states the service, the price including tax and the announced lead time. You accept it expressly, by ticking the acceptance of the quote and of these terms, before paying. This acceptance is recorded with the version of the terms displayed.",
-      "The sales contract is formed once you have accepted the quote and completed payment for your order. You receive an order confirmation by email.",
-    ],
-  },
-  {
-    heading: "Invoicing",
-    body: [
-      "The invoice for your order is issued by " + MARELIURE_PUBLISHER.name + " under the Fine Bindery brand, to the billing address you give when accepting the quote. It is available in your customer space. If a refund is made, a credit note is issued.",
-      "The workshop carrying out the work does not invoice you: it invoices " + MARELIURE_PUBLISHER.name + ".",
-    ],
-  },
-  {
-    heading: "Right of withdrawal",
-    body: [
-      "If you are buying as a consumer within the European Union, you generally have a 14-day right to withdraw from a distance sale without giving a reason.",
-    ],
-  },
-  {
-    heading: "Performance of the service",
-    body: [
-      "Fine Bindery arranges for your book to be collected and returned once the service is complete, as described in your customer space. Any delay is communicated to you as soon as it is known.",
-    ],
-  },
-  {
-    heading: "Round-trip shipping (option)",
-    body: [
-      "For an ordinary book with a declared value below €100, packed in a parcel of at most 500 g and 35 × 25 × 8 cm, between two addresses in mainland France (excluding Corsica), your proposal may include a separate \"Round-trip shipping\" line of €15 incl. VAT. It covers the outbound label, which we give you, and the return label, which we give the workshop. Otherwise shipping is quoted separately, or you arrange it yourself or hand the book over in person.",
-      "This fee includes no insurance. If the parcel is lost or damaged, only the carrier's own compensation may apply: for Mondial Relay, at most €25 per parcel including postage, against proof of value. For a book entrusted for work, no compensation is guaranteed. Antiquarian, rare, unique or more valuable books do not travel under this fee.",
-      "A carrier's delivery scan is not receipt: the workshop itself confirms physical receipt and the book's condition, with photographs. If something goes wrong, we file the claim with the carrier within its deadlines (damage: 3 working days after delivery; loss: 30 days) and keep you informed in your client area.",
+      <>
+        An order placed with Fine Bindery before that date remains governed by the terms that
+        applied on that date. You can obtain them by writing to <Mail />.
+      </>,
     ],
   },
   {
@@ -743,7 +712,7 @@ const SALES_TERMS_SECTIONS_EN: LegalSection[] = [
   {
     heading: "Governing law and disputes",
     body: [
-      "These terms are governed by French law, subject to any more protective provisions you benefit from as a consumer under your own country's law.",
+      "This information is governed by French law, subject to any more protective provisions you benefit from as a consumer under the law of your country of residence.",
       <>
         For any question: <Mail />.
       </>,
@@ -760,7 +729,7 @@ export function TermsOfSalePage() {
       eyebrow="Legal information"
       updatedLabel={`Last updated: ${formatLegalPagesUpdatedAt("en-US")}`}
       seeAlso="See also:"
-      intro="What governs your order, from the moment a price is confirmed for your project."
+      intro="Fine Bindery does not sell: the workshop you write to sells, and its terms apply."
       sections={SALES_TERMS_SECTIONS_EN}
     />
   );

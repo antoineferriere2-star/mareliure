@@ -47,4 +47,14 @@ describe("l'offre atelier", () => {
       expect(legal).not.toContain(gone);
     }
   });
+
+  it("les pages anglaises de Fine Bindery disent que l'atelier est seul vendeur", () => {
+    const legal = read("src/marketplace/pages/legal/LegalPages.tsx");
+    for (const needle of ["Each workshop is the sole seller", "collects no payment", "no longer sells a service to the end customer", "that workshop is responsible for your data"]) {
+      expect(legal).toContain(needle);
+    }
+    for (const gone of ["Fine Bindery chooses the craft workshop", "You accept it expressly", "does not invoice you", "Round-trip shipping (option)"]) {
+      expect(legal).not.toContain(gone);
+    }
+  });
 });
