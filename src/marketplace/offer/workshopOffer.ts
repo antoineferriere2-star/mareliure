@@ -4,7 +4,7 @@
  *
  * Pivot du 22 novembre 2026 : Oppe n'encaisse plus aucun paiement client et ne prélève plus de frais.
  *
- * - Abonnement : 19,90 € HT par mois (19,90 $ pour Fine Bindery), page vitrine incluse, 14 jours
+ * - Abonnement : 19,90 € HT par mois (le même 19,90 € HT pour Fine Bindery, sans prix en dollars), page vitrine incluse, 14 jours
  *   d'essai sans carte. Les ateliers déjà inscrits restent gratuits tant qu'ils n'ont pas accepté
  *   expressément la transition. Aucun volume de commandes n'est garanti.
  * - Paiement en ligne (ancienne activité C, frais de 3 %) : fermé. `platformFeeBps` ne sert qu'à lire
