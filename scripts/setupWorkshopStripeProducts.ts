@@ -2,6 +2,8 @@
 import Stripe from "stripe";
 import { existsSync, readFileSync } from "node:fs";
 import { WORKSHOP_PRICE_LOOKUP_KEY } from "../src/marketplace/billing/workshopSubscription";
+import { WORKSHOP_TAX_DECISION } from "../src/marketplace/billing/workshopTax";
+const PRICE_CENTS = WORKSHOP_TAX_DECISION.subscriptionNetCents;
 const mode = process.argv.includes("--live")
   ? "live"
   : process.argv.includes("--test")
@@ -33,7 +35,9 @@ try {
   });
   if (prices.data.length > 1) throw new Error("Plusieurs prix actifs pour l'abonnement.");
   let price = prices.data[0];
-  if (!price) {
+  // Un ancien prix (15 € HT) porte encore la clé : on crée le prix courant et on transfère la clé.
+  const stale = price && price.unit_amount !== PRICE_CENTS ? price : undefined;
+  if (stale || !price) {
     const products = await stripe.products.search({
       query: "metadata['activity']:'workshop_subscription' AND active:'true'",
       limit: 2,
@@ -44,7 +48,7 @@ try {
       (await stripe.products.create(
         {
           name: "Oppe — abonnement atelier",
-          description: "Outil devis, factures et vitrine professionnelle. 15 € HT par mois.",
+          description: "Outil devis, factures et vitrine professionnelle. 19,90 € HT par mois.",
           metadata: { activity: "workshop_subscription" },
         },
         { idempotencyKey: "oppe-workshop-product-v1" },
@@ -53,17 +57,18 @@ try {
       {
         product: product.id,
         currency: "eur",
-        unit_amount: 1500,
+        unit_amount: PRICE_CENTS,
         tax_behavior: "exclusive",
         recurring: { interval: "month" },
         lookup_key: WORKSHOP_PRICE_LOOKUP_KEY,
+        transfer_lookup_key: true,
         metadata: { activity: "workshop_subscription" },
       },
-      { idempotencyKey: "oppe-workshop-price-15-month-v1" },
+      { idempotencyKey: "oppe-workshop-price-19-90-month-v1" },
     );
   }
   if (
-    price.unit_amount !== 1500 ||
+    price.unit_amount !== PRICE_CENTS ||
     price.currency !== "eur" ||
     price.tax_behavior !== "exclusive" ||
     price.recurring?.interval !== "month" ||
