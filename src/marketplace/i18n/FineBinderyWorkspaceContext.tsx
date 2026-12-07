@@ -43,9 +43,6 @@ export const PROFESSIONAL_COPY = {
     signOut: "Sign out",
     signedIn: "Signed in as",
     more: "More",
-    pending: "Network project access awaiting approval",
-    pendingBody:
-      "Your own clients, books and quotes remain accessible. Administrator approval is required for projects referred by the network.",
     language: "Language",
     skipToContent: "Skip to content",
     workspaceNavigation: "Workshop navigation",
@@ -68,9 +65,6 @@ export const PROFESSIONAL_COPY = {
     signOut: "Se déconnecter",
     signedIn: "Connecté en tant que",
     more: "Plus",
-    pending: "Accès aux projets du réseau en attente d’autorisation",
-    pendingBody:
-      "Vos clients, ouvrages et devis propres restent accessibles. L’administration autorise séparément les projets apportés par le réseau.",
     language: "Langue",
     skipToContent: "Aller au contenu",
     workspaceNavigation: "Navigation de l’atelier",
@@ -93,9 +87,6 @@ export const PROFESSIONAL_COPY = {
     signOut: "Abmelden",
     signedIn: "Angemeldet als",
     more: "Mehr",
-    pending: "Zugang zu Netzwerkprojekten wartet auf Freigabe",
-    pendingBody:
-      "Ihre eigenen Kunden, Bücher und Angebote bleiben zugänglich. Projekte aus dem Netzwerk benötigen eine separate Freigabe durch die Verwaltung.",
     language: "Sprache",
     skipToContent: "Zum Inhalt springen",
     workspaceNavigation: "Werkstattnavigation",
@@ -118,9 +109,6 @@ export const PROFESSIONAL_COPY = {
     signOut: "Esci",
     signedIn: "Accesso come",
     more: "Altro",
-    pending: "Accesso ai progetti della rete in attesa di approvazione",
-    pendingBody:
-      "I tuoi clienti, libri e preventivi restano accessibili. L’amministrazione autorizza separatamente i progetti provenienti dalla rete.",
     language: "Lingua",
     skipToContent: "Vai al contenuto",
     workspaceNavigation: "Navigazione del laboratorio",
@@ -143,9 +131,6 @@ export const PROFESSIONAL_COPY = {
     signOut: "Cerrar sesión",
     signedIn: "Sesión iniciada como",
     more: "Más",
-    pending: "Acceso a proyectos de la red pendiente de aprobación",
-    pendingBody:
-      "Tus clientes, libros y presupuestos siguen accesibles. La administración autoriza por separado los proyectos procedentes de la red.",
     language: "Idioma",
     skipToContent: "Ir al contenido",
     workspaceNavigation: "Navegación del taller",

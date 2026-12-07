@@ -502,12 +502,12 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
           {contract.data?.eligible && current === "sent" && (
             <div className="mt-3 space-y-2 text-sm">
               <p>
-                Client propre : votre atelier vend et facture les travaux pour{" "}
+                Votre atelier vend et facture les travaux pour{" "}
                 {new Intl.NumberFormat("fr-FR", {
                   style: "currency",
                   currency: contract.data.currency,
                 }).format(contract.data.totalCents / 100)}{" "}
-                TTC. Le client règle directement votre atelier. Frais de paiement plateforme : 0 €.
+                TTC. Le client règle directement votre atelier.
                 Aucun paiement par carte n'est activé ici.
               </p>
               <p>
