@@ -194,7 +194,7 @@ export function WorkshopSubscriptionPage() {
           </ul>
         </section>
       )}
-      <WorkshopConnectPanel />
+      <WorkshopConnectPanel hasLegacyPayments={query.data.feeDocuments.length > 0} />
     </div>
   );
 }

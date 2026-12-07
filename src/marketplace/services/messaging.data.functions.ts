@@ -34,6 +34,7 @@ import {
 } from "@/marketplace/messaging/audience";
 import { resolveViewer } from "./marketplace.data.functions";
 import { commercialOriginOf, workshopDirectMessaging } from "@/marketplace/cases/commercialOrigin";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 
 const MESSAGE_BODY_MAX = 4000;
 const uuid = z.object({ caseId: z.string().uuid() });
@@ -55,8 +56,8 @@ async function loadConversationFacts(sb: Supa, caseId: string): Promise<Conversa
   let selectedBinderId: string | null = null;
   if (selected) {
     const { data: binder } = await sb.from("marketplace_binders").select("status").eq("id", selected).maybeSingle();
-    // Admin approval is the lead-access gate, including for an old selected match.
-    if (binder?.status === "approved") selectedBinderId = selected;
+    // Un atelier suspendu ou refusé perd l'accès, y compris à un ancien dossier.
+    if (workshopCanWork(binder?.status)) selectedBinderId = selected;
   }
   return { selectedBinderId, customerUserId: row?.customer_user_id ?? null };
 }

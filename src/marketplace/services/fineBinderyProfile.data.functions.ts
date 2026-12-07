@@ -18,6 +18,7 @@ import {
 } from "@/marketplace/binders/fineBinderyProfile";
 import { loadWorkshopSubscription } from "./workshopSubscription.server";
 import { isValidReferralSlug, slugify } from "@/marketplace/binders/referral";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 
 const PHOTO_BUCKET = "marketplace-binder-photos";
 const IMAGE_MIME_TYPES = ["image/jpeg", "image/png"] as const;
@@ -223,7 +224,7 @@ export const setMyFineBinderyProfilePublication = createServerFn({ method: "POST
     if (data.publish) {
       const subscription = await loadWorkshopSubscription(sb, binder.id);
       if (!subscription.canCreate) fail(409, "Un abonnement actif est requis pour publier la vitrine.");
-      if (binder.status !== "approved") fail(409, "L'atelier doit être approuvé avant publication.");
+      if (!workshopCanWork(binder.status)) fail(409, "Cet atelier est suspendu : sa page ne peut pas être publiée.");
       if (await isTestWorkshop(sb, binder.id)) fail(409, "Un atelier de test ne se publie pas : sa vitrine reste privée.");
       const missing = publicProfileMissing({ workshopName: binder.workshop_name, city: binder.city, bio: binder.bio, skills });
       if (missing.length) fail(409, `Profil incomplet : ${missing.join(", ")}.`);
@@ -380,10 +381,11 @@ export const deleteMyFineBinderyPortfolioItem = createServerFn({ method: "POST" 
 
 async function publicBinderRows(sb: Supa) {
   const { data, error } = await sb.from("marketplace_binders").select(publicProfileColumns)
-    .eq("status", "approved").eq("public_profile_status", "published").eq("is_demo", false)
+    .eq("public_profile_status", "published").eq("is_demo", false)
     .not("personal_referral_slug", "is", null).order("workshop_name");
   if (error) throw error;
-  const rows = data ?? [];
+  // Plus de validation Ma Reliure depuis le pivot : seul un atelier suspendu ou refusé disparaît.
+  const rows = (data ?? []).filter((binder) => workshopCanWork(binder.status));
   const eligibility = await Promise.all(rows.map(async binder => (await loadWorkshopSubscription(sb, binder.id)).canCreate));
   return rows.filter((_, index) => eligibility[index]);
 }
@@ -414,9 +416,9 @@ export const getPublicFineBinderyProfile = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const sb = await admin();
     const { data: binder, error } = await sb.from("marketplace_binders").select(publicProfileColumns)
-      .eq("personal_referral_slug", data.slug).eq("status", "approved")
+      .eq("personal_referral_slug", data.slug)
       .eq("public_profile_status", "published").eq("is_demo", false).maybeSingle();
-    if (error || !binder) return null;
+    if (error || !binder || !workshopCanWork(binder.status)) return null;
     if (!(await loadWorkshopSubscription(sb, binder.id)).canCreate) return null;
     const [skills, portfolio, logoUrl, workshopPhotoUrl] = await Promise.all([
       skillsFor(sb, binder.id), publicPortfolioFor(sb, binder.id),

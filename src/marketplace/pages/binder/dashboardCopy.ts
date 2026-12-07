@@ -38,7 +38,7 @@ export interface DashboardCopy {
     title: string;
     billing: string; ready: string; invoicesBlocked: string; toComplete: string; billingReady: string; completeLink: string;
     publicProfile: string; published: string; notPublished: string; publishedBody: string;
-    readyToPublish: string; readyAfterApproval: string; editProfile: string; finishProfile: string;
+    readyToPublish: string; publicationSuspended: string; editProfile: string; finishProfile: string;
     missing: (items: string) => string; unavailable: string; retry: string;
   };
   /** Les champs manquants arrivent en français depuis le serveur ; ils sont traduits ici, sinon laissés tels quels. */
@@ -98,7 +98,7 @@ function copyFor(locale: FineBinderyLocale): DashboardCopy {
           billingReady: "Vos informations légales permettent d'émettre devis et factures.", completeLink: "Compléter mes informations",
           publicProfile: "Profil public", published: "Publié", notPublished: "Non publié", publishedBody: "Votre page présente votre savoir-faire.",
           readyToPublish: "Votre profil est prêt : il ne reste qu'à le publier.",
-          readyAfterApproval: "Votre profil est prêt ; il pourra être publié une fois l'atelier approuvé.",
+          publicationSuspended: "Votre atelier est suspendu : la page ne peut pas être publiée. Écrivez-nous pour en parler.",
           editProfile: "Modifier mon profil", finishProfile: "Terminer mon profil",
           missing: (s) => `Manquant : ${s}.`, unavailable: "Information indisponible.", retry: "Réessayer",
         },
@@ -160,7 +160,7 @@ function copyFor(locale: FineBinderyLocale): DashboardCopy {
           billingReady: "Your legal details allow you to issue quotes and invoices.", completeLink: "Complete my details",
           publicProfile: "Public profile", published: "Published", notPublished: "Not published", publishedBody: "Your page presents your craftsmanship.",
           readyToPublish: "Your profile is ready: all that is left is to publish it.",
-          readyAfterApproval: "Your profile is ready; it can be published once the workshop is approved.",
+          publicationSuspended: "Your workshop is suspended, so the page cannot be published. Write to us to discuss it.",
           editProfile: "Edit my profile", finishProfile: "Finish my profile",
           missing: (s) => `Missing: ${s}.`, unavailable: "Information unavailable.", retry: "Try again",
         },
@@ -225,7 +225,7 @@ function copyFor(locale: FineBinderyLocale): DashboardCopy {
           billingReady: "Ihre rechtlichen Angaben erlauben Angebote und Rechnungen.", completeLink: "Angaben vervollständigen",
           publicProfile: "Öffentliches Profil", published: "Veröffentlicht", notPublished: "Nicht veröffentlicht", publishedBody: "Ihre Seite zeigt Ihr handwerkliches Können.",
           readyToPublish: "Ihr Profil ist bereit: Sie müssen es nur noch veröffentlichen.",
-          readyAfterApproval: "Ihr Profil ist bereit; es kann veröffentlicht werden, sobald die Werkstatt freigegeben ist.",
+          publicationSuspended: "Ihre Werkstatt ist gesperrt; die Seite kann nicht veröffentlicht werden. Schreiben Sie uns.",
           editProfile: "Profil bearbeiten", finishProfile: "Profil fertigstellen",
           missing: (s) => `Fehlt: ${s}.`, unavailable: "Information nicht verfügbar.", retry: "Erneut versuchen",
         },
@@ -290,7 +290,7 @@ function copyFor(locale: FineBinderyLocale): DashboardCopy {
           billingReady: "I tuoi dati legali consentono di emettere preventivi e fatture.", completeLink: "Completa i miei dati",
           publicProfile: "Profilo pubblico", published: "Pubblicato", notPublished: "Non pubblicato", publishedBody: "La tua pagina presenta il tuo saper fare.",
           readyToPublish: "Il tuo profilo è pronto: resta solo da pubblicarlo.",
-          readyAfterApproval: "Il tuo profilo è pronto; potrà essere pubblicato una volta approvato il laboratorio.",
+          publicationSuspended: "Il tuo laboratorio è sospeso: la pagina non può essere pubblicata. Scrivici per parlarne.",
           editProfile: "Modifica il mio profilo", finishProfile: "Completa il mio profilo",
           missing: (s) => `Mancante: ${s}.`, unavailable: "Informazione non disponibile.", retry: "Riprova",
         },
@@ -355,7 +355,7 @@ function copyFor(locale: FineBinderyLocale): DashboardCopy {
           billingReady: "Tus datos legales permiten emitir presupuestos y facturas.", completeLink: "Completar mis datos",
           publicProfile: "Perfil público", published: "Publicado", notPublished: "No publicado", publishedBody: "Tu página presenta tu saber hacer.",
           readyToPublish: "Tu perfil está listo: solo falta publicarlo.",
-          readyAfterApproval: "Tu perfil está listo; podrá publicarse cuando se apruebe el taller.",
+          publicationSuspended: "Tu taller está suspendido: la página no puede publicarse. Escríbenos para hablarlo.",
           editProfile: "Editar mi perfil", finishProfile: "Terminar mi perfil",
           missing: (s) => `Falta: ${s}.`, unavailable: "Información no disponible.", retry: "Reintentar",
         },

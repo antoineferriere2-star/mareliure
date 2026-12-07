@@ -78,6 +78,7 @@ import { isValidReferralSlug } from "@/marketplace/binders/referral";
 import { unreadCountsByCase } from "./messaging.data.functions";
 import { MESSAGE_AUDIENCES, readableAudiences } from "@/marketplace/messaging/audience";
 import { suggestFromBasePrices } from "@/marketplace/pricing/basePriceSuggestion";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 
 
 /** Ce que les fonctions « cœur » lisent du contexte authentifié : de quoi vérifier le rôle admin et tracer l'auteur. */
@@ -149,7 +150,7 @@ async function isAdmin(supabase: Supa, userId: string): Promise<boolean> {
 export async function resolveViewer(supabase: Supa, sb: Supa, userId: string): Promise<Viewer> {
   if (await isAdmin(supabase, userId)) return { role: "admin" };
   const binder = await findBinderForUser(sb, userId);
-  if (binder?.status === "approved") return { role: "binder", binderId: binder.id };
+  if (binder && workshopCanWork(binder.status)) return { role: "binder", binderId: binder.id };
   return { role: "customer", userId };
 }
 
@@ -1322,7 +1323,7 @@ export const listMyBinderCases = createServerFn({ method: "GET" })
     const sb = await admin();
     const binder = await findBinderForUser(sb, context.userId);
     if (!binder) fail(403, "Aucun profil de relieur n'est associé à ce compte.");
-    if (binder!.status !== "approved") return [];
+    if (!workshopCanWork(binder!.status)) return [];
     await reconcileCaseTriage(sb);
 
     const { data: matches, error } = await sb
@@ -1424,7 +1425,7 @@ export const getBinderCase = createServerFn({ method: "GET" })
     const sb = await admin();
     const binder = await findBinderForUser(sb, context.userId);
     if (!binder) fail(403, "Aucun profil de relieur n'est associé à ce compte.");
-    if (binder!.status !== "approved") fail(403, "Ma Reliure doit autoriser cet atelier avant l'accès aux projets.");
+    if (!workshopCanWork(binder!.status)) fail(403, "Cet atelier est suspendu : l'accès aux demandes est fermé.");
 
     // Une demande issue d'une page FineBindery devient visible dès que
     // l'atelier ouvre son espace, même si l'administration n'a pas encore
@@ -1500,7 +1501,7 @@ export const respondToBinderOffer = createServerFn({ method: "POST" })
     const sb = await admin();
     const binder = await findBinderForUser(sb, context.userId);
     if (!binder) fail(403, "Aucun profil de relieur n'est associé à ce compte.");
-    if (binder!.status !== "approved") fail(403, "Ma Reliure doit autoriser cet atelier avant l'accès aux projets.");
+    if (!workshopCanWork(binder!.status)) fail(403, "Cet atelier est suspendu : l'accès aux demandes est fermé.");
     // La réponse est enregistrée avant l'alerte : rien dans l'alerte ne peut la faire échouer.
     const alertAnswer = async (accepted: boolean) => {
       try {

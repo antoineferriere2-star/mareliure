@@ -35,7 +35,7 @@ function germanRequestClient(source: string | null = "finebindery_profile", foun
     async maybeSingle() {
       if (this.table === "build_dossiers") return { data: { session_id: "session-de" }, error: null };
       if (this.table === "build_runtime_sessions") return { data: { answers }, error: null };
-      if (this.table === "marketplace_binders") return { data: found ? { id: "binder-martin", display_name: "Martin", workshop_name: "Atelier Martin" } : null, error: null };
+      if (this.table === "marketplace_binders") return { data: found ? { id: "binder-martin", display_name: "Martin", workshop_name: "Atelier Martin", status: "pending_review" } : null, error: null };
       return { data: null, error: null };
     }
     then<TResult1 = { data: unknown; error: null }, TResult2 = never>(

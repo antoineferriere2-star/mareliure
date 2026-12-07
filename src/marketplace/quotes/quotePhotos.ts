@@ -4,6 +4,8 @@ export const QUOTE_OPERATION_PHOTOS_BUCKET = "marketplace-quote-operation-photos
 export const QUOTE_OPERATION_PHOTO_MAX_BYTES = 8 * 1024 * 1024;
 export const QUOTE_OPERATION_PHOTO_MIME_TYPES = ["image/jpeg", "image/png"] as const;
 export const QUOTE_OPERATION_PHOTO_MAX_PER_LINE = 6;
+/** Renvoyé tel quel par le serveur quand « Mes photos » est pleine pour une opération. */
+export const OPERATION_PHOTO_LIBRARY_FULL_MESSAGE = "Mes photos contient déjà 6 photos pour cette opération.";
 
 export type QuoteOperationPhotoMime = (typeof QUOTE_OPERATION_PHOTO_MIME_TYPES)[number];
 

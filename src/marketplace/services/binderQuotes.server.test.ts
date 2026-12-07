@@ -30,6 +30,7 @@ import {
   loadBillingProfile,
   requireBinderId,
   requireLeadApprovedBinderId,
+  requireWritableBinderId,
   saveBillingProfile,
   saveCategory,
   saveClient,
@@ -507,14 +508,30 @@ describe("qui est l'atelier de cette session", () => {
 });
 
 describe("autorisation admin pour les leads", () => {
-  it("un atelier en attente garde ses outils privés mais n'accède pas aux leads", async () => {
+  it("depuis le pivot, un atelier en attente reçoit ses demandes ; un atelier suspendu garde ses outils mais plus ses demandes", async () => {
     world.tables.marketplace_binders[0].status = "pending_review";
+    expect(await requireBinderId(world.sb, ALICE)).toBe(BINDER_A);
+    expect(await requireLeadApprovedBinderId(world.sb, ALICE)).toBe(BINDER_A);
+    world.tables.marketplace_binders[0].status = "rejected";
     expect(await requireBinderId(world.sb, ALICE)).toBe(BINDER_A);
     expect(await codeOf(requireLeadApprovedBinderId(world.sb, ALICE))).toBe("no_binder");
     world.tables.marketplace_binders[0].status = "approved";
     expect(await requireLeadApprovedBinderId(world.sb, ALICE)).toBe(BINDER_A);
     world.tables.marketplace_binders[0].status = "suspended";
     expect(await codeOf(requireLeadApprovedBinderId(world.sb, ALICE))).toBe("no_binder");
+  });
+
+  it("un atelier suspendu ou refusé consulte ses outils mais ne modifie plus rien", async () => {
+    for (const status of ["pending_review", "approved"]) {
+      world.tables.marketplace_binders[0].status = status;
+      expect(await requireWritableBinderId(world.sb, ALICE)).toBe(BINDER_A);
+    }
+    for (const status of ["suspended", "rejected"]) {
+      world.tables.marketplace_binders[0].status = status;
+      expect(await requireBinderId(world.sb, ALICE)).toBe(BINDER_A);
+      expect(await codeOf(requireWritableBinderId(world.sb, ALICE))).toBe("workshop_suspended");
+    }
+    world.tables.marketplace_binders[0].status = "approved";
   });
 });
 
@@ -1896,7 +1913,7 @@ describe("photos d'exemple par opération", () => {
     expect(await codeOf(upload(BINDER_A, { serviceId: theirs.id }))).toBe("not_found");
     expect(await codeOf(upload(BINDER_A, { pricingKey: "cle_inventee" }))).toBe("invalid_input");
     for (let i = 0; i < 6; i++) await upload(BINDER_A, { pricingKey: "plein_cuir" });
-    expect(await codeOf(upload(BINDER_A, { pricingKey: "plein_cuir" }))).toBe("invalid_input");
+    expect(await codeOf(upload(BINDER_A, { pricingKey: "plein_cuir" }))).toBe("photo_library_full");
     expect(files()).toHaveLength(6);
   });
 

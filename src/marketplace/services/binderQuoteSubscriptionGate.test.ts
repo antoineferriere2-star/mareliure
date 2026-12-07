@@ -11,7 +11,7 @@ vi.mock("@/build/services/adminAuth.server", () => ({ admin: async () => state.s
 vi.mock("./workshopSubscription.server", () => ({ loadWorkshopSubscription: state.rights }));
 vi.mock("./binderQuotes.server", async (original) => ({
   ...await original<typeof import("./binderQuotes.server")>(),
-  requireBinderId: state.binder, createQuote: state.create,
+  requireBinderId: state.binder, requireWritableBinderId: state.binder, createQuote: state.create,
 }));
 const { createMyQuote } = await import("./binderQuotes.data.functions");
 const call = createMyQuote as unknown as (args: {context:{userId:string};data:object}) => Promise<unknown>;

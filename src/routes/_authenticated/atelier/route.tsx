@@ -8,6 +8,7 @@ import { BookOpen, FileText, Globe2, House, Inbox, LibraryBig, Menu, ReceiptText
 import { SignOutButton } from "@/marketplace/pages/SignOutButton";
 import { getMyBinderProfile, listMyBinderCases } from "@/marketplace/services/marketplace.data.functions";
 import { NoWorkshopNotice } from "@/marketplace/pages/binder/NoWorkshopNotice";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 import { FineBinderyWorkspaceProvider, PROFESSIONAL_COPY, useFineBinderyWorkspace } from "@/marketplace/i18n/FineBinderyWorkspaceContext";
 import { FINE_BINDERY_LOCALES, type FineBinderyLocale } from "@/marketplace/i18n/fineBinderyLocale";
 import { languageName } from "@/marketplace/i18n/fineBinderyGlossary";
@@ -94,6 +95,7 @@ function AtelierLayoutContent() {
           <SignOutButton label={copy.signOut} signedInAs={copy.signedIn} className="inline-flex min-h-11 items-center px-2 text-xs font-semibold underline-offset-4 hover:underline" />
         </header>
         <main id="atelier-main" className="mx-auto min-h-[calc(100vh-4rem)] max-w-[76rem] px-4 py-7 pb-28 sm:px-6 sm:py-10 sm:pb-28 lg:px-10 lg:pb-14 xl:px-14">
+          {profile.data && !workshopCanWork(profile.data.status) && <p role="status" className="mb-5 rounded-sm border border-[#7a2230]/40 bg-[#fbf1f1] px-4 py-3 text-sm leading-6 text-[#5a1a24]">{copy.suspendedNotice}</p>}
           {/* Compte sans atelier : refus traduit et orienté plutôt qu'un chargement sans fin (audit #53, C4). */}
           {profile.data === null ? <NoWorkshopNotice /> : <Outlet />}
         </main>

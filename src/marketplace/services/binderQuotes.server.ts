@@ -40,6 +40,7 @@ import type {
   ServiceInput,
 } from "@/marketplace/quotes/quoteInput";
 import { canTransition, isQuoteStatus, todayInParis, type QuoteStatus } from "@/marketplace/quotes/quoteStatus";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 import {
   creditedByInvoice,
   invoiceListStatus,
@@ -91,6 +92,8 @@ export type BinderQuotesErrorCode =
   | "agreement_required"
   | "seller_identity_completion_required"
   | "seller_changed"
+  | "photo_library_full"
+  | "workshop_suspended"
   | "failed";
 
 const STATUS_BY_CODE: Record<BinderQuotesErrorCode, number> = {
@@ -103,6 +106,8 @@ const STATUS_BY_CODE: Record<BinderQuotesErrorCode, number> = {
   agreement_required: 409,
   seller_identity_completion_required: 409,
   seller_changed: 409,
+  photo_library_full: 409,
+  workshop_suspended: 403,
   failed: 500,
 };
 
@@ -126,7 +131,20 @@ export async function requireBinderId(sb: Supa, userId: string): Promise<string>
   return membership.binderId;
 }
 
-/** Lead access is separate from access to an atelier's private tools. */
+/**
+ * Un atelier suspendu ou refusé garde ses outils privés en LECTURE SEULE (décision du 07/12/2026) :
+ * il consulte ses devis, factures, ouvrages et contacts, mais n'en crée ni n'en modifie aucun.
+ * Restent permis : facturer un travail réalisé, avoirs, retour des livres confiés, encaissements reçus, abonnement.
+ */
+export async function requireWritableBinderId(sb: Supa, userId: string): Promise<string> {
+  const binderId = await requireBinderId(sb, userId);
+  const { data, error } = await sb.from("marketplace_binders").select("status").eq("id", binderId).single();
+  if (error) throw error;
+  if (!workshopCanWork(data.status)) throw new BinderQuotesError("workshop_suspended");
+  return binderId;
+}
+
+/** Lead access is separate from access to an atelier's private tools: a suspended atelier keeps its tools, loses its requests. */
 export async function requireLeadApprovedBinderId(sb: Supa, userId: string): Promise<string> {
   const binderId = await requireBinderId(sb, userId);
   const { data, error } = await sb
@@ -135,7 +153,7 @@ export async function requireLeadApprovedBinderId(sb: Supa, userId: string): Pro
     .eq("id", binderId)
     .single();
   if (error) throw error;
-  if (data.status !== "approved") throw new BinderQuotesError("no_binder");
+  if (!workshopCanWork(data.status)) throw new BinderQuotesError("no_binder");
   return binderId;
 }
 

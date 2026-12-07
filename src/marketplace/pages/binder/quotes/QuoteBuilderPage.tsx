@@ -47,7 +47,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CARD, ErrorNote, FIELD, Field, MoneyInput, PRIMARY_BUTTON, QuantityInput, SECONDARY_BUTTON } from "./quoteUi";
 import { ProfileQuickSetup } from "./ProfileQuickSetup";
 import { CATALOG_KEY, CLIENTS_KEY, OPERATION_PHOTOS_KEY, PROFILE_QUERY_KEY, QUOTES_KEY } from "./quoteQueryKeys";
-import { defaultOperationPhoto, defaultPhotoFile, examplesFor, fileToBase64, photoTargetOfLine, QUOTE_OPERATION_PHOTO_MAX_BYTES, QUOTE_OPERATION_PHOTO_MAX_PER_LINE, QUOTE_OPERATION_PHOTO_MIME_TYPES } from "@/marketplace/quotes/quotePhotos";
+import { defaultOperationPhoto, defaultPhotoFile, examplesFor, fileToBase64, photoTargetOfLine, QUOTE_OPERATION_PHOTO_MAX_BYTES, QUOTE_OPERATION_PHOTO_MAX_PER_LINE, QUOTE_OPERATION_PHOTO_MIME_TYPES, OPERATION_PHOTO_LIBRARY_FULL_MESSAGE } from "@/marketplace/quotes/quotePhotos";
 import type { DocumentPhotoView } from "@/marketplace/quotes/quoteViews";
 
 let lineCounter = 0;
@@ -273,7 +273,7 @@ function BuilderForm({
     const accepted = [...files].filter((file) => QUOTE_OPERATION_PHOTO_MIME_TYPES.includes(file.type as never) && file.size <= QUOTE_OPERATION_PHOTO_MAX_BYTES)
       .slice(0, Math.max(0, QUOTE_OPERATION_PHOTO_MAX_PER_LINE - currentCount));
     if (accepted.length !== files.length) setProblems([`Maximum ${QUOTE_OPERATION_PHOTO_MAX_PER_LINE} photos JPEG ou PNG de 8 Mo par prestation.`]);
-    setPendingPhotos((photos) => ({ ...photos, [lineKey]: [...(photos[lineKey] ?? []), ...accepted.map((file) => ({ key: `${lineKey}-${nextKey()}`, file, caption: "", includeInPdf: true, previewUrl: URL.createObjectURL(file), keepAsExample: false }))] }));
+    setPendingPhotos((photos) => ({ ...photos, [lineKey]: [...(photos[lineKey] ?? []), ...accepted.map((file) => ({ key: `${lineKey}-${nextKey()}`, file, caption: "", includeInPdf: true, previewUrl: URL.createObjectURL(file), keepAsExample: true }))] }));
   };
 
   const readiness = profileReadiness(profile, "quote");
@@ -450,7 +450,16 @@ function BuilderForm({
             const caption = photo.caption.trim() || null;
             // La bibliothèque d'abord : si le devis échoue ensuite, un nouvel essai ne l'enregistre pas deux fois.
             if (photo.keepAsExample && target) {
-              await saveExample({ data: { target, mimeType, imageBase64, caption } });
+              // Un échec n'est jamais passé sous silence. Photothèque pleine : la case est
+              // décochée, un nouvel envoi enregistre le devis avec la photo, hors « Mes photos ».
+              // Panne passagère : la case reste cochée pour retenter ; le brouillon est conservé.
+              try {
+                await saveExample({ data: { target, mimeType, imageBase64, caption } });
+              } catch (error) {
+                const full = (error instanceof Error ? error.message : "") === OPERATION_PHOTO_LIBRARY_FULL_MESSAGE;
+                if (full) setPendingPhotos((all) => ({ ...all, [lineKey]: (all[lineKey] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, keepAsExample: false } : candidate) }));
+                throw Object.assign(new Error("photo_library"), { photoLibraryProblem: full ? "full" : "failed" });
+              }
               setPendingPhotos((all) => ({ ...all, [lineKey]: (all[lineKey] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, keepAsExample: false } : candidate) }));
             }
             await uploadPhoto({ data: { quoteId: quote.id, lineKey, filename: photo.file.name, mimeType, imageBase64, caption, includeInPdf: photo.includeInPdf } });
@@ -489,6 +498,13 @@ function BuilderForm({
       const local = (error as { problems?: string[] }).problems;
       if (local) {
         setProblems(local);
+        return;
+      }
+      const library = (error as { photoLibraryProblem?: "full" | "failed" }).photoLibraryProblem;
+      if (library) {
+        setProblems([library === "full"
+          ? "Photo non ajoutée à Mes photos : elle contient déjà 6 photos pour cette opération. La case « Réutiliser » a été décochée ; enregistrez à nouveau pour joindre la photo à ce devis seulement."
+          : "Photo non ajoutée à Mes photos. Le devis est conservé en brouillon ; réessayez, ou décochez « Réutiliser dans mes prochains devis » pour continuer sans elle."]);
         return;
       }
       if ((error as { photoUploadFailed?: boolean }).photoUploadFailed) {
@@ -792,7 +808,7 @@ function BuilderForm({
                             {photoCount(line.key) > 0 && <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                               {(examplePicks[line.key] ?? []).map((pick) => <figure key={pick.key} className="relative overflow-hidden rounded-md border bg-white"><img src={pick.url} alt={pick.caption || `Exemple de l’atelier pour ${line.label}`} className="aspect-[4/3] w-full object-cover" /><span className="absolute left-1 top-1 rounded-sm bg-[#241a12]/85 px-1.5 py-0.5 text-[0.62rem] font-semibold text-white">{pick.photoId.startsWith("default:") ? "Illustration" : "Mon exemple"}</span><div className="space-y-1 p-2"><input aria-label="Légende de la photo" className={`${FIELD} h-9 text-xs`} placeholder="Légende (facultative)" value={pick.caption} onChange={(event) => setExamplePicks((all) => ({ ...all, [line.key]: (all[line.key] ?? []).map((candidate) => candidate.key === pick.key ? { ...candidate, caption: event.target.value } : candidate) }))} /><label className="flex min-h-8 items-center gap-1 text-[0.68rem] text-muted-foreground"><input type="checkbox" checked={pick.includeInPdf} onChange={(event) => setExamplePicks((all) => ({ ...all, [line.key]: (all[line.key] ?? []).map((candidate) => candidate.key === pick.key ? { ...candidate, includeInPdf: event.target.checked } : candidate) }))} /> Inclure au PDF</label></div><button type="button" aria-label="Ne pas reprendre cet exemple" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-destructive shadow" onClick={() => setExamplePicks((all) => ({ ...all, [line.key]: (all[line.key] ?? []).filter((candidate) => candidate.key !== pick.key) }))}><X aria-hidden="true" className="h-4 w-4" /></button></figure>)}
                               {existingPhotos.filter((photo) => photo.lineKey === line.key).map((photo) => <figure key={photo.id} className="relative overflow-hidden rounded-md border bg-white"><img src={photo.url} alt={photo.caption || `Exemple pour ${line.label}`} className="aspect-[4/3] w-full object-cover" /><figcaption className="p-2 text-[0.68rem] text-muted-foreground">{photo.caption || "Photo incluse au PDF"}</figcaption><button type="button" aria-label="Retirer cette photo" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-destructive shadow" onClick={() => queuePhotoDeletion(photo.id)}><X aria-hidden="true" className="h-4 w-4" /></button></figure>)}
-                              {(pendingPhotos[line.key] ?? []).map((photo) => <figure key={photo.key} className="relative overflow-hidden rounded-md border bg-white"><img src={photo.previewUrl} alt={`Nouvel exemple pour ${line.label}`} className="aspect-[4/3] w-full object-cover" /><div className="space-y-1 p-2"><input aria-label="Légende de la photo" className={`${FIELD} h-9 text-xs`} placeholder="Légende (facultative)" value={photo.caption} onChange={(event) => setPendingPhotos((all) => ({ ...all, [line.key]: (all[line.key] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, caption: event.target.value } : candidate) }))} /><label className="flex items-center gap-1 text-[0.68rem] text-muted-foreground"><input type="checkbox" checked={photo.includeInPdf} onChange={(event) => setPendingPhotos((all) => ({ ...all, [line.key]: (all[line.key] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, includeInPdf: event.target.checked } : candidate) }))} /> Inclure au PDF</label>{photoTargetOfLine(line) && <label className="flex min-h-8 items-center gap-1 text-[0.68rem] text-muted-foreground"><input type="checkbox" checked={photo.keepAsExample} onChange={(event) => setPendingPhotos((all) => ({ ...all, [line.key]: (all[line.key] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, keepAsExample: event.target.checked } : candidate) }))} /> Garder dans mes exemples</label>}</div><button type="button" aria-label="Retirer cette nouvelle photo" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-destructive shadow" onClick={() => setPendingPhotos((all) => ({ ...all, [line.key]: (all[line.key] ?? []).filter((candidate) => candidate.key !== photo.key) }))}><X aria-hidden="true" className="h-4 w-4" /></button></figure>)}
+                              {(pendingPhotos[line.key] ?? []).map((photo) => <figure key={photo.key} className="relative overflow-hidden rounded-md border bg-white"><img src={photo.previewUrl} alt={`Nouvel exemple pour ${line.label}`} className="aspect-[4/3] w-full object-cover" /><div className="space-y-1 p-2"><input aria-label="Légende de la photo" className={`${FIELD} h-9 text-xs`} placeholder="Légende (facultative)" value={photo.caption} onChange={(event) => setPendingPhotos((all) => ({ ...all, [line.key]: (all[line.key] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, caption: event.target.value } : candidate) }))} /><label className="flex items-center gap-1 text-[0.68rem] text-muted-foreground"><input type="checkbox" checked={photo.includeInPdf} onChange={(event) => setPendingPhotos((all) => ({ ...all, [line.key]: (all[line.key] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, includeInPdf: event.target.checked } : candidate) }))} /> Inclure au PDF</label>{photoTargetOfLine(line) && <label className="flex min-h-8 items-center gap-1 text-[0.68rem] text-muted-foreground"><input type="checkbox" checked={photo.keepAsExample} onChange={(event) => setPendingPhotos((all) => ({ ...all, [line.key]: (all[line.key] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, keepAsExample: event.target.checked } : candidate) }))} /> Réutiliser dans mes prochains devis</label>}</div><button type="button" aria-label="Retirer cette nouvelle photo" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-full bg-white/95 text-destructive shadow" onClick={() => setPendingPhotos((all) => ({ ...all, [line.key]: (all[line.key] ?? []).filter((candidate) => candidate.key !== photo.key) }))}><X aria-hidden="true" className="h-4 w-4" /></button></figure>)}
                             </div>}
                             <p className="mt-2 text-[0.68rem] text-muted-foreground">Jusqu’à {QUOTE_OPERATION_PHOTO_MAX_PER_LINE} photos JPEG ou PNG. Elles restent privées.</p>
                           </div>

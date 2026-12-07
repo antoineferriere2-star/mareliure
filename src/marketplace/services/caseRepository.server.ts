@@ -35,6 +35,7 @@ import {
 } from "@/marketplace/cases/dossierProjection";
 import type { CaseDisclosure } from "@/marketplace/permissions";
 import { commercialOriginOf } from "@/marketplace/cases/commercialOrigin";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 
 type Supa = SupabaseClient<Database>;
 
@@ -291,10 +292,10 @@ export async function claimCasesByVerifiedEmail(
 
 /**
  * Resolve an atelier's public referral slug — `/a/:slug` — to the workshop it
- * names, but only when that workshop is `approved`. A draft or suspended
- * workshop's slug resolves to nothing, the same way an unknown one does: a
- * visitor cannot tell the difference, and neither ends up creating a case for
- * a workshop Ma Reliure has not vetted.
+ * names. Since the pivot an atelier no longer waits for Ma Reliure's approval:
+ * only a rejected or suspended workshop (workshopStatus.ts) resolves to
+ * nothing, the same way an unknown one does — a visitor cannot tell the
+ * difference, and neither ends up creating a case.
  */
 export async function resolveApprovedBinderBySlug(
   sb: Supa,
@@ -302,19 +303,18 @@ export async function resolveApprovedBinderBySlug(
 ): Promise<{ binderId: string; displayName: string } | null> {
   const { data } = await sb
     .from("marketplace_binders")
-    .select("id, display_name, workshop_name")
+    .select("id, display_name, workshop_name, status")
     .eq("personal_referral_slug", slug)
-    .eq("status", "approved")
     // Un lien d'atelier de test ne crée jamais un projet réel.
     .eq("is_demo", false)
     .maybeSingle();
-  if (!data) return null;
+  if (!data || !workshopCanWork(data.status)) return null;
   return { binderId: data.id, displayName: data.workshop_name ?? data.display_name };
 }
 
 /**
  * Same rule as resolveApprovedBinderBySlug, by identifier: used when the
- * Mission itself names the workshop (missionWorkshop.ts). An unapproved or
+ * Mission itself names the workshop (missionWorkshop.ts). A suspended or
  * demo workshop resolves to nothing, and the case falls back to manual review.
  */
 export async function resolveApprovedBinderById(
@@ -323,12 +323,11 @@ export async function resolveApprovedBinderById(
 ): Promise<{ binderId: string; displayName: string } | null> {
   const { data } = await sb
     .from("marketplace_binders")
-    .select("id, display_name, workshop_name")
+    .select("id, display_name, workshop_name, status")
     .eq("id", binderId)
-    .eq("status", "approved")
     .eq("is_demo", false)
     .maybeSingle();
-  if (!data) return null;
+  if (!data || !workshopCanWork(data.status)) return null;
   return { binderId: data.id, displayName: data.workshop_name ?? data.display_name };
 }
 
@@ -339,13 +338,12 @@ export async function resolvePublishedFineBinderyBinderBySlug(
 ): Promise<{ binderId: string; displayName: string } | null> {
   const { data } = await sb
     .from("marketplace_binders")
-    .select("id, display_name, workshop_name")
+    .select("id, display_name, workshop_name, status")
     .eq("personal_referral_slug", slug)
-    .eq("status", "approved")
     .eq("public_profile_status", "published")
     .eq("is_demo", false)
     .maybeSingle();
-  if (!data) return null;
+  if (!data || !workshopCanWork(data.status)) return null;
   return { binderId: data.id, displayName: data.workshop_name ?? data.display_name };
 }
 

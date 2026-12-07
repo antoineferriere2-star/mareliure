@@ -28,4 +28,12 @@ describe("espace atelier sans l'ancien modèle", () => {
       expect(read(file), file).not.toMatch(/Frais de paiement plateforme|Client propre :/);
     }
   });
+  it("ne montre la note sur les anciens paiements qu'aux ateliers qui en ont eu", () => {
+    expect(read("src/marketplace/pages/binder/WorkshopConnectPanel.tsx")).toContain("{hasLegacyPayments && <p");
+    expect(read("src/marketplace/pages/binder/WorkshopSubscriptionPage.tsx")).toContain("hasLegacyPayments={query.data.feeDocuments.length > 0}");
+  });
+
+  it("le portail client anglais parle de l'atelier, pas d'une prise en charge par la marque", () => {
+    expect(read("src/marketplace/customer/customerPresentation.ts")).not.toMatch(/entrusted to us|entrust us/);
+  });
 });

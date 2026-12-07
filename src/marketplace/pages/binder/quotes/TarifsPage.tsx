@@ -22,7 +22,7 @@ import { DOCUMENT_ACCENT_COLORS, DOCUMENT_LOGO_MAX_BYTES, DOCUMENT_LOGO_MIME_TYP
 const HEADINGS = {
   documents: { tab: "Devis & documents", title: "Devis & documents", description: "Configurez ce que vos clients verront. Les devis déjà créés conservent toujours leur snapshot." },
   services: { tab: "Prestations & tarifs", title: "Mes prestations et mes prix", description: "Adaptez la grille Ma Reliure à votre atelier. Vos documents existants restent inchangés." },
-  photos: { tab: "Photos d'exemple", title: "Photos des prestations", description: "Des illustrations fournies par défaut, à remplacer librement par vos propres réalisations pour vos prochains devis." },
+  photos: { tab: "Mes photos", title: "Mes photos d'opération", description: "Vos réalisations, rangées par opération : elles s'ajoutent d'elles-mêmes à chaque devis qui contient l'opération. Une photo ajoutée depuis un devis arrive aussi ici." },
 } as const;
 
 export function TarifsPage() {
