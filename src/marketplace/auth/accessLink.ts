@@ -42,7 +42,15 @@ export const ACCESS_LINK_MESSAGES = {
   failed: "Le lien n'a pas pu être envoyé. Réessayez dans un instant.",
   codeMissing: "Saisissez le code reçu par e-mail.",
   codeInvalid: "Ce code n'est pas reconnu, ou a expiré. Vérifiez-le ou demandez-en un nouveau.",
+  linkExpired: "Ce lien de connexion a expiré ou a déjà servi. Demandez-en un nouveau ci-dessous.",
+  linkFailed: "Ce lien de connexion n'a pas pu être utilisé. Demandez-en un nouveau ci-dessous.",
 } as const;
+
+/**
+ * La clé de chaque message, pour qu'une page traduite (Fine Bindery) affiche le sien :
+ * ces fonctions rendent toujours la phrase française et sa clé, la page choisit.
+ */
+export type AccessMessageKey = keyof typeof ACCESS_LINK_MESSAGES;
 
 /** La seule méthode du client Supabase dont ce module a besoin pour envoyer. */
 export interface OtpAuth {
@@ -65,19 +73,25 @@ export interface OtpVerify {
   }): Promise<{ error: { code?: string; status?: number } | null }>;
 }
 
-export type AccessLinkResult = { ok: true } | { ok: false; message: string };
+export type AccessLinkResult = { ok: true } | { ok: false; message: string; key: AccessMessageKey };
+
+const refusal = (key: AccessMessageKey) => ({ ok: false as const, message: ACCESS_LINK_MESSAGES[key], key });
 
 const EMAIL_SHAPE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Une phrase pour chaque refus de Supabase qu'une personne peut rencontrer. */
 export function accessLinkErrorMessage(error: { code?: string; status?: number }): string {
+  return ACCESS_LINK_MESSAGES[accessLinkErrorKey(error)];
+}
+
+export function accessLinkErrorKey(error: { code?: string; status?: number }): AccessMessageKey {
   switch (error.code) {
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
-      return ACCESS_LINK_MESSAGES.tooSoon;
+      return "tooSoon";
     case "email_address_invalid":
     case "validation_failed":
-      return ACCESS_LINK_MESSAGES.invalid;
+      return "invalid";
     // Inscriptions fermées, e-mail désactivé, ou SMTP par défaut qui refuse
     // toute adresse hors de l'équipe du projet : rien que la personne puisse
     // corriger elle-même.
@@ -85,10 +99,10 @@ export function accessLinkErrorMessage(error: { code?: string; status?: number }
     case "otp_disabled":
     case "email_provider_disabled":
     case "email_address_not_authorized":
-      return ACCESS_LINK_MESSAGES.unavailable;
+      return "unavailable";
   }
-  if (error.status === 429) return ACCESS_LINK_MESSAGES.tooSoon;
-  return ACCESS_LINK_MESSAGES.failed;
+  if (error.status === 429) return "tooSoon";
+  return "failed";
 }
 
 export async function requestAccessLink(
@@ -96,24 +110,30 @@ export async function requestAccessLink(
   email: string,
   origin: string,
   space?: "atelier",
+  locale?: string,
 ): Promise<AccessLinkResult> {
   const address = email.trim();
-  if (!EMAIL_SHAPE.test(address)) return { ok: false, message: ACCESS_LINK_MESSAGES.invalid };
+  if (!EMAIL_SHAPE.test(address)) return refusal("invalid");
+  // Le retour par le lien garde l'espace et, sur Fine Bindery, la langue de la page.
+  const params = new URLSearchParams();
+  if (space === "atelier") params.set("space", "atelier");
+  if (locale) params.set("locale", locale);
+  const query = params.toString();
   try {
     const { error } = await auth.signInWithOtp({
       email: address,
       options: {
-        emailRedirectTo: `${origin.replace(/\/+$/, "")}/auth${space === "atelier" ? "?space=atelier" : ""}`,
+        emailRedirectTo: `${origin.replace(/\/+$/, "")}/auth${query ? `?${query}` : ""}`,
         shouldCreateUser: true,
       },
     });
-    return error ? { ok: false, message: accessLinkErrorMessage(error) } : { ok: true };
+    return error ? refusal(accessLinkErrorKey(error)) : { ok: true };
   } catch {
-    return { ok: false, message: ACCESS_LINK_MESSAGES.failed };
+    return refusal("failed");
   }
 }
 
-export type AccessCodeResult = { ok: true } | { ok: false; message: string };
+export type AccessCodeResult = AccessLinkResult;
 
 /**
  * Chiffres uniquement, une plage plutôt que la longueur exacte du réglage
@@ -125,18 +145,22 @@ const CODE_SHAPE = /^[0-9]{4,10}$/;
 
 /** Le pendant de `accessLinkErrorMessage` pour un code plutôt qu'un lien. */
 export function accessCodeErrorMessage(error: { code?: string; status?: number }): string {
+  return ACCESS_LINK_MESSAGES[accessCodeErrorKey(error)];
+}
+
+export function accessCodeErrorKey(error: { code?: string; status?: number }): AccessMessageKey {
   switch (error.code) {
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
-      return ACCESS_LINK_MESSAGES.tooSoon;
+      return "tooSoon";
     // Même jeton que le lien : Supabase renvoie ce code aussi bien pour un
     // code expiré que pour un code déjà utilisé ou mal recopié.
     case "otp_expired":
-      return ACCESS_LINK_MESSAGES.codeInvalid;
+      return "codeInvalid";
   }
-  if (error.status === 401 || error.status === 403) return ACCESS_LINK_MESSAGES.codeInvalid;
-  if (error.status === 429) return ACCESS_LINK_MESSAGES.tooSoon;
-  return ACCESS_LINK_MESSAGES.failed;
+  if (error.status === 401 || error.status === 403) return "codeInvalid";
+  if (error.status === 429) return "tooSoon";
+  return "failed";
 }
 
 /**
@@ -150,12 +174,12 @@ export async function verifyAccessCode(
   code: string,
 ): Promise<AccessCodeResult> {
   const token = code.trim();
-  if (!CODE_SHAPE.test(token)) return { ok: false, message: ACCESS_LINK_MESSAGES.codeMissing };
+  if (!CODE_SHAPE.test(token)) return refusal("codeMissing");
   try {
     const { error } = await auth.verifyOtp({ email: email.trim(), token, type: "email" });
-    return error ? { ok: false, message: accessCodeErrorMessage(error) } : { ok: true };
+    return error ? refusal(accessCodeErrorKey(error)) : { ok: true };
   } catch {
-    return { ok: false, message: ACCESS_LINK_MESSAGES.failed };
+    return refusal("failed");
   }
 }
 
@@ -166,12 +190,15 @@ export async function verifyAccessCode(
  * vierge sans savoir pourquoi son lien n'a rien fait.
  */
 export function linkErrorFromUrl(hash: string, search: string): string | null {
+  const key = linkErrorKeyFromUrl(hash, search);
+  return key ? ACCESS_LINK_MESSAGES[key] : null;
+}
+
+export function linkErrorKeyFromUrl(hash: string, search: string): "linkExpired" | "linkFailed" | null {
   const fragment = new URLSearchParams(hash.replace(/^#/, ""));
   const query = new URLSearchParams(search.replace(/^\?/, ""));
   const code = fragment.get("error_code") ?? query.get("error_code");
   const error = fragment.get("error") ?? query.get("error");
   if (!code && !error) return null;
-  if (code === "otp_expired")
-    return "Ce lien de connexion a expiré ou a déjà servi. Demandez-en un nouveau ci-dessous.";
-  return "Ce lien de connexion n'a pas pu être utilisé. Demandez-en un nouveau ci-dessous.";
+  return code === "otp_expired" ? "linkExpired" : "linkFailed";
 }

@@ -26,16 +26,17 @@
  * La destination ne se décide pas ici. Une fois la session ouverte, la route
  * la demande au serveur (`resolveMarketplacePostAuthDestination`).
  */
-import { useEffect, useState, type FormEvent } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   ACCESS_CODE_LENGTH,
   ACCESS_LINK_RESEND_DELAY_SECONDS,
   ACCESS_LINK_VALIDITY,
-  linkErrorFromUrl,
+  linkErrorKeyFromUrl,
   requestAccessLink,
   verifyAccessCode,
 } from "@/marketplace/auth/accessLink";
+import { clearPasswordRecovery, markPasswordRecovery } from "@/marketplace/auth/passwordRecovery";
 import { LandingFooter, LandingHeader } from "@/marketplace/pages/landing/LandingChrome";
 import {
   FineBinderyFooter,
@@ -238,13 +239,24 @@ const FINE_BINDERY_COPY: Record<FineBinderyLocale, AuthCopy> = {
  * WorkshopSignup —, et /activer-mon-atelier reprend le reste pour créer l'atelier.
  * Côté client, rien ne change : un lien et un code, pas de compte à créer.
  */
-export type BinderView = "signin" | "signup" | "link";
+export type BinderView = "signin" | "signup" | "link" | "recover";
+
+/**
+ * Les textes de compte et la langue à garder dans le lien de retour, partagés
+ * par les sous-composants (lien, code, inscription) sans les passer de main en main.
+ */
+const AuthPageContext = createContext<{ a: AccountCopy; redirectLocale?: FineBinderyLocale }>({
+  a: accountCopy("MA_RELIURE"),
+});
+
+const ACCOUNT_TABS = ["signin", "signup"] as const;
 
 export function MaReliureAuthPage({
   brand,
   fineBinderyLocale = "en",
   initialAudience,
   initialBinderView = "signin",
+  recoverPassword = false,
   accessError,
   routing,
   onSignedIn,
@@ -253,32 +265,61 @@ export function MaReliureAuthPage({
   fineBinderyLocale?: FineBinderyLocale;
   initialAudience: Audience;
   initialBinderView?: BinderView;
+  /** Retour par le lien de « Mot de passe oublié ? » : la session est ouverte, on propose le nouveau mot de passe. */
+  recoverPassword?: boolean;
   accessError: string | null;
   routing: boolean;
   onSignedIn: (audience: Audience) => Promise<void>;
 }) {
   const t = brand === "FINE_BINDERY" ? FINE_BINDERY_COPY[fineBinderyLocale] : MA_RELIURE_COPY;
   const a = accountCopy(brand, fineBinderyLocale);
+  const context = { a, redirectLocale: brand === "FINE_BINDERY" ? fineBinderyLocale : undefined };
 
   // Lu une fois, avant que le client Supabase ne nettoie l'adresse.
-  const [linkProblem, setLinkProblem] = useState<string | null>(() =>
+  const [linkProblem, setLinkProblem] = useState<"linkExpired" | "linkFailed" | null>(() =>
     typeof window === "undefined"
       ? null
-      : linkErrorFromUrl(window.location.hash, window.location.search),
+      : linkErrorKeyFromUrl(window.location.hash, window.location.search),
   );
-  const [audience, setAudience] = useState<Audience>(initialAudience);
+  const [audience, setAudience] = useState<Audience>(recoverPassword ? "binder" : initialAudience);
   const [customerMethod, setCustomerMethod] = useState<CustomerMethod>("link");
-  const [binderView, setBinderView] = useState<BinderView>(initialBinderView);
-  const alert = accessError ?? linkProblem;
+  const [binderView, setBinderView] = useState<BinderView>(recoverPassword ? "recover" : initialBinderView);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const alert = accessError ?? (linkProblem ? a.messages[linkProblem] : null);
   // L'onglet suit l'espace choisi, y compris quand on passe de Client à Atelier sur la page (revue #165).
   useEffect(() => { document.title = authPageTitle(brand, audience === "binder" ? "binder" : "customer", fineBinderyLocale); }, [brand, audience, fineBinderyLocale]);
 
   const binderHeading =
-    binderView === "signup" ? a.signupHeading : binderView === "link" ? a.linkHeading : a.signinHeading;
+    recoverPassword ? a.newPasswordHeading
+    : binderView === "signup" ? a.signupHeading
+    : binderView === "link" ? a.linkHeading
+    : binderView === "recover" ? a.recoverHeading
+    : a.signinHeading;
   const binderLead =
-    binderView === "signup" ? a.signupLead : binderView === "link" ? a.linkLead : a.signinLead;
+    recoverPassword ? a.newPasswordBody
+    : binderView === "signup" ? a.signupLead
+    : binderView === "link" ? a.linkLead
+    : binderView === "recover" ? a.recoverLead
+    : a.signinLead;
+  const showTabs = audience === "binder" && (binderView === "signin" || binderView === "signup");
+
+  // Motif d'onglets accessible : flèches gauche/droite, Début, Fin ; le focus suit l'onglet choisi.
+  function handleTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const last = ACCOUNT_TABS.length - 1;
+    const next =
+      event.key === "ArrowRight" ? (index === last ? 0 : index + 1)
+      : event.key === "ArrowLeft" ? (index === 0 ? last : index - 1)
+      : event.key === "Home" ? 0
+      : event.key === "End" ? last
+      : null;
+    if (next === null) return;
+    event.preventDefault();
+    setBinderView(ACCOUNT_TABS[next]);
+    tabRefs.current[next]?.focus();
+  }
 
   return (
+    <AuthPageContext.Provider value={context}>
     <div className="mr-site flex min-h-screen flex-col bg-mr-paper text-mr-graphite">
       {/* Côté atelier, l'en-tête ne propose pas « Présenter mon livre » (parcours atelier, revue #162). */}
       {brand === "FINE_BINDERY" ? <FineBinderyHeader locale={fineBinderyLocale} cta={audience !== "binder"} /> : <LandingHeader workshop={audience === "binder"} cta={audience !== "binder"} />}
@@ -290,16 +331,21 @@ export function MaReliureAuthPage({
               {audience === "binder" ? binderHeading : a.customerHeading}
             </h1>
 
-            {audience === "binder" && binderView !== "link" && (
+            {showTabs && (
               <div className="mt-8 flex border-b border-mr-rule-strong" role="tablist" aria-label={a.tabsLabel}>
-                {(["signin", "signup"] as const).map((view) => (
+                {ACCOUNT_TABS.map((view, index) => (
                   <button
                     key={view}
+                    ref={(element) => { tabRefs.current[index] = element; }}
+                    id={`mr-account-tab-${view}`}
                     type="button"
                     role="tab"
                     aria-selected={binderView === view}
+                    aria-controls="mr-account-panel"
+                    tabIndex={binderView === view ? 0 : -1}
                     className={accountTabClass(binderView === view)}
                     onClick={() => setBinderView(view)}
+                    onKeyDown={(event) => handleTabKey(event, index)}
                   >
                     {view === "signin" ? a.signinTab : a.signupTab}
                   </button>
@@ -326,8 +372,23 @@ export function MaReliureAuthPage({
               </p>
             )}
 
-            <div className="mt-8">
-              {audience === "customer" ? (
+            <div
+              className="mt-8"
+              {...(showTabs
+                ? { id: "mr-account-panel", role: "tabpanel", "aria-labelledby": `mr-account-tab-${binderView}` }
+                : {})}
+            >
+              {audience === "binder" && recoverPassword ? (
+                <SetPasswordAfterVerification
+                  t={t}
+                  recovery
+                  standalone
+                  onSignedIn={() => {
+                    clearPasswordRecovery();
+                    return onSignedIn("binder");
+                  }}
+                />
+              ) : audience === "customer" ? (
                 customerMethod === "link" ? (
                   <>
                     <LinkSignIn t={t} onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("customer")} />
@@ -351,7 +412,7 @@ export function MaReliureAuthPage({
                 <>
                   <PasswordSignIn t={t} onSignedIn={() => onSignedIn("binder")} />
                   <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
-                    <button type="button" className={textButtonClass} onClick={() => setBinderView("link")}>
+                    <button type="button" className={textButtonClass} onClick={() => setBinderView("recover")}>
                       {a.forgotPassword}
                     </button>
                     <button type="button" className={textButtonClass} onClick={() => setBinderView("link")}>
@@ -367,7 +428,7 @@ export function MaReliureAuthPage({
                 </>
               ) : binderView === "signup" ? (
                 <>
-                  <WorkshopSignup t={t} a={a} onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("binder")} />
+                  <WorkshopSignup t={t} onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("binder")} />
                   <p className="mr-small mt-8 border-t border-mr-rule pt-6">
                     {a.haveAccountPrompt}{" "}
                     <button type="button" className="mr-link font-semibold" onClick={() => setBinderView("signin")}>
@@ -375,9 +436,32 @@ export function MaReliureAuthPage({
                     </button>
                   </p>
                 </>
+              ) : binderView === "recover" ? (
+                <>
+                  <LinkSignIn
+                    key="recover"
+                    t={t}
+                    space="atelier"
+                    recovery
+                    onSent={(email) => {
+                      setLinkProblem(null);
+                      // Si la personne revient par le lien plutôt que par le code, /auth le saura.
+                      markPasswordRecovery(email);
+                    }}
+                    onSignedIn={() => {
+                      clearPasswordRecovery();
+                      return onSignedIn("binder");
+                    }}
+                  />
+                  <p className="mt-6">
+                    <button type="button" className={textButtonClass} onClick={() => setBinderView("signin")}>
+                      {a.backToPassword}
+                    </button>
+                  </p>
+                </>
               ) : (
                 <>
-                  <LinkSignIn t={t} space="atelier" onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("binder")} />
+                  <LinkSignIn key="link" t={t} space="atelier" onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("binder")} />
                   <p className="mt-6">
                     <button type="button" className={textButtonClass} onClick={() => setBinderView("signin")}>
                       {a.backToPassword}
@@ -426,6 +510,7 @@ export function MaReliureAuthPage({
       </main>
       {brand === "FINE_BINDERY" ? <FineBinderyFooter locale={fineBinderyLocale} /> : <LandingFooter />}
     </div>
+    </AuthPageContext.Provider>
   );
 }
 
@@ -443,15 +528,14 @@ const accountTabClass = (active: boolean) =>
  */
 function WorkshopSignup({
   t,
-  a,
   onSent,
   onSignedIn,
 }: {
   t: AuthCopy;
-  a: AccountCopy;
   onSent: () => void;
   onSignedIn: () => Promise<void>;
 }) {
+  const { a, redirectLocale } = useContext(AuthPageContext);
   const [displayName, setDisplayName] = useState("");
   const [workshopName, setWorkshopName] = useState("");
   const [city, setCity] = useState("");
@@ -476,10 +560,10 @@ function WorkshopSignup({
   async function send(address: string) {
     setSending(true);
     setProblem(null);
-    const result = await requestAccessLink(supabase.auth, address, window.location.origin, "atelier");
+    const result = await requestAccessLink(supabase.auth, address, window.location.origin, "atelier", redirectLocale);
     setSending(false);
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(a.messages[result.key]);
       return;
     }
     setSentTo(address.trim());
@@ -489,7 +573,8 @@ function WorkshopSignup({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    savePendingWorkshopSignup({ displayName, workshopName, city });
+    // Rangé sous cette adresse : /activer-mon-atelier ne le reprend que pour la session qui l'a vérifiée.
+    savePendingWorkshopSignup(email, { displayName, workshopName, city });
     void send(email);
   }
 
@@ -501,7 +586,7 @@ function WorkshopSignup({
     const result = await verifyAccessCode(supabase.auth, sentTo, code);
     if (!result.ok) {
       setVerifying(false);
-      setProblem(result.message);
+      setProblem(a.messages[result.key]);
       return;
     }
     const { error: updateError } = await supabase.auth.updateUser({ password });
@@ -540,6 +625,8 @@ function WorkshopSignup({
         </label>
         <input
           id="mr-signup-code"
+          // L'écran vient de remplacer le formulaire : le focus va au code (revue Codex de #232).
+          autoFocus
           type="text"
           required
           inputMode="numeric"
@@ -643,14 +730,18 @@ function WorkshopSignup({
 function LinkSignIn({
   t,
   space,
+  recovery = false,
   onSent,
   onSignedIn,
 }: {
   t: AuthCopy;
   space?: "atelier";
-  onSent: () => void;
+  /** « Mot de passe oublié ? » : après le code, le choix du mot de passe parle de remplacement. */
+  recovery?: boolean;
+  onSent: (email: string) => void;
   onSignedIn: () => Promise<void>;
 }) {
+  const { a, redirectLocale } = useContext(AuthPageContext);
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -666,15 +757,15 @@ function LinkSignIn({
   async function send(address: string) {
     setSending(true);
     setProblem(null);
-    const result = await requestAccessLink(supabase.auth, address, window.location.origin, space);
+    const result = await requestAccessLink(supabase.auth, address, window.location.origin, space, redirectLocale);
     setSending(false);
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(a.messages[result.key]);
       return;
     }
     setSentTo(address.trim());
     setWait(ACCESS_LINK_RESEND_DELAY_SECONDS);
-    onSent();
+    onSent(address.trim());
   }
 
   function handleSubmit(event: FormEvent) {
@@ -716,7 +807,7 @@ function LinkSignIn({
         </div>
 
         <div className="mt-8 border-t border-mr-rule pt-6">
-          <CodeSignIn t={t} email={sentTo} onSignedIn={onSignedIn} />
+          <CodeSignIn t={t} email={sentTo} recovery={recovery} onSignedIn={onSignedIn} />
         </div>
       </div>
     );
@@ -758,12 +849,15 @@ function LinkSignIn({
 function CodeSignIn({
   t,
   email,
+  recovery = false,
   onSignedIn,
 }: {
   t: AuthCopy;
   email: string;
+  recovery?: boolean;
   onSignedIn: () => Promise<void>;
 }) {
+  const { a } = useContext(AuthPageContext);
   const [code, setCode] = useState("");
   const [verifying, setVerifying] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -780,14 +874,14 @@ function CodeSignIn({
     const result = await verifyAccessCode(supabase.auth, email, code);
     setVerifying(false);
     if (!result.ok) {
-      setProblem(result.message);
+      setProblem(a.messages[result.key]);
       return;
     }
     setVerified(true);
   }
 
   if (verified) {
-    return <SetPasswordAfterVerification t={t} onSignedIn={onSignedIn} />;
+    return <SetPasswordAfterVerification t={t} recovery={recovery} onSignedIn={onSignedIn} />;
   }
 
   return (
@@ -797,6 +891,8 @@ function CodeSignIn({
       </label>
       <input
         id="mr-auth-code"
+        // Affiché juste après l'envoi : le focus va au code (revue Codex de #232).
+        autoFocus
         type="text"
         required
         inputMode="numeric"
@@ -829,11 +925,18 @@ function CodeSignIn({
  */
 function SetPasswordAfterVerification({
   t,
+  recovery = false,
+  standalone = false,
   onSignedIn,
 }: {
   t: AuthCopy;
+  /** Mot de passe oublié : on remplace l'ancien, avec des libellés qui le disent. */
+  recovery?: boolean;
+  /** Seul contenu de la page (retour par le lien) : le titre de la page tient déjà lieu d'en-tête. */
+  standalone?: boolean;
   onSignedIn: () => Promise<void>;
 }) {
+  const { a } = useContext(AuthPageContext);
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -853,14 +956,19 @@ function SetPasswordAfterVerification({
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2 className="mr-heading text-mr-ink">{t.offerPasswordHeading}</h2>
-      <p className="mr-body mt-2">{t.offerPasswordBody}</p>
-      <div className="mt-5">
+      {!standalone && (
+        <>
+          <h2 className="mr-heading text-mr-ink">{recovery ? a.newPasswordHeading : t.offerPasswordHeading}</h2>
+          <p className="mr-body mt-2">{recovery ? a.newPasswordBody : t.offerPasswordBody}</p>
+        </>
+      )}
+      <div className={standalone ? "" : "mt-5"}>
         <label htmlFor="mr-auth-new-password" className={labelClass}>
           {t.passwordLabel}
         </label>
         <input
           id="mr-auth-new-password"
+          autoFocus
           type="password"
           required
           minLength={8}
@@ -877,7 +985,7 @@ function SetPasswordAfterVerification({
       )}
       <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
         <button type="submit" disabled={loading} className={submitClass}>
-          {t.createPasswordAfterVerifyButton(loading)}
+          {recovery ? a.saveNewPasswordButton(loading) : t.createPasswordAfterVerifyButton(loading)}
         </button>
         <button
           type="button"
@@ -885,7 +993,7 @@ function SetPasswordAfterVerification({
           disabled={loading}
           onClick={() => void onSignedIn()}
         >
-          {t.skipPasswordButton}
+          {recovery ? a.laterButton : t.skipPasswordButton}
         </button>
       </div>
     </form>

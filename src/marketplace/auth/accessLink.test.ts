@@ -4,6 +4,7 @@ import {
   accessCodeErrorMessage,
   accessLinkErrorMessage,
   linkErrorFromUrl,
+  linkErrorKeyFromUrl,
   requestAccessLink,
   verifyAccessCode,
 } from "./accessLink";
@@ -38,7 +39,7 @@ describe("requestAccessLink", () => {
     const signInWithOtp = vi.fn();
     await expect(
       requestAccessLink({ signInWithOtp }, "lecteur@", "https://mareliure.fr"),
-    ).resolves.toEqual({ ok: false, message: ACCESS_LINK_MESSAGES.invalid });
+    ).resolves.toMatchObject({ ok: false, message: ACCESS_LINK_MESSAGES.invalid });
     expect(signInWithOtp).not.toHaveBeenCalled();
   });
 
@@ -46,7 +47,7 @@ describe("requestAccessLink", () => {
     const signInWithOtp = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
     await expect(
       requestAccessLink({ signInWithOtp }, "lecteur@example.test", "https://mareliure.fr"),
-    ).resolves.toEqual({ ok: false, message: ACCESS_LINK_MESSAGES.failed });
+    ).resolves.toMatchObject({ ok: false, message: ACCESS_LINK_MESSAGES.failed });
   });
 
   it("passes Supabase's refusal through as a French sentence", async () => {
@@ -55,7 +56,7 @@ describe("requestAccessLink", () => {
       .mockResolvedValue({ error: { code: "over_email_send_rate_limit", status: 429 } });
     await expect(
       requestAccessLink({ signInWithOtp }, "lecteur@example.test", "https://mareliure.fr"),
-    ).resolves.toEqual({ ok: false, message: ACCESS_LINK_MESSAGES.tooSoon });
+    ).resolves.toMatchObject({ ok: false, message: ACCESS_LINK_MESSAGES.tooSoon });
   });
 });
 
@@ -97,11 +98,11 @@ describe("verifyAccessCode", () => {
 
   it("does not call Supabase for something that cannot be a code", async () => {
     const verifyOtp = vi.fn();
-    await expect(verifyAccessCode({ verifyOtp }, "lecteur@example.test", "")).resolves.toEqual({
+    await expect(verifyAccessCode({ verifyOtp }, "lecteur@example.test", "")).resolves.toMatchObject({
       ok: false,
       message: ACCESS_LINK_MESSAGES.codeMissing,
     });
-    await expect(verifyAccessCode({ verifyOtp }, "lecteur@example.test", "abc123")).resolves.toEqual(
+    await expect(verifyAccessCode({ verifyOtp }, "lecteur@example.test", "abc123")).resolves.toMatchObject(
       { ok: false, message: ACCESS_LINK_MESSAGES.codeMissing },
     );
     expect(verifyOtp).not.toHaveBeenCalled();
@@ -111,14 +112,14 @@ describe("verifyAccessCode", () => {
     const verifyOtp = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
     await expect(
       verifyAccessCode({ verifyOtp }, "lecteur@example.test", "12345678"),
-    ).resolves.toEqual({ ok: false, message: ACCESS_LINK_MESSAGES.failed });
+    ).resolves.toMatchObject({ ok: false, message: ACCESS_LINK_MESSAGES.failed });
   });
 
   it("passes Supabase's refusal through as a French sentence", async () => {
     const verifyOtp = vi.fn().mockResolvedValue({ error: { code: "otp_expired", status: 403 } });
     await expect(
       verifyAccessCode({ verifyOtp }, "lecteur@example.test", "12345678"),
-    ).resolves.toEqual({ ok: false, message: ACCESS_LINK_MESSAGES.codeInvalid });
+    ).resolves.toMatchObject({ ok: false, message: ACCESS_LINK_MESSAGES.codeInvalid });
   });
 });
 
@@ -154,5 +155,24 @@ describe("linkErrorFromUrl", () => {
   it("stays silent on an ordinary visit and on a successful sign-in", () => {
     expect(linkErrorFromUrl("", "")).toBeNull();
     expect(linkErrorFromUrl("#access_token=abc&type=magiclink", "?redirect=%2Fmes-livres")).toBeNull();
+  });
+});
+
+describe("clés de message et langue du retour", () => {
+  it("rend la clé de chaque refus, pour qu'une page traduite choisisse sa phrase", async () => {
+    const signInWithOtp = vi.fn().mockResolvedValue({ error: { code: "over_email_send_rate_limit", status: 429 } });
+    await expect(requestAccessLink({ signInWithOtp }, "lecteur@example.test", "https://finebindery.com")).resolves.toEqual({
+      ok: false,
+      message: ACCESS_LINK_MESSAGES.tooSoon,
+      key: "tooSoon",
+    });
+    expect(linkErrorKeyFromUrl("#error=access_denied&error_code=otp_expired", "")).toBe("linkExpired");
+    expect(linkErrorKeyFromUrl("", "?error=server_error")).toBe("linkFailed");
+  });
+
+  it("garde l'espace atelier et la langue dans le lien de retour", async () => {
+    const signInWithOtp = vi.fn().mockResolvedValue({ error: null });
+    await requestAccessLink({ signInWithOtp }, "atelier@example.test", "https://finebindery.com/", "atelier", "de");
+    expect(signInWithOtp.mock.calls[0][0].options.emailRedirectTo).toBe("https://finebindery.com/auth?space=atelier&locale=de");
   });
 });
