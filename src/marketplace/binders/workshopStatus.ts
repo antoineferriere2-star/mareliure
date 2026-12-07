@@ -13,6 +13,9 @@
  */
 export const BLOCKED_WORKSHOP_STATUSES = ["rejected", "suspended"] as const;
 
+/** Renvoyé tel quel par le serveur quand un atelier suspendu ou refusé tente une modification. */
+export const WORKSHOP_SUSPENDED_MESSAGE = "Votre atelier est suspendu : vos documents restent consultables, mais aucune modification n'est possible.";
+
 export function workshopCanWork(status: string | null | undefined): boolean {
   if (!status) return false;
   return !(BLOCKED_WORKSHOP_STATUSES as readonly string[]).includes(status);

@@ -30,6 +30,7 @@ import {
   loadBillingProfile,
   requireBinderId,
   requireLeadApprovedBinderId,
+  requireWritableBinderId,
   saveBillingProfile,
   saveCategory,
   saveClient,
@@ -518,6 +519,19 @@ describe("autorisation admin pour les leads", () => {
     expect(await requireLeadApprovedBinderId(world.sb, ALICE)).toBe(BINDER_A);
     world.tables.marketplace_binders[0].status = "suspended";
     expect(await codeOf(requireLeadApprovedBinderId(world.sb, ALICE))).toBe("no_binder");
+  });
+
+  it("un atelier suspendu ou refusé consulte ses outils mais ne modifie plus rien", async () => {
+    for (const status of ["pending_review", "approved"]) {
+      world.tables.marketplace_binders[0].status = status;
+      expect(await requireWritableBinderId(world.sb, ALICE)).toBe(BINDER_A);
+    }
+    for (const status of ["suspended", "rejected"]) {
+      world.tables.marketplace_binders[0].status = status;
+      expect(await requireBinderId(world.sb, ALICE)).toBe(BINDER_A);
+      expect(await codeOf(requireWritableBinderId(world.sb, ALICE))).toBe("workshop_suspended");
+    }
+    world.tables.marketplace_binders[0].status = "approved";
   });
 });
 
