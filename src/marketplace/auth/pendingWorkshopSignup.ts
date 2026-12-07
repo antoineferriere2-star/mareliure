@@ -3,6 +3,11 @@
  * vérifie son adresse e-mail : /activer-mon-atelier le reprend pour créer
  * l'atelier sans redemander le nom, l'atelier et la ville.
  *
+ * Rangé par adresse e-mail (normalisée) : /activer-mon-atelier ne reprend que
+ * l'entrée de l'adresse que la session vient de vérifier. Deux inscriptions
+ * dans deux onglets, ou une inscription abandonnée suivie de la connexion d'un
+ * autre compte, ne peuvent donc pas se mélanger (revue Codex de #232).
+ *
  * Jamais le mot de passe : celui-ci reste en mémoire dans la page et n'est
  * enregistré (updateUser) qu'après la vérification du code, sur la session
  * que ce code vient d'ouvrir. localStorage plutôt que sessionStorage : le
@@ -17,6 +22,10 @@ export interface PendingWorkshopSignup {
   city?: string;
 }
 
+interface StoredEntry extends PendingWorkshopSignup {
+  savedAt: number;
+}
+
 type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 function defaultStorage(): StorageLike | null {
@@ -27,59 +36,97 @@ function defaultStorage(): StorageLike | null {
   }
 }
 
-export function savePendingWorkshopSignup(
-  signup: PendingWorkshopSignup,
-  now = Date.now(),
-  storage: StorageLike | null = defaultStorage(),
-): void {
-  if (!storage) return;
-  const city = signup.city?.trim();
-  const value = {
-    displayName: signup.displayName.trim(),
-    workshopName: signup.workshopName.trim(),
-    ...(city ? { city } : {}),
-    savedAt: now,
-  };
+export function normalizeSignupEmail(email: string): string {
+  return email.trim().toLowerCase();
+}
+
+function isValidEntry(value: unknown, now: number): value is StoredEntry {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as Record<string, unknown>;
+  return (
+    typeof entry.savedAt === "number" &&
+    entry.savedAt <= now &&
+    now - entry.savedAt <= PENDING_WORKSHOP_SIGNUP_TTL_MS &&
+    typeof entry.displayName === "string" &&
+    entry.displayName.trim().length >= 2 &&
+    typeof entry.workshopName === "string" &&
+    entry.workshopName.trim().length >= 2 &&
+    (entry.city === undefined || typeof entry.city === "string")
+  );
+}
+
+/** Les entrées encore valables ; les expirées et les illisibles sont oubliées. */
+function readAll(storage: StorageLike, now: number): Record<string, StoredEntry> {
+  let raw: string | null = null;
   try {
-    storage.setItem(PENDING_WORKSHOP_SIGNUP_KEY, JSON.stringify(value));
+    raw = storage.getItem(PENDING_WORKSHOP_SIGNUP_KEY);
+  } catch {
+    return {};
+  }
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const entries: Record<string, StoredEntry> = {};
+    for (const [email, value] of Object.entries(parsed as Record<string, unknown>)) {
+      if (email.includes("@") && isValidEntry(value, now)) entries[email] = value;
+    }
+    return entries;
+  } catch {
+    return {};
+  }
+}
+
+function writeAll(storage: StorageLike, entries: Record<string, StoredEntry>): void {
+  try {
+    if (Object.keys(entries).length === 0) storage.removeItem(PENDING_WORKSHOP_SIGNUP_KEY);
+    else storage.setItem(PENDING_WORKSHOP_SIGNUP_KEY, JSON.stringify(entries));
   } catch {
     // Stockage plein ou refusé : l'atelier sera simplement saisi à l'étape suivante.
   }
 }
 
-export function readPendingWorkshopSignup(
+export function savePendingWorkshopSignup(
+  email: string,
+  signup: PendingWorkshopSignup,
+  now = Date.now(),
+  storage: StorageLike | null = defaultStorage(),
+): void {
+  if (!storage) return;
+  const key = normalizeSignupEmail(email);
+  if (!key.includes("@")) return;
+  const entries = readAll(storage, now);
+  const city = signup.city?.trim();
+  entries[key] = {
+    displayName: signup.displayName.trim(),
+    workshopName: signup.workshopName.trim(),
+    ...(city ? { city } : {}),
+    savedAt: now,
+  };
+  writeAll(storage, entries);
+}
+
+/**
+ * Reprend l'inscription de cette adresse — celle de la session vérifiée — et
+ * l'efface : une reprise ne sert qu'une fois. Les entrées expirées sont
+ * nettoyées au passage.
+ */
+export function takePendingWorkshopSignup(
+  verifiedEmail: string | null | undefined,
   now = Date.now(),
   storage: StorageLike | null = defaultStorage(),
 ): PendingWorkshopSignup | null {
   if (!storage) return null;
-  let raw: string | null = null;
-  try {
-    raw = storage.getItem(PENDING_WORKSHOP_SIGNUP_KEY);
-  } catch {
-    return null;
-  }
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    const savedAt = typeof parsed.savedAt === "number" ? parsed.savedAt : 0;
-    const displayName = typeof parsed.displayName === "string" ? parsed.displayName.trim() : "";
-    const workshopName = typeof parsed.workshopName === "string" ? parsed.workshopName.trim() : "";
-    const city = typeof parsed.city === "string" ? parsed.city.trim() : "";
-    if (now - savedAt > PENDING_WORKSHOP_SIGNUP_TTL_MS || savedAt > now || displayName.length < 2 || workshopName.length < 2) {
-      clearPendingWorkshopSignup(storage);
-      return null;
-    }
-    return { displayName, workshopName, ...(city ? { city } : {}) };
-  } catch {
-    clearPendingWorkshopSignup(storage);
-    return null;
-  }
-}
-
-export function clearPendingWorkshopSignup(storage: StorageLike | null = defaultStorage()): void {
-  try {
-    storage?.removeItem(PENDING_WORKSHOP_SIGNUP_KEY);
-  } catch {
-    // rien à faire
-  }
+  const entries = readAll(storage, now);
+  const key = verifiedEmail ? normalizeSignupEmail(verifiedEmail) : "";
+  const entry = key ? entries[key] : undefined;
+  if (entry) delete entries[key];
+  writeAll(storage, entries);
+  if (!entry) return null;
+  const city = entry.city?.trim();
+  return {
+    displayName: entry.displayName.trim(),
+    workshopName: entry.workshopName.trim(),
+    ...(city ? { city } : {}),
+  };
 }

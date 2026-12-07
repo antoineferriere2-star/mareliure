@@ -12,7 +12,8 @@ import { MaReliureAuthPage } from "@/marketplace/pages/auth/MaReliureAuthPage";
 import { authPageTitle } from "@/marketplace/pages/auth/authPageTitle";
 import { isMaReliure } from "@/brand";
 import { getRequestMarketplaceBrand } from "@/marketplace/brand/resolveRequestBrand.server";
-import { isFineBinderyLocale, type FineBinderyLocale } from "@/marketplace/i18n/fineBinderyLocale";
+import { FINE_BINDERY_LOCALE_STORAGE_KEY, isFineBinderyLocale, type FineBinderyLocale } from "@/marketplace/i18n/fineBinderyLocale";
+import { takePasswordRecovery } from "@/marketplace/auth/passwordRecovery";
 
 /**
  * L'onglet ouvert par défaut. Depuis le pivot du 22 novembre 2026, ceux qui se connectent
@@ -91,6 +92,7 @@ function AuthPage() {
   const [audience, setAudience] = useState<Audience>("client");
   const [accessError, setAccessError] = useState<string | null>(null);
   const [routing, setRouting] = useState(false);
+  const [recovering, setRecovering] = useState(false);
 
   const checkAdmin = useServerFn(requireBuildAdmin);
   const checkWorkspace = useServerFn(requireWorkspaceAccess);
@@ -142,8 +144,20 @@ function AuthPage() {
     // React state update on a component that hasn't mounted yet", visible en
     // production sous la forme d'une erreur d'hydratation React #418.
     let cancelled = false;
+    // La langue choisie sur Fine Bindery suit l'atelier jusqu'à /activer-mon-atelier,
+    // qui la relit dans le navigateur (FineBinderyWorkspaceContext).
+    if (isMaReliure && brand === "FINE_BINDERY" && locale) {
+      try { window.localStorage.setItem(FINE_BINDERY_LOCALE_STORAGE_KEY, locale); } catch { /* stockage refusé */ }
+    }
     supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled && data.session) void goToHomeRoute();
+      if (cancelled || !data.session) return;
+      // Retour par le lien de « Mot de passe oublié ? » : proposer le nouveau mot de passe
+      // avant d'ouvrir l'espace, et seulement pour l'adresse qui l'a demandé.
+      if (isMaReliure && takePasswordRecovery(data.session.user.email)) {
+        setRecovering(true);
+        return;
+      }
+      void goToHomeRoute();
     });
     return () => {
       cancelled = true;
@@ -159,7 +173,9 @@ function AuthPage() {
         brand={brand === "FINE_BINDERY" ? "FINE_BINDERY" : "MA_RELIURE"}
         fineBinderyLocale={locale ?? "en"}
         initialAudience={defaultAudience(brand === "FINE_BINDERY" ? "FINE_BINDERY" : "MA_RELIURE", space)}
+        key={recovering ? "recover" : "default"}
         initialBinderView={mode === "inscription" ? "signup" : "signin"}
+        recoverPassword={recovering}
         accessError={accessError}
         routing={routing}
         onSignedIn={async (audience) => {
