@@ -49,7 +49,7 @@ import {
   listInvoices,
   listQuotes,
   loadBillingProfile,
-  requireBinderId,
+  requireBinderId, requireWritableBinderId,
   clearDocumentLogo,
   saveBillingProfile,
   saveCategory,
@@ -67,6 +67,7 @@ import { DOCUMENT_LOGO_MIME_TYPES } from "@/marketplace/quotes/documentBranding"
 import { invoiceDraftInput } from "@/marketplace/invoices/invoiceCompliance";
 import { circuitRefusal } from "@/marketplace/cases/commercialOrigin";
 import { loadWorkshopSubscription } from "./workshopSubscription.server";
+import { WORKSHOP_SUSPENDED_MESSAGE } from "@/marketplace/binders/workshopStatus";
 
 import { wt } from "@/marketplace/i18n/workshopTextMarker";
 const MESSAGES: Record<BinderQuotesErrorCode, string> = {
@@ -80,6 +81,7 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   seller_identity_completion_required: "seller_identity_completion_required",
   seller_changed: "seller_changed",
   photo_library_full: OPERATION_PHOTO_LIBRARY_FULL_MESSAGE,
+  workshop_suspended: WORKSHOP_SUSPENDED_MESSAGE,
   failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
 };
 
@@ -87,11 +89,12 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
 async function run<T>(
   userId: string,
   work: (binderId: string, sb: Awaited<ReturnType<typeof admin>>) => Promise<T>,
+  mode: "read" | "write" = "read",
 ): Promise<T> {
   const sb = await admin();
   let binderId: string | null = null;
   try {
-    binderId = await requireBinderId(sb, userId);
+    binderId = mode === "write" ? await requireWritableBinderId(sb, userId) : await requireBinderId(sb, userId);
     return await work(binderId, sb);
   } catch (err) {
     // Une écriture refusée par les garde-fous d'immuabilité de la base reste datée au journal de l'atelier.
@@ -117,6 +120,10 @@ async function run<T>(
   }
 }
 
+/** Une modification : refusée à un atelier suspendu ou refusé, qui garde la lecture. */
+const runWrite = <T,>(userId: string, work: (binderId: string, sb: Awaited<ReturnType<typeof admin>>) => Promise<T>) =>
+  run(userId, work, "write");
+
 const id = z.object({ id: z.string().uuid() }).strict();
 const IMMUTABILITY_REFUSAL = /immutable|written once|cannot be deleted|append_only|credit_note_date_must_be_today|prefix_change_deferred/;
 
@@ -132,7 +139,7 @@ export const saveMyBillingProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => billingProfileInput.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => saveBillingProfile(sb, binderId, data)),
+    runWrite(context.userId, (binderId, sb) => saveBillingProfile(sb, binderId, data)),
   );
 
 const documentLogoInput = z
@@ -146,12 +153,12 @@ export const uploadMyDocumentLogo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => documentLogoInput.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => uploadDocumentLogo(sb, binderId, data)),
+    runWrite(context.userId, (binderId, sb) => uploadDocumentLogo(sb, binderId, data)),
   );
 
 export const clearMyDocumentLogo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(({ context }) => run(context.userId, (binderId, sb) => clearDocumentLogo(sb, binderId)));
+  .handler(({ context }) => runWrite(context.userId, (binderId, sb) => clearDocumentLogo(sb, binderId)));
 
 export const getMyCatalog = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -191,21 +198,21 @@ export const saveMyCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => categoryInput.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => saveCategory(sb, binderId, data)),
+    runWrite(context.userId, (binderId, sb) => saveCategory(sb, binderId, data)),
   );
 
 export const saveMyService = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => serviceInput.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => saveService(sb, binderId, data)),
+    runWrite(context.userId, (binderId, sb) => saveService(sb, binderId, data)),
   );
 
 export const archiveMyService = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, async (binderId, sb) => {
+    runWrite(context.userId, async (binderId, sb) => {
       await archiveService(sb, binderId, data.id);
       return { ok: true as const };
     }),
@@ -219,7 +226,7 @@ export const saveMyClient = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => clientInput.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => saveClient(sb, binderId, data)),
+    runWrite(context.userId, (binderId, sb) => saveClient(sb, binderId, data)),
   );
 
 // --- Devis --------------------------------------------------------------------------------
@@ -278,7 +285,7 @@ export const createMyQuote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => quoteInput.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, async (binderId, sb) => {
+    runWrite(context.userId, async (binderId, sb) => {
       if (!(await loadWorkshopSubscription(sb, binderId)).canCreate)
         fail(409, "workshop_subscription_required");
       return createQuote(sb, binderId, data, todayInParis());
@@ -291,7 +298,7 @@ export const updateMyQuote = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), quote: quoteInput }).strict().parse(data),
   )
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => updateQuote(sb, binderId, data.id, data.quote)),
+    runWrite(context.userId, (binderId, sb) => updateQuote(sb, binderId, data.id, data.quote)),
   );
 
 const quotePhotoInput = z
@@ -310,7 +317,7 @@ export const uploadMyQuoteItemPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => quotePhotoInput.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => uploadQuoteItemPhoto(sb, binderId, data)),
+    runWrite(context.userId, (binderId, sb) => uploadQuoteItemPhoto(sb, binderId, data)),
   );
 
 // --- Photos d'exemple par opération ----------------------------------------------------
@@ -340,7 +347,7 @@ export const uploadMyOperationPhoto = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => uploadOperationPhoto(sb, binderId, data)),
+    runWrite(context.userId, (binderId, sb) => uploadOperationPhoto(sb, binderId, data)),
   );
 
 export const updateMyOperationPhoto = createServerFn({ method: "POST" })
@@ -352,7 +359,7 @@ export const updateMyOperationPhoto = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(({ context, data }) =>
-    run(context.userId, async (binderId, sb) => {
+    runWrite(context.userId, async (binderId, sb) => {
       await updateOperationPhotoCaption(sb, binderId, data.id, data.caption || null);
       return { ok: true as const };
     }),
@@ -362,7 +369,7 @@ export const deleteMyOperationPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, async (binderId, sb) => {
+    runWrite(context.userId, async (binderId, sb) => {
       await deleteOperationPhoto(sb, binderId, data.id);
       return { ok: true as const };
     }),
@@ -384,14 +391,14 @@ export const attachMyOperationPhoto = createServerFn({ method: "POST" })
       .parse(data),
   )
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => attachOperationPhotoToQuoteItem(sb, binderId, data)),
+    runWrite(context.userId, (binderId, sb) => attachOperationPhotoToQuoteItem(sb, binderId, data)),
   );
 
 export const deleteMyQuoteItemPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, async (binderId, sb) => {
+    runWrite(context.userId, async (binderId, sb) => {
       await deleteQuoteItemPhoto(sb, binderId, data.id);
       return { ok: true as const };
     }),
@@ -402,7 +409,7 @@ export const duplicateMyQuote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, async (binderId, sb) => {
+    runWrite(context.userId, async (binderId, sb) => {
       return duplicateQuote(sb, binderId, data.id, todayInParis());
     }),
   );
@@ -413,7 +420,7 @@ export const setMyQuoteStatus = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), status: z.string() }).strict().parse(data),
   )
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => setQuoteStatus(sb, binderId, data.id, data.status)),
+    runWrite(context.userId, (binderId, sb) => setQuoteStatus(sb, binderId, data.id, data.status)),
   );
 
 // --- Factures ----------------------------------------------------------------------------------
@@ -422,7 +429,7 @@ export const convertMyQuoteToInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) =>
+    runWrite(context.userId, (binderId, sb) =>
       convertQuoteToInvoice(sb, binderId, data.id, todayInParis()),
     ),
   );
@@ -444,14 +451,14 @@ export const updateMyInvoiceDraft = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), draft: invoiceDraftInput }).strict().parse(data),
   )
   .handler(({ context, data }) =>
-    run(context.userId, (binderId, sb) => updateInvoiceDraft(sb, binderId, data.id, data.draft)),
+    runWrite(context.userId, (binderId, sb) => updateInvoiceDraft(sb, binderId, data.id, data.draft)),
   );
 
 export const issueMyInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data))
   .handler(({ context, data }) =>
-    run(context.userId, async (binderId, sb) => {
+    runWrite(context.userId, async (binderId, sb) => {
       const issued = await issueInvoice(sb, binderId, data.id);
       await storeIssuedPdfQuietly(sb, binderId, issued);
       return issued;

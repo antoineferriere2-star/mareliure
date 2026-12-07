@@ -9,8 +9,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { admin } from "@/build/services/adminAuth.server";
 import { fail } from "@/build/services/serverError";
 import { favoriteInput, referenceServiceInput } from "@/marketplace/reference/catalogInput";
-import { BinderQuotesError, requireBinderId, type BinderQuotesErrorCode } from "./binderQuotes.server";
+import { BinderQuotesError, requireBinderId, requireWritableBinderId, type BinderQuotesErrorCode } from "./binderQuotes.server";
 import { addReferenceService, setServiceFavorite } from "./binderReferenceCatalog.server";
+import { WORKSHOP_SUSPENDED_MESSAGE } from "@/marketplace/binders/workshopStatus";
 
 const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   no_binder: "Aucun atelier n'est associé à ce compte.",
@@ -23,13 +24,18 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   seller_identity_completion_required: "seller_identity_completion_required",
   seller_changed: "seller_changed",
   photo_library_full: "Mes photos contient déjà 6 photos pour cette opération.",
+  workshop_suspended: WORKSHOP_SUSPENDED_MESSAGE,
   failed: "L'opération n'a pas pu aboutir. Réessayez.",
 };
 
-async function run<T>(userId: string, work: (binderId: string, sb: Awaited<ReturnType<typeof admin>>) => Promise<T>): Promise<T> {
+async function run<T>(
+  userId: string,
+  work: (binderId: string, sb: Awaited<ReturnType<typeof admin>>) => Promise<T>,
+  mode: "read" | "write" = "read",
+): Promise<T> {
   const sb = await admin();
   try {
-    const binderId = await requireBinderId(sb, userId);
+    const binderId = mode === "write" ? await requireWritableBinderId(sb, userId) : await requireBinderId(sb, userId);
     return await work(binderId, sb);
   } catch (err) {
     if (err instanceof BinderQuotesError) fail(err.status, MESSAGES[err.code]);
@@ -37,12 +43,16 @@ async function run<T>(userId: string, work: (binderId: string, sb: Awaited<Retur
   }
 }
 
+/** Une modification : refusée à un atelier suspendu ou refusé, qui garde la lecture. */
+const runWrite = <T,>(userId: string, work: (binderId: string, sb: Awaited<ReturnType<typeof admin>>) => Promise<T>) =>
+  run(userId, work, "write");
+
 export const addMyReferenceService = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => referenceServiceInput.parse(data))
-  .handler(({ context, data }) => run(context.userId, (binderId, sb) => addReferenceService(sb, binderId, data)));
+  .handler(({ context, data }) => runWrite(context.userId, (binderId, sb) => addReferenceService(sb, binderId, data)));
 
 export const setMyServiceFavorite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => favoriteInput.parse(data))
-  .handler(({ context, data }) => run(context.userId, (binderId, sb) => setServiceFavorite(sb, binderId, data)));
+  .handler(({ context, data }) => runWrite(context.userId, (binderId, sb) => setServiceFavorite(sb, binderId, data)));

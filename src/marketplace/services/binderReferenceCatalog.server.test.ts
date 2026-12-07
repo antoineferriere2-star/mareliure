@@ -385,7 +385,7 @@ describe("garde-fous de code", () => {
     for (const [, name, body] of fns) {
       expect(body, name).toContain(".middleware([requireSupabaseAuth])");
       expect(body, name).toContain(".validator(");
-      expect(body, name).toContain("run(context.userId");
+      expect(body, name).toMatch(/\brun(?:Write)?\(context\.userId/);
       expect(body, name).not.toMatch(/data\.binderId|data\.binder_id/);
     }
   });

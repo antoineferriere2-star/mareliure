@@ -3,7 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { admin } from "@/build/services/adminAuth.server";
 import { fail } from "@/build/services/serverError";
-import { requireWorkshopAccess } from "./workshopAccess.server";
+import { requireWorkshopAccess, requireWritableWorkshopAccess } from "./workshopAccess.server";
 
 import { wt } from "@/marketplace/i18n/workshopTextMarker";
 const id = z.object({ id: z.string().uuid() }).strict();
@@ -45,6 +45,10 @@ async function scope(userId: string) {
   const sb = await admin();
   return { sb, binderId: await requireWorkshopAccess(sb, userId) };
 }
+async function scopeWrite(userId: string) {
+  const sb = await admin();
+  return { sb, binderId: await requireWritableWorkshopAccess(sb, userId) };
+}
 export const getOwnContract = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data)).handler(async ({ context, data }) => {
     const { sb, binderId } = await scope(context.userId);
@@ -54,7 +58,7 @@ export const getOwnContract = createServerFn({ method: "GET" }).middleware([requ
   });
 export const acceptOwnQuote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.extend({ evidence, revision: z.string().regex(/^[a-f0-9]{32}$/) }).strict().parse(data)).handler(async ({ context, data }) => {
-    const { sb, binderId } = await scope(context.userId);
+    const { sb, binderId } = await scopeWrite(context.userId);
     const result = await sb.rpc("marketplace_accept_own_quote", { p_quote: data.id, p_binder: binderId, p_actor: context.userId, p_evidence: data.evidence, p_revision: data.revision });
     if (result.error) fail(409, wt("Accord non enregistré. Vérifiez le devis envoyé, son origine et la référence de l'accord client."));
     return { ok: true };
@@ -73,7 +77,7 @@ export const getAgreementIdentity = createServerFn({ method: "GET" }).middleware
  */
 export const completeAgreementIdentity = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.extend({ attestation: evidence }).strict().parse(data)).handler(async ({ context, data }) => {
-    const { sb, binderId } = await scope(context.userId);
+    const { sb, binderId } = await scopeWrite(context.userId);
     const result = await sb.rpc("marketplace_complete_own_agreement_identity", { p_quote: data.id, p_binder: binderId, p_actor: context.userId, p_attestation: data.attestation });
     if (result.error) fail(409, wt("Attestation non enregistrée : l'identité du vendeur a changé ou le profil n'a pas d'identifiant d'entreprise."));
     return { ok: true };

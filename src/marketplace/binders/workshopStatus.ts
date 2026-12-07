@@ -1,3 +1,4 @@
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 /**
  * Depuis le pivot (22/11/2026), un atelier ne passe plus par une validation
  * Ma Reliure : il s'inscrit, prend l'essai ou l'abonnement, et travaille.
@@ -12,6 +13,9 @@
  * aux nouveaux ateliers.
  */
 export const BLOCKED_WORKSHOP_STATUSES = ["rejected", "suspended"] as const;
+
+/** Renvoyé tel quel par le serveur quand un atelier suspendu ou refusé tente une modification. */
+export const WORKSHOP_SUSPENDED_MESSAGE = wt("Votre atelier est suspendu : vos documents restent consultables, mais aucune modification n'est possible.");
 
 export function workshopCanWork(status: string | null | undefined): boolean {
   if (!status) return false;
