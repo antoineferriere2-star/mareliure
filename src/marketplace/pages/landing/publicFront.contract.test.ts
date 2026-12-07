@@ -163,10 +163,11 @@ describe("refonte des sites publics — captures produit et Fine Bindery", () =>
     const home = JSON.stringify({ ...copy.home, offers: undefined, offersTitle: undefined, offersEyebrow: undefined, discover: undefined, photoCredit: undefined, shippingEyebrow: undefined, shippingTitle: undefined, shippingLead: undefined });
     expect(copy.home.steps).toHaveLength(3);
     expect(home).not.toMatch(/concierge|conciergerie|conserjer|commission|mise en relation/i);
-    // Un seul tarif, public depuis le 25 novembre 2026 : 19,90 $ par mois, essai de 14 jours.
+    // Un seul tarif, public depuis le 25 novembre 2026 : 19,90 € HT par mois, essai de 14 jours.
     expect(copy.home.pricingTitle).toMatch(/19[.,]90/);
     expect(copy.home.pricingBody).toMatch(/14/);
-    expect(copy.home.pricingIncluded).toHaveLength(4);
+    // Page atelier et photos d'opération incluses depuis le 7 décembre 2026.
+    expect(copy.home.pricingIncluded).toHaveLength(6);
     // Pas d'étiquette liée au nombre de personnes dans l'atelier.
     expect(JSON.stringify(copy.home)).not.toMatch(/\bSolo\b/);
   });

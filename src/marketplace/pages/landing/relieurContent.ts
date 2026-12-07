@@ -78,6 +78,8 @@ export const RELIEUR_PRICING = {
     "Devis et factures illimités",
     "CRM simple : clients, projets, historique",
     "Un lien de prise de projet à partager avec vos clients",
+    "Votre page atelier sur mareliure.fr, avec vos réalisations",
+    "Vos prix et vos photos d’opération sur chaque devis",
     "Export PDF",
   ],
 } as const;

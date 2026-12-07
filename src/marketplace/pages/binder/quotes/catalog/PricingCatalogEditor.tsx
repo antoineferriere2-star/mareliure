@@ -26,6 +26,7 @@ import { CARD, ErrorNote, FIELD, MoneyInput, PRIMARY_BUTTON, SECONDARY_BUTTON } 
 import { CATALOG_KEY, PRICING_CATALOG_KEY } from "../quoteQueryKeys";
 import { ServiceForm } from "./ServiceForm";
 import { OperationThumbnail } from "./OperationThumbnail";
+import { InlinePriceInput } from "./InlinePriceInput";
 import type { Service } from "./catalogTypes";
 import { useFineBinderyWorkspace } from "@/marketplace/i18n/FineBinderyWorkspaceContext";
 import { serviceFamilyName, serviceName } from "@/marketplace/i18n/fineBinderyGlossary";
@@ -96,8 +97,9 @@ export function PricingCatalogEditor({
           Mes prestations et mes prix
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Les tarifs Ma Reliure servent de point de départ. Vous pouvez personnaliser vos prix à
-          tout moment.
+          Les tarifs Ma Reliure servent de point de départ. Tapez votre prix dans la colonne
+          « Mon tarif » : il est enregistré dès que vous quittez la case. Les devis déjà faits ne
+          changent pas.
         </p>
       </div>
 
@@ -360,19 +362,18 @@ function PricingRow({
         <span className="text-sm tabular-nums text-muted-foreground">
           {formatPrice(item.basePriceCents, item.basePricingMode, priceLocale)}
         </span>
-        <span className="text-sm font-semibold tabular-nums">
-          {formatPrice(item.effectivePriceCents, item.effectivePricingMode, priceLocale)}
-        </span>
+        <InlinePriceInput item={item} onSaved={onSaved} />
         <span className="text-sm tabular-nums text-muted-foreground">
           {formatDifference(difference)}
         </span>
         <div className="flex gap-2">
           <button
             type="button"
-            className="min-h-10 text-sm font-semibold text-[#681d29] underline"
+            className="min-h-10 text-sm text-[#681d29] underline"
+            aria-expanded={editing}
             onClick={() => setEditing((open) => !open)}
           >
-            {baseManual && !item.hasOverride ? "Définir un tarif" : "Modifier"}
+            {editing ? "Fermer" : "Autres options"}
           </button>
           {item.hasOverride && (
             <button
@@ -410,17 +411,18 @@ function PricingRow({
           </div>
           <div>
             <span className="block text-xs text-muted-foreground">Mon tarif</span>
-            <strong>{formatPrice(item.effectivePriceCents, item.effectivePricingMode, priceLocale)}</strong>
+            <InlinePriceInput item={item} onSaved={onSaved} />
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between">
           <span className="text-sm text-muted-foreground">{formatDifference(difference)}</span>
           <button
             type="button"
-            className="min-h-10 text-sm font-semibold text-[#681d29] underline"
+            className="min-h-10 text-sm text-[#681d29] underline"
+            aria-expanded={editing}
             onClick={() => setEditing((open) => !open)}
           >
-            {baseManual && !item.hasOverride ? "Définir un tarif" : "Modifier"}
+            {editing ? "Fermer" : "Autres options"}
           </button>
         </div>
         {item.hasOverride && (
@@ -435,7 +437,7 @@ function PricingRow({
       </div>
       {editing && (
         <div className="mt-4 border-t border-dashed border-[#d8d0c4] pt-4">
-          <p className="text-sm font-semibold">Comment souhaitez-vous modifier ce prix ?</p>
+          <p className="text-sm font-semibold">{baseManual ? "Sur étude ou montant fixe ?" : "Ajuster en pourcentage ou saisir un montant"}</p>
           {baseManual ? (
             <div className="mt-3 flex gap-5 text-sm">
               <label className="flex items-center gap-2"><input type="radio" checked={manualChoice === "study"} onChange={() => setManualChoice("study")} /> Rester sur étude</label>
