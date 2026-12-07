@@ -63,7 +63,7 @@ export async function uploadOperationPhoto(sb: Supa, binderId: string, input: {
   const [column, value] = targetFilter(input.target);
   const { data: existing, error: countError } = await sb.from(TABLE).select("id").eq("binder_id", binderId).eq(column, value);
   if (countError) throw new BinderQuotesError("failed");
-  if ((existing ?? []).length >= QUOTE_OPERATION_PHOTO_MAX_PER_LINE) throw new BinderQuotesError("invalid_input");
+  if ((existing ?? []).length >= QUOTE_OPERATION_PHOTO_MAX_PER_LINE) throw new BinderQuotesError("photo_library_full");
   const bytes = Buffer.from(input.imageBase64, "base64");
   if (bytes.length === 0 || bytes.length > QUOTE_OPERATION_PHOTO_MAX_BYTES) throw new BinderQuotesError("invalid_input");
   if (isCmykJpeg(bytes)) throw new BinderQuotesError("image_cmyk");

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { inlinePriceDecision, inlinePriceDraft } from "./InlinePriceInput";
+import { inlinePriceDecision, inlinePriceDraft, statusAfterPriceSync } from "./InlinePriceInput";
 
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), "utf8");
 
@@ -25,6 +25,13 @@ describe("tarif saisi directement dans la grille", () => {
     expect(inlinePriceDraft(7000)).toBe("70");
     expect(inlinePriceDraft(null)).toBe("");
   });
+  it("un prix rétabli ailleurs efface l'erreur affichée, pas la confirmation d'envoi", () => {
+    expect(statusAfterPriceSync("invalid")).toBe("idle");
+    expect(statusAfterPriceSync("failed")).toBe("idle");
+    expect(statusAfterPriceSync("saved")).toBe("saved");
+    expect(statusAfterPriceSync("saving")).toBe("saving");
+    expect(statusAfterPriceSync("idle")).toBe("idle");
+  });
   it("la colonne « Mon tarif » est un champ, sur ordinateur comme sur mobile", () => {
     const editor = read("src/marketplace/pages/binder/quotes/catalog/PricingCatalogEditor.tsx");
     expect(editor.match(/<InlinePriceInput item=\{item\} onSaved=\{onSaved\} \/>/g)).toHaveLength(2);
@@ -38,7 +45,15 @@ describe("photos d'opération de l'atelier", () => {
     expect(builder).toContain("keepAsExample: true }");
     expect(builder).toContain("Réutiliser dans mes prochains devis");
   });
-  it("une photothèque pleine ne bloque jamais l'enregistrement du devis", () => {
-    expect(builder).toContain("await saveExample({ data: { target, mimeType, imageBase64, caption } }).catch(() => undefined);");
+  it("un échec d'ajout à Mes photos est annoncé, jamais absorbé", () => {
+    expect(builder).not.toContain(".catch(() => undefined)");
+    expect(builder).toContain("photoLibraryProblem: full ? \"full\" : \"failed\"");
+    expect(builder).toContain("Photo non ajoutée à Mes photos : elle contient déjà 6 photos");
+    expect(builder).toContain("Photo non ajoutée à Mes photos. Le devis est conservé en brouillon");
+  });
+  it("photothèque pleine : un code dédié, et la case décochée pour que le devis reste enregistrable", () => {
+    const server = read("src/marketplace/services/binderOperationPhotos.server.ts");
+    expect(server).toContain('throw new BinderQuotesError("photo_library_full")');
+    expect(builder).toMatch(/if \(full\) setPendingPhotos\([^\n]*keepAsExample: false/);
   });
 });

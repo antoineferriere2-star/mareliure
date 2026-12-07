@@ -12,7 +12,7 @@ import type { BinderPricingCatalogItem } from "@/marketplace/pricing/binderPrici
 import { centsToEuroInput, parseEurosToCents } from "@/marketplace/quotes/quoteFormat";
 import { FIELD } from "../quoteUi";
 
-type Status = "idle" | "saving" | "saved" | "invalid" | "failed";
+export type Status = "idle" | "saving" | "saved" | "invalid" | "failed";
 
 export function inlinePriceDraft(cents: number | null): string {
   return cents === null ? "" : centsToEuroInput(cents);
@@ -26,6 +26,15 @@ export function inlinePriceDecision(draft: string, currentCents: number | null):
   if (cents === null) return { kind: "invalid" };
   if (cents === currentCents) return { kind: "unchanged" };
   return { kind: "save", cents };
+}
+
+/**
+ * Quand le prix enregistré change sans passer par cette case (action groupée,
+ * « Revenir au tarif »), une erreur affichée ne correspond plus à rien : on
+ * l'efface. Un « Enregistré ✓ » en cours, lui, vient de notre propre envoi.
+ */
+export function statusAfterPriceSync(status: Status): Status {
+  return status === "invalid" || status === "failed" ? "idle" : status;
 }
 
 export function InlinePriceInput({
@@ -45,6 +54,7 @@ export function InlinePriceInput({
   // Une action groupée ou « Revenir au tarif Ma Reliure » change le prix sous nos pieds.
   useEffect(() => {
     setDraft(inlinePriceDraft(item.effectivePriceCents));
+    setStatus(statusAfterPriceSync);
   }, [item.effectivePriceCents]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 

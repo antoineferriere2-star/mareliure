@@ -49,6 +49,7 @@ beforeAll(async () => {
   await db.exec(migration("20260928090000_marketplace_payment_circuits.sql"));
   await db.exec(migration("20261005090000_commercial_origin_separation.sql"));
   await db.exec(migration("20261007150000_workshop_referral_import.sql"));
+  await db.exec(migration("20261207100000_workshop_own_case_without_approval.sql"));
   await db.exec(`
     INSERT INTO marketplace_cases(id) VALUES('${OPPE_CASE}');
     INSERT INTO marketplace_cases(id, brand) VALUES('${OWN_CASE}','MA_RELIURE'),('${FB_PROFILE_CASE}','FINE_BINDERY');
@@ -185,8 +186,8 @@ describe("circuits de paiement", () => {
 describe("premier devis d’une demande de vitrine", () => {
   it("refuse un autre atelier, un acteur non membre et une commande Oppe",async () => {
     await seedOwn(70);
-    await expect(importOwn(id(70),BINDER_B)).rejects.toThrow("active_approved_workshop_required");
-    await expect(importOwn(id(70),BINDER_A,id(999))).rejects.toThrow("active_approved_workshop_required");
+    await expect(importOwn(id(70),BINDER_B)).rejects.toThrow("active_workshop_required");
+    await expect(importOwn(id(70),BINDER_A,id(999))).rejects.toThrow("active_workshop_required");
     await expect(importOwn(OPPE_CASE)).rejects.toThrow("own_case_not_found");
   });
   it("ouvre une seule fiche personnelle avec coordonnées, sans prix ni accord Oppe",async () => {
@@ -210,6 +211,17 @@ describe("premier devis d’une demande de vitrine", () => {
     expect((await db.query("SELECT state FROM marketplace_case_matches WHERE case_id=$1",[id(72)])).rows).toEqual([{state:"invited"}]);
     expect((await db.query("SELECT id FROM marketplace_binder_works WHERE case_id=$1",[id(72)])).rows).toHaveLength(0);
     await expect(importOwn(id(72))).resolves.toBeTruthy();
+  });
+  it("accepte un atelier inscrit sans validation, refuse un atelier suspendu ou refusé",async () => {
+    await seedOwn(75); await seedOwn(76);
+    await db.query("UPDATE marketplace_binders SET status='pending_review' WHERE id=$1",[BINDER_A]);
+    await expect(importOwn(id(75))).resolves.toBeTruthy();
+    for (const status of ["suspended","rejected"]) {
+      await db.query("UPDATE marketplace_binders SET status=$2 WHERE id=$1",[BINDER_A,status]);
+      await expect(importOwn(id(76))).rejects.toThrow("active_workshop_required");
+    }
+    expect((await db.query("SELECT state FROM marketplace_case_matches WHERE case_id=$1",[id(76)])).rows).toEqual([{state:"invited"}]);
+    await db.query("UPDATE marketplace_binders SET status='approved' WHERE id=$1",[BINDER_A]);
   });
   it("ne rouvre pas un refus et ne vole pas une affectation existante",async () => {
     await seedOwn(73,"declined"); await seedOwn(74);

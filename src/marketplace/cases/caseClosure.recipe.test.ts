@@ -16,6 +16,7 @@ beforeAll(async()=>{
     GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role; INSERT INTO auth.users VALUES('${id(1)}'),('${id(2)}'); INSERT INTO user_roles VALUES('${id(1)}','admin'),('${id(2)}','customer');`);
   await db.exec(readFileSync(new URL('../../../supabase/migrations/20261008100000_case_closure_atomic.sql',import.meta.url),'utf8'));
   await db.exec(readFileSync(new URL('../../../supabase/migrations/20261008110000_closed_case_reconciliation.sql',import.meta.url),'utf8'));
+  await db.exec(readFileSync(new URL('../../../supabase/migrations/20261207100000_workshop_own_case_without_approval.sql',import.meta.url),'utf8'));
 },30000);
 afterAll(async()=>{await db?.close();});
 async function create(n:number,status="pricing"){await db.query("INSERT INTO marketplace_cases(id,status) VALUES($1,$2)",[id(n),status]);return id(n);}
@@ -69,6 +70,16 @@ describe("clôture SQL atomique",()=>{
     expect(await repair()).toBe(1);expect(await repair()).toBe(0);
     expect((await db.query<{case_id:string}>("SELECT case_id FROM marketplace_case_matches WHERE binder_id=$1 ORDER BY case_id",[binder])).rows.map(r=>r.case_id)).toEqual([old,open]);
     expect((await state(closed)).status).toBe('cancelled');
+  });
+  it("la réparation invite un atelier inscrit sans validation, jamais un atelier suspendu ou refusé",async()=>{
+    const repair=async()=> (await db.query<{n:number}>("SELECT marketplace_repair_workshop_referral_matches() n")).rows[0].n;
+    const cases:Record<string,string>={pending_review:id(110),suspended:id(111),rejected:id(112)};
+    for(const [i,[status,caseId]] of Object.entries(cases).entries()){
+      const binder=id(120+i);await db.query("INSERT INTO marketplace_binders VALUES($1,$2)",[binder,status]);
+      await db.query("INSERT INTO marketplace_cases(id,status,acquisition_origin,referred_binder_id) VALUES($1,'pricing','BINDER_REFERRED',$2)",[caseId,binder]);
+    }
+    expect(await repair()).toBe(1);
+    expect((await db.query<{case_id:string}>("SELECT case_id FROM marketplace_case_matches WHERE case_id = ANY($1::uuid[])",[Object.values(cases)])).rows.map(r=>r.case_id)).toEqual([cases.pending_review]);
   });
   it("retire l'exécution directe aux rôles publics et interdit l'acteur NULL via service_role",async()=>{
     const grants=(await db.query<{role:string;allowed:boolean}>(`SELECT r role,has_function_privilege(r,'marketplace_close_case_without_follow_up(uuid,uuid,text,text)','EXECUTE') allowed FROM unnest(ARRAY['anon','authenticated','service_role']) r`)).rows;

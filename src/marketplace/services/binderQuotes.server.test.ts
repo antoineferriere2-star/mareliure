@@ -1899,7 +1899,7 @@ describe("photos d'exemple par opération", () => {
     expect(await codeOf(upload(BINDER_A, { serviceId: theirs.id }))).toBe("not_found");
     expect(await codeOf(upload(BINDER_A, { pricingKey: "cle_inventee" }))).toBe("invalid_input");
     for (let i = 0; i < 6; i++) await upload(BINDER_A, { pricingKey: "plein_cuir" });
-    expect(await codeOf(upload(BINDER_A, { pricingKey: "plein_cuir" }))).toBe("invalid_input");
+    expect(await codeOf(upload(BINDER_A, { pricingKey: "plein_cuir" }))).toBe("photo_library_full");
     expect(files()).toHaveLength(6);
   });
 
