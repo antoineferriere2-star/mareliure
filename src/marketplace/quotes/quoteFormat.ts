@@ -48,9 +48,9 @@ export const bpsToPercentInput = (bps: number): string => String(bps / 100).repl
 
 export const euros = (cents: number): string => formatEuros(cents, "fr-FR");
 
-export function formatDateLong(iso: string): string {
+export function formatDateLong(iso: string, locale = "fr-FR"): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
     new Date(Date.UTC(y, m - 1, d)),
   );
 }

@@ -15,6 +15,7 @@ import type { MarketplaceBrand } from "@/marketplace/brand/brandConfig";
 import { issueWorkshopFeeDocuments } from "@/marketplace/services/workshopFeeDocuments.server";
 import { WORKSHOP_SUBSCRIPTION_TERMS } from "@/marketplace/billing/workshopSubscription";
 
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 export async function createWorkshopInvoicePaymentLink(
   sb: Supa,
   binderId: string,
@@ -570,23 +571,23 @@ export async function processWorkshopConnectEvent(sb: Supa, event: Stripe.Event)
       binderId: p.binder_id,
       brand: p.fee_brand === "FINE_BINDERY" ? "FINE_BINDERY" : "MA_RELIURE",
       heading: disputeLost
-        ? "Litige clos : rapprochement à vérifier"
+        ? wt("Litige clos : rapprochement à vérifier")
         : patch.disputed
-          ? "Litige sur un paiement client"
+          ? wt("Litige sur un paiement client")
           : refunded > 0
-            ? "Remboursement client enregistré"
+            ? wt("Remboursement client enregistré")
             : patch.status === "paid"
-              ? "Paiement client confirmé"
-              : "Paiement client échoué",
+              ? wt("Paiement client confirmé")
+              : wt("Paiement client échoué"),
       intro: disputeLost
-        ? "Le litige est clos en faveur du client. Le rapprochement comptable demande une vérification."
+        ? wt("Le litige est clos en faveur du client. Le rapprochement comptable demande une vérification.")
         : patch.disputed
-          ? "Consultez le litige dans votre espace Stripe. Le remboursement est suspendu pendant son traitement."
+          ? wt("Consultez le litige dans votre espace Stripe. Le remboursement est suspendu pendant son traitement.")
           : patch.reconciliation_required
-            ? "Le remboursement Stripe demande un rapprochement avec un avoir dans votre atelier."
+            ? wt("Le remboursement Stripe demande un rapprochement avec un avoir dans votre atelier.")
             : patch.status === "failed"
-              ? "Votre client peut reprendre le paiement après vérification de la tentative Stripe."
-              : "Le solde de la facture et les frais de paiement sont mis à jour dans votre espace atelier.",
+              ? wt("Votre client peut reprendre le paiement après vérification de la tentative Stripe.")
+              : wt("Le solde de la facture et les frais de paiement sont mis à jour dans votre espace atelier."),
     });
   }
 }

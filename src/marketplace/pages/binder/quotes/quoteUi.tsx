@@ -12,6 +12,8 @@ import {
 } from "@/marketplace/quotes/quoteStatus";
 import { centsToEuroInput, parseEurosToCents, parseQuantity } from "@/marketplace/quotes/quoteFormat";
 
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 export const FIELD =
   "h-11 w-full rounded-sm border border-[#cfc5b6] bg-[#fffdf8] px-3 text-sm text-[#241a12] placeholder:text-[#8b8175] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7a2230]/45";
 export const CARD = "rounded-sm border border-[#d8d0c4] bg-[#fffdf8] p-4 sm:p-5";
@@ -31,15 +33,16 @@ const TONES: Record<QuoteStatus, string> = {
 
 /** Le statut d'un devis : un « brouillon » ou « envoyé » dont la validité est dépassée se lit « Expiré ». */
 export function QuoteStatusBadge({ status, validUntil }: { status: QuoteStatus; validUntil?: string | null }) {
+  const t = useWorkshopText();
   const shown = validUntil ? effectiveStatus(status, validUntil, todayInParis()) : status;
   return (
     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TONES[shown]}`}>
-      {QUOTE_STATUS_LABELS[shown]}
+      {t(QUOTE_STATUS_LABELS[shown])}
     </span>
   );
 }
 
-export const PAYMENT_LABELS = { unpaid: "Non payée", deposit_paid: "Acompte payé", partial: "Règlement partiel", paid: "Payée", credited: "Annulée par avoir" } as const;
+export const PAYMENT_LABELS = { unpaid: wt("Non payée"), deposit_paid: wt("Acompte payé"), partial: wt("Règlement partiel"), paid: wt("Payée"), credited: wt("Annulée par avoir") } as const;
 
 export function Field({ label, htmlFor, children, hint }: { label: string; htmlFor: string; children: ReactNode; hint?: string }) {
   return (

@@ -1159,7 +1159,7 @@ export const inviteBinderMember = createServerFn({ method: "POST" })
     const sb = await admin();
     const { data: binder } = await sb
       .from("marketplace_binders")
-      .select("id, display_name, workshop_name")
+      .select("id, display_name, workshop_name, country_code")
       .eq("id", data.binderId)
       .maybeSingle();
     if (!binder) fail(404, "Atelier introuvable.");
@@ -1174,10 +1174,15 @@ export const inviteBinderMember = createServerFn({ method: "POST" })
 
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
     try {
+      const { workshopAudience } = await import("@/marketplace/notifications/workshopAudience");
+      const audience = workshopAudience(binder!.country_code as string | null);
       await sendTemplateEmail("binder-invitation", data.email, {
+        brand: audience.brand,
         templateData: {
           workshopName: binder!.workshop_name ?? binder!.display_name,
           invitationToken: invitation.token,
+          brand: audience.brand,
+          locale: audience.emailLocale,
         },
       });
     } catch (err) {

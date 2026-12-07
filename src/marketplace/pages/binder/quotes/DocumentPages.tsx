@@ -60,17 +60,20 @@ import {
 import { ExternalSettlementPanel } from "./ExternalSettlementPanel";
 import { AgreementIdentityPanel, ContractBlockerNotice } from "./AgreementPanels";
 
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 const TRANSITION_LABELS: Partial<Record<QuoteStatus, string>> = {
-  sent: "Marquer comme envoyé",
-  accepted: "Marquer comme accepté",
-  refused: "Marquer comme refusé",
-  expired: "Marquer comme expiré",
+  sent: wt("Marquer comme envoyé"),
+  accepted: wt("Marquer comme accepté"),
+  refused: wt("Marquer comme refusé"),
+  expired: wt("Marquer comme expiré"),
 };
 
 function Loading() {
+  const t = useWorkshopText();
   return (
     <div role="status" aria-busy="true" className="space-y-4">
-      <span className="sr-only">Chargement…</span>
+      <span className="sr-only">{t("Chargement…")}</span>
       <Skeleton className="h-8 w-56" />
       <Skeleton className="h-72 w-full" />
     </div>
@@ -82,6 +85,7 @@ function Loading() {
 // ---------------------------------------------------------------------------
 
 function DocumentBody({ doc }: { doc: DocumentView }) {
+  const t = useWorkshopText();
   const showVat = doc.vatRegime === "VAT_LIABLE";
   const dims = formatDimensions({
     heightMm: doc.book.heightMm,
@@ -96,7 +100,7 @@ function DocumentBody({ doc }: { doc: DocumentView }) {
             id="doc-client"
             className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
           >
-            Client
+            {t("Client")}
           </h2>
           <p className="mt-2 font-medium">{doc.client.name}</p>
           <p className="text-sm text-muted-foreground">
@@ -115,7 +119,7 @@ function DocumentBody({ doc }: { doc: DocumentView }) {
             id="doc-book"
             className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
           >
-            Ouvrage
+            {t("Ouvrage")}
           </h2>
           <p className="mt-2 font-medium">{doc.book.title || "—"}</p>
           <p className="text-sm text-muted-foreground">
@@ -127,17 +131,17 @@ function DocumentBody({ doc }: { doc: DocumentView }) {
 
       <section aria-labelledby="doc-lines" className={CARD}>
         <h2 id="doc-lines" className="font-serif text-lg">
-          Prestations
+          {t("Prestations")}
         </h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[480px] text-sm">
             <thead>
               <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                <th className="py-2 font-medium">Désignation</th>
-                <th className="py-2 text-right font-medium">Qté</th>
-                <th className="py-2 text-right font-medium">Prix HT</th>
-                {showVat && <th className="py-2 text-right font-medium">TVA</th>}
-                <th className="py-2 text-right font-medium">Total HT</th>
+                <th className="py-2 font-medium">{t("Désignation")}</th>
+                <th className="py-2 text-right font-medium">{t("Qté")}</th>
+                <th className="py-2 text-right font-medium">{t("Prix HT")}</th>
+                {showVat && <th className="py-2 text-right font-medium">{t("TVA")}</th>}
+                <th className="py-2 text-right font-medium">{t("Total HT")}</th>
               </tr>
             </thead>
             {doc.blocks.map((block) => (
@@ -146,7 +150,7 @@ function DocumentBody({ doc }: { doc: DocumentView }) {
                   <th colSpan={showVat ? 5 : 4} className="px-2 py-2 text-left">
                     <span className="font-serif text-base">{block.label}</span>
                     <span className="ml-2 text-xs font-normal text-muted-foreground">
-                      {block.bookCount} livre{block.bookCount > 1 ? "s" : ""}
+                      {t(block.bookCount > 1 ? "{n} livres" : "{n} livre", { n: block.bookCount })}
                       {formatDimensions(block) ? ` · ${formatDimensions(block)}` : ""}
                     </span>
                   </th>
@@ -174,7 +178,7 @@ function DocumentBody({ doc }: { doc: DocumentView }) {
                               >
                                 <img
                                   src={photo.url}
-                                  alt={photo.caption || `Exemple pour ${item.label}`}
+                                  alt={photo.caption || t("Exemple pour {label}", { label: item.label })}
                                   className="aspect-[4/3] w-full object-cover"
                                 />
                                 {photo.caption && (
@@ -209,17 +213,17 @@ function DocumentBody({ doc }: { doc: DocumentView }) {
           {doc.discountCents > 0 && (
             <>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Sous-total HT</dt>
+                <dt className="text-muted-foreground">{t("Sous-total HT")}</dt>
                 <dd className="tabular-nums">{euros(doc.subtotalCents)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Remise</dt>
+                <dt className="text-muted-foreground">{t("Remise")}</dt>
                 <dd className="tabular-nums">− {euros(doc.discountCents)}</dd>
               </div>
             </>
           )}
           <div className="flex justify-between">
-            <dt className="text-muted-foreground">Total HT</dt>
+            <dt className="text-muted-foreground">{t("Total HT")}</dt>
             <dd className="tabular-nums">{euros(doc.totalHtCents)}</dd>
           </div>
           {showVat &&
@@ -228,23 +232,23 @@ function DocumentBody({ doc }: { doc: DocumentView }) {
               .map((g) => (
                 <div key={g.vatRateBps} className="flex justify-between">
                   <dt className="text-muted-foreground">
-                    TVA {String(g.vatRateBps / 100).replace(".", ",")} %
+                    {t("TVA")}{" "}{String(g.vatRateBps / 100).replace(".", ",")} %
                   </dt>
                   <dd className="tabular-nums">{euros(g.vatCents)}</dd>
                 </div>
               ))}
           <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
-            <dt>{showVat ? "Total TTC" : "Total à payer"}</dt>
+            <dt>{showVat ? t("Total TTC") : t("Total à payer")}</dt>
             <dd className="tabular-nums">{euros(doc.totalTtcCents)}</dd>
           </div>
           {doc.depositCents > 0 && (
             <>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Acompte demandé</dt>
+                <dt className="text-muted-foreground">{t("Acompte demandé")}</dt>
                 <dd className="tabular-nums">{euros(doc.depositCents)}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Solde</dt>
+                <dt className="text-muted-foreground">{t("Solde")}</dt>
                 <dd className="tabular-nums">{euros(doc.balanceCents)}</dd>
               </div>
             </>
@@ -265,6 +269,7 @@ function PdfActions({
   fetchPdf: (args: { data: { id: string } }) => Promise<{ filename: string; base64: string }>;
   id: string;
 }) {
+  const t = useWorkshopText();
   const [failed, setFailed] = useState(false);
   const pdf = useMutation({
     mutationFn: async (mode: "download" | "print") => {
@@ -283,7 +288,7 @@ function PdfActions({
         disabled={pdf.isPending}
         onClick={() => pdf.mutate("download")}
       >
-        {pdf.isPending ? "Préparation…" : credit ? "Télécharger l’avoir PDF" : "Télécharger le PDF"}
+        {pdf.isPending ? t("Préparation…") : credit ? t("Télécharger l’avoir PDF") : t("Télécharger le PDF")}
       </button>
       <button
         type="button"
@@ -291,9 +296,9 @@ function PdfActions({
         disabled={pdf.isPending}
         onClick={() => pdf.mutate("print")}
       >
-        {credit ? "Imprimer l’avoir" : "Imprimer"}
+        {credit ? t("Imprimer l’avoir") : t("Imprimer")}
       </button>
-      {failed && <ErrorNote>Le PDF n'a pas pu être généré. Réessayez.</ErrorNote>}
+      {failed && <ErrorNote>{t("Le PDF n'a pas pu être généré. Réessayez.")}</ErrorNote>}
     </>
   );
 }
@@ -303,6 +308,7 @@ function PdfActions({
 // ---------------------------------------------------------------------------
 
 export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
+  const t = useWorkshopText();
   const fetchContract = useServerFn(getOwnContract);
   const acceptExternal = useServerFn(acceptOwnQuote);
   const [acceptanceEvidence, setAcceptanceEvidence] = useState("");
@@ -382,7 +388,7 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
   });
 
   if (quote.isPending) return <Loading />;
-  if (quote.error || !quote.data) return <ErrorNote>Devis introuvable.</ErrorNote>;
+  if (quote.error || !quote.data) return <ErrorNote>{t("Devis introuvable.")}</ErrorNote>;
   const doc = quote.data;
   const current = doc.status as QuoteStatus;
   const busy = status.isPending || toInvoice.isPending;
@@ -390,14 +396,14 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
   return (
     <div className="space-y-5">
       <Link to="/atelier/devis" className="text-sm text-muted-foreground underline">
-        ← Devis et factures
+        {t("← Devis et factures")}
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-2xl">Devis {doc.number}</h1>
+          <h1 className="font-serif text-2xl">{t("Devis")}{" "}{doc.number}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {formatDateLong(doc.issueDate)}
-            {doc.validUntil ? ` · valable jusqu'au ${formatDateLong(doc.validUntil)}` : ""}
+            {formatDateLong(doc.issueDate, t.locale)}
+            {doc.validUntil ? t(" · valable jusqu'au {date}", { date: formatDateLong(doc.validUntil, t.locale) }) : ""}
           </p>
         </div>
         <QuoteStatusBadge status={current} validUntil={doc.validUntil} />
@@ -411,7 +417,7 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
             disabled={busy}
             onClick={() => toInvoice.mutate()}
           >
-            {toInvoice.isPending ? "Préparation de la facture…" : "Préparer la facture"}
+            {toInvoice.isPending ? t("Préparation de la facture…") : t("Préparer la facture")}
           </button>
         )}
         {isEditable(current) && (
@@ -420,7 +426,7 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
             params={{ quoteId: doc.id }}
             className={SECONDARY_BUTTON}
           >
-            Modifier
+            {t("Modifier")}
           </Link>
         )}
         <button
@@ -429,20 +435,20 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
           disabled={copy.isPending}
           onClick={() => copy.mutate()}
         >
-          Dupliquer
+          {t("Dupliquer")}
         </button>
         <PdfActions fetchPdf={fetchPdf} id={doc.id} />
       </div>
 
       {doc.linkedInvoiceId && (
         <p className="rounded-md border border-border bg-card px-4 py-3 text-sm">
-          Ce devis a été facturé :{" "}
+          {t("Ce devis a été facturé :")}{" "}
           <Link
             to="/atelier/factures/$invoiceId"
             params={{ invoiceId: doc.linkedInvoiceId }}
             className="font-medium underline"
           >
-            facture {doc.linkedInvoiceNumber}
+            {t("facture")}{" "}{doc.linkedInvoiceNumber}
           </Link>
           .
         </p>
@@ -454,32 +460,27 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
           className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm"
         >
           <p className="font-medium">
-            Pour émettre une facture, complétez votre identité : {missing.join(", ").toLowerCase()}.
+            {t("Pour émettre une facture, complétez votre identité :")}{" "}{missing.join(", ").toLowerCase()}.
           </p>
           <Link to="/atelier/tarifs" className="mt-1 inline-block underline">
-            Compléter mon profil
+            {t("Compléter mon profil")}
           </Link>
         </div>
       )}
       {agreementRequired && (
         <ErrorNote>
-          Ce devis client propre s'accepte uniquement par l'accord référencé du client. Suivez les
-          indications de la section « Suivi ».
+          {t("Ce devis client propre s'accepte uniquement par l'accord référencé du client. Suivez les indications de la section « Suivi ».")}
         </ErrorNote>
       )}
       {actionError && (
         <ErrorNote>
-          Cette action n'a pas été enregistrée. Le devis ou ses conditions ont pu changer :
-          rechargez la page avant de poursuivre. Un accord accepté ne peut pas être remplacé par un
-          refus.
+          {t("Cette action n'a pas été enregistrée. Le devis ou ses conditions ont pu changer : rechargez la page avant de poursuivre. Un accord accepté ne peut pas être remplacé par un refus.")}
         </ErrorNote>
       )}
 
       {(current === "accepted" || current === "invoiced") && (
         <p className="text-sm text-muted-foreground">
-          L'accord accepté est conservé. Pour une annulation, conservez l'échange avec le client ;
-          si une facture a été émise, utilisez son avoir. Aucun remboursement bancaire n'est
-          déclenché ici.
+          {t("L'accord accepté est conservé. Pour une annulation, conservez l'échange avec le client ; si une facture a été émise, utilisez son avoir. Aucun remboursement bancaire n'est déclenché ici.")}
         </p>
       )}
 
@@ -491,30 +492,27 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
             id="doc-status"
             className="text-xs font-semibold uppercase tracking-wide text-muted-foreground"
           >
-            Suivi
+            {t("Suivi")}
           </h2>
           {contract.error && (
             <p role="alert" className="mt-2 text-sm">
-              Les conditions de règlement sont indisponibles. Rechargez avant d'enregistrer un
-              accord.
+              {t("Les conditions de règlement sont indisponibles. Rechargez avant d'enregistrer un accord.")}
             </p>
           )}
           {contract.data?.eligible && current === "sent" && (
             <div className="mt-3 space-y-2 text-sm">
               <p>
-                Votre atelier vend et facture les travaux pour{" "}
-                {new Intl.NumberFormat("fr-FR", {
+                {t("Votre atelier vend et facture les travaux pour")}{" "}
+                {new Intl.NumberFormat(t.locale, {
                   style: "currency",
                   currency: contract.data.currency,
                 }).format(contract.data.totalCents / 100)}{" "}
-                TTC. Le client règle directement votre atelier.
-                Aucun paiement par carte n'est activé ici.
+                {t("TTC. Le client règle directement votre atelier. Aucun paiement par carte n'est activé ici.")}
               </p>
               <p>
-                Enregistrez uniquement un accord client déjà obtenu sur ce devis. Conservez l'e-mail
-                ou le devis signé ; cette déclaration n'est pas une signature électronique.
+                {t("Enregistrez uniquement un accord client déjà obtenu sur ce devis. Conservez l'e-mail ou le devis signé ; cette déclaration n'est pas une signature électronique.")}
               </p>
-              <Field label="Référence de l'accord client" htmlFor="acceptance-evidence">
+              <Field label={t("Référence de l'accord client")} htmlFor="acceptance-evidence">
                 <input
                   id="acceptance-evidence"
                   className={FIELD}
@@ -556,7 +554,7 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
                   }
                   onClick={() => status.mutate(to)}
                 >
-                  {TRANSITION_LABELS[to] ?? QUOTE_STATUS_LABELS[to]}
+                  {t(TRANSITION_LABELS[to] ?? QUOTE_STATUS_LABELS[to])}
                 </button>
               ))}
           </div>
@@ -580,6 +578,7 @@ const countryCodeOrNull = (value: string | null) => {
 const COUNTRY_OPTIONS = countryOptions();
 
 function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
+  const t = useWorkshopText();
   const updateDraft = useServerFn(updateMyInvoiceDraft);
   const issue = useServerFn(issueMyInvoice);
   const queryClient = useQueryClient();
@@ -667,7 +666,7 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
           queryKey: ["agreement-identity", doc.linkedQuoteId],
         });
       } else if (draft.clientSiren && !isValidSiren(draft.clientSiren)) {
-        setMissing(["SIREN du client invalide : vérifiez les 9 chiffres."]);
+        setMissing([t("SIREN du client invalide : vérifiez les 9 chiffres.")]);
       } else setFailed(true);
     },
   });
@@ -683,7 +682,7 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
         value={draft[key] ?? ""}
         onChange={(event) => set({ [key]: event.target.value || null } as Partial<InvoiceDraftInput>)}
       >
-        {allowEmpty && <option value="">Identique / non précisé</option>}
+        {allowEmpty && <option value="">{t("Identique / non précisé")}</option>}
         {COUNTRY_OPTIONS.map((country) => (
           <option key={country.code} value={country.code}>
             {country.name}
@@ -720,21 +719,19 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
     >
       <div>
         <p className="text-[0.68rem] font-semibold uppercase tracking-[0.16em] text-[#7a2230]">
-          Brouillon
+          {t("Brouillon")}
         </p>
-        <h2 className="mt-1 font-serif text-xl">Vérifier avant émission</h2>
+        <h2 className="mt-1 font-serif text-xl">{t("Vérifier avant émission")}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Le numéro définitif et la date d'émission (celle du jour) sont attribués uniquement à
-          l'émission. Les informations sont alors figées et ne peuvent plus être modifiées ; une
-          correction passe par un avoir.
+          {t("Le numéro définitif et la date d'émission (celle du jour) sont attribués uniquement à l'émission. Les informations sont alors figées et ne peuvent plus être modifiées ; une correction passe par un avoir.")}
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        {field("serviceDate", "Date de prestation", "date")}
-        {field("dueDate", "Date d'échéance", "date")}
+        {field("serviceDate", t("Date de prestation"), "date")}
+        {field("dueDate", t("Date d'échéance"), "date")}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Type de client" htmlFor="invoice-client-type">
+        <Field label={t("Type de client")} htmlFor="invoice-client-type">
           <select
             id="invoice-client-type"
             className={FIELD}
@@ -743,13 +740,13 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
               set({ clientType: (event.target.value || null) as InvoiceDraftInput["clientType"] })
             }
           >
-            <option value="">À renseigner</option>
-            <option value="individual">Particulier</option>
-            <option value="business">Professionnel</option>
-            <option value="public_entity">Public</option>
+            <option value="">{t("À renseigner")}</option>
+            <option value="individual">{t("Particulier")}</option>
+            <option value="business">{t("Professionnel")}</option>
+            <option value="public_entity">{t("Public")}</option>
           </select>
         </Field>
-        <Field label="Nature de l'opération" htmlFor="invoice-operation-nature">
+        <Field label={t("Nature de l'opération")} htmlFor="invoice-operation-nature">
           <select
             id="invoice-operation-nature"
             className={FIELD}
@@ -761,52 +758,52 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
               })
             }
           >
-            <option value="">À renseigner</option>
-            <option value="services">Prestation de services</option>
-            <option value="goods">Livraison de biens</option>
-            <option value="mixed">Mixte (biens et services)</option>
+            <option value="">{t("À renseigner")}</option>
+            <option value="services">{t("Prestation de services")}</option>
+            <option value="goods">{t("Livraison de biens")}</option>
+            <option value="mixed">{t("Mixte (biens et services)")}</option>
           </select>
         </Field>
-        {field("clientName", "Nom du client")}
+        {field("clientName", t("Nom du client"))}
         {draft.clientType !== "individual" &&
           field(
             "clientLegalName",
-            draft.clientType === "public_entity" ? "Nom de l'entité publique" : "Raison sociale",
+            draft.clientType === "public_entity" ? t("Nom de l'entité publique") : t("Raison sociale"),
           )}
         {draft.clientType !== "individual" && (
           <div>
-            {field("clientSiren", sirenRequired ? "SIREN client" : "SIREN client (facultatif)")}
+            {field("clientSiren", sirenRequired ? t("SIREN client") : t("SIREN client (facultatif)"))}
             {sirenInvalid && (
               <p className="mt-1 text-xs text-[#7a2230]">
-                Ce SIREN ne passe pas le contrôle de la clé : vérifiez les 9 chiffres.
+                {t("Ce SIREN ne passe pas le contrôle de la clé : vérifiez les 9 chiffres.")}
               </p>
             )}
           </div>
         )}
-        {draft.clientType !== "individual" && field("clientVatNumber", "Numéro de TVA client")}
+        {draft.clientType !== "individual" && field("clientVatNumber", t("Numéro de TVA client"))}
         {draft.clientType !== "individual" &&
-          field("clientPurchaseOrderNumber", "Bon de commande (facultatif)")}
-        {draft.clientType === "public_entity" && field("clientPublicServiceCode", "Code service")}
+          field("clientPurchaseOrderNumber", t("Bon de commande (facultatif)"))}
+        {draft.clientType === "public_entity" && field("clientPublicServiceCode", t("Code service"))}
         {draft.clientType === "public_entity" &&
-          field("clientPublicCommitmentNumber", "Numéro d'engagement")}
-        {field("clientBillingAddressLine1", "Adresse de facturation")}
-        {field("clientBillingPostalCode", "Code postal de facturation")}
-        {field("clientBillingCity", "Ville de facturation")}
-        {countryField("clientBillingCountry", "Pays de facturation", false)}
+          field("clientPublicCommitmentNumber", t("Numéro d'engagement"))}
+        {field("clientBillingAddressLine1", t("Adresse de facturation"))}
+        {field("clientBillingPostalCode", t("Code postal de facturation"))}
+        {field("clientBillingCity", t("Ville de facturation"))}
+        {countryField("clientBillingCountry", t("Pays de facturation"), false)}
       </div>
       <details>
         <summary className="cursor-pointer text-sm font-semibold">
-          Adresse de livraison différente
+          {t("Adresse de livraison différente")}
         </summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
-          {field("deliveryAddressLine1", "Adresse de livraison")}
-          {field("deliveryPostalCode", "Code postal")}
-          {field("deliveryCity", "Ville")}
-          {countryField("deliveryCountry", "Pays", true)}
+          {field("deliveryAddressLine1", t("Adresse de livraison"))}
+          {field("deliveryPostalCode", t("Code postal"))}
+          {field("deliveryCity", t("Ville"))}
+          {countryField("deliveryCountry", t("Pays"), true)}
         </div>
       </details>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Conditions de paiement" htmlFor="invoice-payment">
+        <Field label={t("Conditions de paiement")} htmlFor="invoice-payment">
           <textarea
             id="invoice-payment"
             rows={2}
@@ -815,7 +812,7 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
             onChange={(event) => set({ paymentTerms: valueOrNull(event.target.value) })}
           />
         </Field>
-        <Field label="Conditions d'escompte" htmlFor="invoice-discount">
+        <Field label={t("Conditions d'escompte")} htmlFor="invoice-discount">
           <textarea
             id="invoice-discount"
             rows={2}
@@ -826,7 +823,7 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
             }
           />
         </Field>
-        <Field label="Pénalités de retard" htmlFor="invoice-penalties">
+        <Field label={t("Pénalités de retard")} htmlFor="invoice-penalties">
           <textarea
             id="invoice-penalties"
             rows={2}
@@ -835,7 +832,7 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
             onChange={(event) => set({ latePenaltyTerms: valueOrNull(event.target.value) })}
           />
         </Field>
-        <Field label="Notes visibles" htmlFor="invoice-notes">
+        <Field label={t("Notes visibles")} htmlFor="invoice-notes">
           <textarea
             id="invoice-notes"
             rows={2}
@@ -850,7 +847,7 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
           role="alert"
           className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm"
         >
-          <p className="font-semibold">Impossible d'émettre la facture :</p>
+          <p className="font-semibold">{t("Impossible d'émettre la facture :")}</p>
           <ul className="mt-2 list-disc pl-5">
             {missing.map((item) => (
               <li key={item}>{item}</li>
@@ -858,19 +855,18 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
           </ul>
           {missing.some((item) => item.includes("atelier")) && (
             <Link to="/atelier/tarifs" className="mt-2 inline-block underline">
-              Compléter le profil atelier
+              {t("Compléter le profil atelier")}
             </Link>
           )}
         </div>
       )}
       {sellerBlocked && (
         <ErrorNote>
-          Facture non émise : l'identité du vendeur ne correspond pas à l'accord du client. Voir
-          l'encadré « Identité du vendeur » ci-dessus.
+          {t("Facture non émise : l'identité du vendeur ne correspond pas à l'accord du client. Voir l'encadré « Identité du vendeur » ci-dessus.")}
         </ErrorNote>
       )}
       {failed && (
-        <ErrorNote>L'action n'a pas pu aboutir. Rechargez la page et réessayez.</ErrorNote>
+        <ErrorNote>{t("L'action n'a pas pu aboutir. Rechargez la page et réessayez.")}</ErrorNote>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <button
@@ -878,7 +874,7 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
           className={SECONDARY_BUTTON}
           disabled={save.isPending || emit.isPending}
         >
-          {save.isPending ? "Enregistrement…" : "Enregistrer le brouillon"}
+          {save.isPending ? t("Enregistrement…") : t("Enregistrer le brouillon")}
         </button>
         <button
           type="button"
@@ -886,11 +882,11 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
           disabled={save.isPending || emit.isPending}
           onClick={() => emit.mutate()}
         >
-          {emit.isPending ? "Émission…" : "Émettre la facture"}
+          {emit.isPending ? t("Émission…") : t("Émettre la facture")}
         </button>
         {saved && (
           <span role="status" className="text-sm text-emerald-700">
-            Brouillon enregistré ✓
+            {t("Brouillon enregistré ✓")}
           </span>
         )}
       </div>
@@ -899,6 +895,7 @@ function InvoiceDraftEditor({ doc }: { doc: DocumentView }) {
 }
 
 export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
+  const t = useWorkshopText();
   const fetchInvoice = useServerFn(getMyInvoice);
   const fetchPdf = useServerFn(getMyInvoicePdf);
   const fetchCreditPdf = useServerFn(getMyCreditNotePdf);
@@ -946,30 +943,30 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
     },
   });
   if (invoice.isPending) return <Loading />;
-  if (invoice.error || !invoice.data) return <ErrorNote>Facture introuvable.</ErrorNote>;
+  if (invoice.error || !invoice.data) return <ErrorNote>{t("Facture introuvable.")}</ErrorNote>;
   const doc = invoice.data;
 
   return (
     <div className="space-y-5">
       <Link to="/atelier/devis" className="text-sm text-muted-foreground underline">
-        ← Devis et factures
+        {t("← Devis et factures")}
       </Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl">
-            {doc.status === "draft" ? "Facture en préparation" : `Facture ${doc.number}`}
+            {doc.status === "draft" ? t("Facture en préparation") : t("Facture {number}", { number: doc.number })}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {formatDateLong(doc.issueDate)}
+            {formatDateLong(doc.issueDate, t.locale)}
             {doc.linkedQuoteId && (
               <>
-                {" · facture issue du devis "}
+                {t(" · facture issue du devis ")}
                 <Link
                   to="/atelier/devis/$quoteId"
                   params={{ quoteId: doc.linkedQuoteId }}
                   className="underline"
                 >
-                  {doc.linkedQuoteNumber ?? "d'origine"}
+                  {doc.linkedQuoteNumber ?? t("d'origine")}
                 </Link>
               </>
             )}
@@ -977,9 +974,9 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
         </div>
         {doc.status !== "draft" && doc.payment && (
           <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold">
-            {doc.creditNote ? PAYMENT_LABELS.credited : PAYMENT_LABELS[doc.payment.status]}
-            {doc.payment.declaredExternal ? " · déclaration atelier" : ""}
-            {doc.payment.processedByStripe ? " · suivi Stripe" : ""}
+            {t(doc.creditNote ? PAYMENT_LABELS.credited : PAYMENT_LABELS[doc.payment.status])}
+            {doc.payment.declaredExternal ? t(" · déclaration atelier") : ""}
+            {doc.payment.processedByStripe ? t(" · suivi Stripe") : ""}
           </span>
         )}
       </header>
@@ -993,8 +990,7 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
         <InvoiceDraftEditor doc={doc} />
       ) : (
         <p className="text-sm text-muted-foreground">
-          Cette facture est émise et ne peut plus être modifiée ni supprimée. Une correction passe
-          par un avoir.
+          {t("Cette facture est émise et ne peut plus être modifiée ni supprimée. Une correction passe par un avoir.")}
         </p>
       )}
       {doc.status !== "draft" && (
@@ -1007,13 +1003,13 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
       {doc.status !== "draft" && (
         <section aria-labelledby="credit-note-title" className={CARD}>
           <h2 id="credit-note-title" className="font-serif text-lg">
-            Rectification
+            {t("Rectification")}
           </h2>
           {doc.creditNotes?.map((note) => (
             <div key={note.id} className="mt-3">
               <PdfActions fetchPdf={fetchCreditPdf} id={note.id} credit />
               <p className="text-sm">
-                Avoir {note.number} · {euros(note.totalTtcCents)}
+                {t("Avoir")}{" "}{note.number} · {euros(note.totalTtcCents)}
               </p>
             </div>
           ))}
@@ -1021,18 +1017,17 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
             <div>
               <PdfActions fetchPdf={fetchCreditPdf} id={doc.creditNote.id} credit />
               <p className="mt-2 text-sm">
-                Avoir complet {doc.creditNote.number}, émis le{" "}
-                {formatDateLong(doc.creditNote.issueDate)}. La facture d'origine reste inchangée.
+                {t("Avoir complet")}{" "}{doc.creditNote.number}{t(", émis le")}{" "}
+                {formatDateLong(doc.creditNote.issueDate, t.locale)}{t(". La facture d'origine reste inchangée.")}
               </p>
             </div>
           ) : (
             <>
               <p className="mt-1 text-sm text-muted-foreground">
-                Un avoir complet annule économiquement cette facture tout en conservant la pièce
-                d'origine.
+                {t("Un avoir complet annule économiquement cette facture tout en conservant la pièce d'origine.")}
               </p>
               <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
-                <Field label="Motif de l'avoir" htmlFor="credit-note-reason">
+                <Field label={t("Motif de l'avoir")} htmlFor="credit-note-reason">
                   <input
                     id="credit-note-reason"
                     className={FIELD}
@@ -1046,11 +1041,11 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
                   disabled={!creditReason.trim() || credit.isPending}
                   onClick={() => credit.mutate()}
                 >
-                  {credit.isPending ? "Création…" : "Créer l'avoir complet"}
+                  {credit.isPending ? t("Création…") : t("Créer l'avoir complet")}
                 </button>
               </div>
               <div className="mt-5 space-y-3">
-                <h3 className="font-semibold">Avoir partiel par prestation</h3>
+                <h3 className="font-semibold">{t("Avoir partiel par prestation")}</h3>
                 {doc.creditLimits
                   ?.filter((line) => line.remainingHtCents > 0)
                   .map((line) => (
@@ -1058,10 +1053,10 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
                       key={line.position}
                       label={
                         (doc.items.find((item) => item.position === line.position)?.label ??
-                          "Prestation") +
-                        " · restant " +
+                          t("Prestation")) +
+                        t(" · restant ") +
                         euros(line.remainingHtCents) +
-                        " HT"
+                        t(" HT")
                       }
                       htmlFor={"credit-line-" + line.position}
                     >
@@ -1093,15 +1088,15 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
                   }
                   onClick={() => partial.mutate()}
                 >
-                  Créer l’avoir partiel
+                  {t("Créer l’avoir partiel")}
                 </button>
                 {partial.isError && (
                   <ErrorNote>
-                    L’avoir partiel a été refusé. Vérifiez les montants restant à créditer.
+                    {t("L’avoir partiel a été refusé. Vérifiez les montants restant à créditer.")}
                   </ErrorNote>
                 )}
               </div>
-              {creditError && <ErrorNote>L'avoir n'a pas pu être créé. Réessayez.</ErrorNote>}
+              {creditError && <ErrorNote>{t("L'avoir n'a pas pu être créé. Réessayez.")}</ErrorNote>}
             </>
           )}
         </section>

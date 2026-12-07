@@ -11,47 +11,23 @@
  * Variables : `t("{n} photos sur {max}", { n: 2, max: 6 })`.
  * Sur Fine Bindery en français, « Ma Reliure » devient « Fine Bindery ».
  */
-import { useCallback } from "react";
+import { useMemo } from "react";
 import { useFineBinderyWorkspace } from "./FineBinderyWorkspaceContext";
-import type { FineBinderyLocale } from "./fineBinderyLocale";
-import { WORKSHOP_TEXT_ENTRIES } from "./workshopText/entries";
+import { HTML_LOCALE, type FineBinderyLocale } from "./fineBinderyLocale";
 
-/** [français, anglais, allemand, italien, espagnol] */
-export type WorkshopTextEntry = readonly [fr: string, en: string, de: string, it: string, es: string];
-export type WorkshopTextVars = Record<string, string | number>;
+import { workshopText, type WorkshopTextVars } from "./workshopTextCore";
 
-const COLUMN: Record<Exclude<FineBinderyLocale, "fr">, 1 | 2 | 3 | 4> = { en: 1, de: 2, it: 3, es: 4 };
-
-const DICTIONARY: Map<string, WorkshopTextEntry> = new Map(WORKSHOP_TEXT_ENTRIES.map((entry) => [entry[0], entry]));
-
-export function hasWorkshopText(fr: string): boolean {
-  return DICTIONARY.has(fr);
-}
-
-function fill(text: string, vars?: WorkshopTextVars): string {
-  if (!vars) return text;
-  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
-}
-
-/**
- * `locale` vaut "fr" pour Ma Reliure ; `fineBindery` dit si l'espace est celui
- * de Fine Bindery (seul cas où « Ma Reliure » est remplacé, en français).
- */
-export function workshopText(locale: FineBinderyLocale, fineBindery: boolean, fr: string, vars?: WorkshopTextVars): string {
-  if (locale === "fr") {
-    const text = fill(fr, vars);
-    return fineBindery ? text.replace(/Ma Reliure/g, "Fine Bindery") : text;
-  }
-  const entry = DICTIONARY.get(fr);
-  return fill(entry ? entry[COLUMN[locale]] : fr, vars);
-}
-
+export { hasWorkshopText, workshopText, type WorkshopTextEntry, type WorkshopTextVars } from "./workshopTextCore";
 export { wt } from "./workshopTextMarker";
 
-export type WorkshopT = (fr: string, vars?: WorkshopTextVars) => string;
+/** `t.locale` : la balise BCP 47 des dates et nombres de l'espace (fr-FR pour Ma Reliure). */
+export type WorkshopT = ((fr: string, vars?: WorkshopTextVars) => string) & { readonly locale: string };
 
 export function useWorkshopText(): WorkshopT {
   const { isFineBindery, locale } = useFineBinderyWorkspace();
   const effective: FineBinderyLocale = isFineBindery ? locale : "fr";
-  return useCallback((fr: string, vars?: WorkshopTextVars) => workshopText(effective, isFineBindery, fr, vars), [effective, isFineBindery]);
+  return useMemo(
+    () => Object.assign((fr: string, vars?: WorkshopTextVars) => workshopText(effective, isFineBindery, fr, vars), { locale: HTML_LOCALE[effective] }),
+    [effective, isFineBindery],
+  );
 }

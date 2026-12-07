@@ -1,4 +1,5 @@
-/**
+
+import { wt } from "@/marketplace/i18n/workshopTextMarker";/**
  * Les états d'un devis et ce qu'on peut en faire. Pur : aucune lecture, aucune
  * écriture. « Expiré » est déduit de la date de validité à l'affichage — aucun
  * traitement planifié ne change un devis dans son dos.
@@ -8,12 +9,12 @@ export const QUOTE_STATUSES = ["draft", "sent", "accepted", "refused", "expired"
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
 
 export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
-  draft: "Brouillon",
-  sent: "Envoyé",
-  accepted: "Accepté",
-  refused: "Refusé",
-  expired: "Expiré",
-  invoiced: "Facturé",
+  draft: wt("Brouillon"),
+  sent: wt("Envoyé"),
+  accepted: wt("Accepté"),
+  refused: wt("Refusé"),
+  expired: wt("Expiré"),
+  invoiced: wt("Facturé"),
 };
 
 /**

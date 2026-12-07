@@ -2,7 +2,9 @@ import { isTestWorkshop, TEST_WORKSHOP_NOTICE_CAPTURE } from "@/marketplace/bind
 import type { Supa } from "@/build/services/adminAuth.server";
 import { workshopOrigin } from "@/marketplace/billing/workshopSubscription";
 import { assertExpectedStripeAccount } from "@/marketplace/stripe/stripeClient.server";
-import type { MarketplaceBrand } from "@/marketplace/brand/brandConfig";
+import { canonicalHome, type MarketplaceBrand } from "@/marketplace/brand/brandConfig";
+import { workshopText, type WorkshopTextVars } from "@/marketplace/i18n/workshopTextCore";
+import { workshopAudience } from "./workshopAudience";
 
 /** The persisted notice stays visible even if delivery fails. Webhook retries resume the email. */
 export async function notifyWorkshop(
@@ -21,19 +23,37 @@ export async function notifyWorkshop(
      * domaine, un lien Ma Reliure ne la retrouve pas sur Fine Bindery. Sinon `workshopOrigin()`.
      */
     ctaOrigin?: string;
+    /**
+     * Le texte à traduire quand `heading`/`intro` contiennent des valeurs : clés du dictionnaire
+     * atelier (`workshopText/notices.ts`) et leurs variables. Sans lui, `heading`/`intro` servent de clés.
+     */
+    template?: { heading: string; intro: string; vars: WorkshopTextVars };
   },
 ) {
-  const brand = notice.brand ?? "MA_RELIURE";
-  const ctaLabel = notice.ctaLabel ?? "Ouvrir mon atelier";
+  // La langue suit le pays de l'atelier ; Ma Reliure reste en français (workshopAudience.ts).
+  const binder = await sb
+    .from("marketplace_binders")
+    .select("user_id, country_code")
+    .eq("id", notice.binderId)
+    .maybeSingle();
+  if (binder.error) throw binder.error;
+  const audience = workshopAudience(binder.data?.country_code as string | null | undefined, notice.brand);
+  const brand = audience.brand;
+  const say = (fr: string, vars?: WorkshopTextVars) => workshopText(audience.language, brand === "FINE_BINDERY", fr, vars);
+  const source = notice.template ?? { heading: notice.heading, intro: notice.intro, vars: undefined };
+  const heading = say(source.heading, source.vars);
+  const intro = say(source.intro, source.vars);
+  const ctaLabel = say(notice.ctaLabel ?? "Ouvrir mon atelier");
   const ctaPath = notice.ctaPath ?? "/atelier/abonnement";
-  const ctaOrigin = () => notice.ctaOrigin ?? workshopOrigin();
+  const ctaOrigin = () =>
+    notice.ctaOrigin ?? (brand === "FINE_BINDERY" ? canonicalHome("FINE_BINDERY").replace(/\/+$/, "") : workshopOrigin());
   const brandName = brand === "FINE_BINDERY" ? "Fine Bindery" : "Ma Reliure";
   const inserted = await sb.from("marketplace_workshop_notices").upsert(
     {
       id: notice.id,
       binder_id: notice.binderId,
-      heading: notice.heading,
-      intro: notice.intro,
+      heading,
+      intro,
     },
     { onConflict: "id", ignoreDuplicates: true },
   );
@@ -77,9 +97,9 @@ export async function notifyWorkshop(
       const text = await render(
         React.createElement(template.component, {
           brandName,
-          locale: "fr-FR",
-          heading: notice.heading,
-          intro: notice.intro,
+          locale: audience.emailLocale,
+          heading,
+          intro,
           ctaLabel,
           ctaUrl: `${ctaOrigin()}${ctaPath}`,
         }),
@@ -98,14 +118,9 @@ export async function notifyWorkshop(
       if (saved.error) throw saved.error;
       return;
     }
-    const binder = await sb
-      .from("marketplace_binders")
-      .select("user_id")
-      .eq("id", notice.binderId)
-      .single();
-    if (binder.error) throw binder.error;
-    if (!binder.data.user_id) throw new Error("workshop_owner_missing");
-    const owner = await sb.auth.admin.getUserById(binder.data.user_id);
+    const ownerId = binder.data?.user_id as string | null | undefined;
+    if (!ownerId) throw new Error("workshop_owner_missing");
+    const owner = await sb.auth.admin.getUserById(ownerId);
     if (owner.error || !owner.data.user?.email) throw new Error("workshop_owner_email_missing");
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
     const result = await sendTemplateEmail("case-activity", owner.data.user.email, {
@@ -113,9 +128,9 @@ export async function notifyWorkshop(
       idempotencyKey: `workshop-${notice.id}`,
       templateData: {
         brandName,
-        locale: "fr-FR",
-        heading: notice.heading,
-        intro: notice.intro,
+        locale: audience.emailLocale,
+        heading,
+        intro,
         ctaLabel,
         ctaUrl: `${ctaOrigin()}${ctaPath}`,
       },

@@ -31,6 +31,7 @@ import {
   type MarketplaceBrand,
 } from "@/marketplace/brand/brandConfig";
 import { sendTemplateEmail } from "@/lib/email-templates/send-email";
+import { ENGINE_LOCALE, isFineBinderyLocale } from "@/marketplace/i18n/fineBinderyLocale";
 
 const sendEmailHookPayloadSchema = z.object({
   user: z.object({ email: z.string() }),
@@ -62,6 +63,34 @@ export function resolveHookBrand(redirectTo: string): MarketplaceBrand {
   } catch {
     return "MA_RELIURE";
   }
+}
+
+/**
+ * La langue de l'e-mail : Ma Reliure reste en français ; Fine Bindery reprend
+ * la langue de la page d'où le lien a été demandé (`?locale=` que
+ * `accessLink.ts` ajoute à `redirect_to`), sinon sa langue par défaut.
+ * `workshop` : le lien ouvre l'espace atelier (`?space=atelier`).
+ */
+export function resolveHookAudience(redirectTo: string, brand: MarketplaceBrand): {
+  locale: "fr-FR" | "en-US" | "de-DE" | "it-IT" | "es-ES";
+  workshop: boolean;
+} {
+  let params = new URLSearchParams();
+  try {
+    params = new URL(redirectTo).searchParams;
+  } catch {
+    // Une URL illisible garde la langue par défaut de la marque.
+  }
+  const requested = params.get("locale");
+  const locale =
+    brand === "MA_RELIURE"
+      ? "fr-FR"
+      : isFineBinderyLocale(requested)
+        ? ENGINE_LOCALE[requested]
+        : MARKETPLACE_BRAND_CONFIGS[brand].defaultLocale === "fr-FR"
+          ? "fr-FR"
+          : "en-US";
+  return { locale, workshop: params.get("space") === "atelier" };
 }
 
 /**
@@ -99,7 +128,7 @@ export async function handleSendEmailHook(
   await sendTemplateEmail("auth-magic-link", to, {
     templateData: {
       brandName: config.displayName,
-      locale: config.defaultLocale,
+      ...resolveHookAudience(payload.email_data.redirect_to, brand),
       confirmationUrl,
       code: payload.email_data.token,
     },

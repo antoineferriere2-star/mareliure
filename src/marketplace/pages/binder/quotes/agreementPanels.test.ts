@@ -93,6 +93,7 @@ describe("compte sans atelier (C4)", () => {
 
 describe("règlements directs : mode et référence", () => {
   it("libelle la référence selon le mode, et l'affiche dans l'historique", async () => {
+    Object.assign(workspace, { isFineBindery: false, locale: "fr" });
     const { referenceLabel } = await import("./settlementCopy");
     expect([referenceLabel("cheque"), referenceLabel("virement"), referenceLabel("carte"), referenceLabel("especes"), referenceLabel("autre")])
       .toEqual(["N° de chèque", "Libellé du virement", "Référence", "Référence", "Référence"]);

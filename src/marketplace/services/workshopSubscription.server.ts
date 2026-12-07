@@ -20,6 +20,7 @@ import { findWorkshopCustomerAccount } from "@/marketplace/stripe/workshopAccoun
 import { frenchWorkshopTaxEligibility, isFrenchSubscriptionTaxRate, WORKSHOP_TAX_DECISION } from "@/marketplace/billing/workshopTax";
 import { MARELIURE_PUBLISHER, MARELIURE_CONTACT_EMAIL } from "@/marketplace/legal/legalEntity";
 
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 export async function workshopBillingOwner(sb: Supa, userId: string) {
   const member = await findActiveBinderMembership(sb, userId);
   if (!member || member.role !== "OWNER")
@@ -373,11 +374,11 @@ export async function syncWorkshopSubscriptionEvent(
         id: `subscription-${invoice.id}-${paid ? "paid" : "failed"}`,
         binderId,
         heading: paid
-          ? "Votre facture d’abonnement est disponible"
-          : "Votre paiement d’abonnement demande une action",
+          ? wt("Votre facture d’abonnement est disponible")
+          : wt("Votre paiement d’abonnement demande une action"),
         intro: paid
-          ? "Le paiement est enregistré. Votre facture est disponible dans votre espace atelier."
-          : "Vérifiez votre moyen de paiement dans le portail Stripe de votre atelier.",
+          ? wt("Le paiement est enregistré. Votre facture est disponible dans votre espace atelier.")
+          : wt("Vérifiez votre moyen de paiement dans le portail Stripe de votre atelier."),
       });
     }
   }
@@ -388,11 +389,19 @@ export async function syncWorkshopSubscriptionEvent(
     await notifyWorkshop(sb, {
       id: `subscription-${subscription.id}-cancel-${subscription.status === "canceled" ? "effective" : "scheduled"}-${effectivePeriodEnd}`,
       binderId,
-      heading: "Résiliation de votre abonnement",
+      heading: wt("Résiliation de votre abonnement"),
       intro:
         subscription.status === "canceled"
-          ? "Votre abonnement est terminé. Vos documents historiques restent consultables et téléchargeables."
+          ? wt("Votre abonnement est terminé. Vos documents historiques restent consultables et téléchargeables.")
           : `Votre abonnement se termine le ${new Date(effectivePeriodEnd * 1000).toLocaleDateString("fr-FR")}. Vos documents historiques restent conservés.`,
+      template: {
+        heading: wt("Résiliation de votre abonnement"),
+        intro:
+          subscription.status === "canceled"
+            ? wt("Votre abonnement est terminé. Vos documents historiques restent consultables et téléchargeables.")
+            : wt("Votre abonnement se termine le {date}. Vos documents historiques restent conservés."),
+        vars: { date: new Date(effectivePeriodEnd * 1000).toLocaleDateString("fr-FR") },
+      },
     });
   }
   return true;

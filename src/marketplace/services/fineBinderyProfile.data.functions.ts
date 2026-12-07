@@ -20,6 +20,7 @@ import { loadWorkshopSubscription } from "./workshopSubscription.server";
 import { isValidReferralSlug, slugify } from "@/marketplace/binders/referral";
 import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 const PHOTO_BUCKET = "marketplace-binder-photos";
 const IMAGE_MIME_TYPES = ["image/jpeg", "image/png"] as const;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -60,10 +61,10 @@ const portfolioInput = z.object({
 
 async function myBinder(sb: Supa, userId: string) {
   const membership = await findActiveBinderMembership(sb, userId);
-  if (!membership) fail(403, "Aucun atelier actif n'est associé à ce compte.");
+  if (!membership) fail(403, wt("Aucun atelier actif n'est associé à ce compte."));
   const { data, error } = await sb.from("marketplace_binders")
     .select(publicProfileColumns).eq("id", membership!.binderId).maybeSingle();
-  if (error || !data) fail(404, "Atelier introuvable.");
+  if (error || !data) fail(404, wt("Atelier introuvable."));
   return data!;
 }
 
@@ -223,9 +224,9 @@ export const setMyFineBinderyProfilePublication = createServerFn({ method: "POST
     const skills = await skillsFor(sb, binder.id);
     if (data.publish) {
       const subscription = await loadWorkshopSubscription(sb, binder.id);
-      if (!subscription.canCreate) fail(409, "Un abonnement actif est requis pour publier la vitrine.");
-      if (!workshopCanWork(binder.status)) fail(409, "Cet atelier est suspendu : sa page ne peut pas être publiée.");
-      if (await isTestWorkshop(sb, binder.id)) fail(409, "Un atelier de test ne se publie pas : sa vitrine reste privée.");
+      if (!subscription.canCreate) fail(409, wt("Un abonnement actif est requis pour publier la vitrine."));
+      if (!workshopCanWork(binder.status)) fail(409, wt("Cet atelier est suspendu : sa page ne peut pas être publiée."));
+      if (await isTestWorkshop(sb, binder.id)) fail(409, wt("Un atelier de test ne se publie pas : sa vitrine reste privée."));
       const missing = publicProfileMissing({ workshopName: binder.workshop_name, city: binder.city, bio: binder.bio, skills });
       if (missing.length) fail(409, `Profil incomplet : ${missing.join(", ")}.`);
       const slug = await reserveStableSlug(sb, binder);
@@ -259,7 +260,7 @@ export const uploadMyFineBinderyProfileImage = createServerFn({ method: "POST" }
     const sb = await admin();
     const binder = await myBinder(sb, context.userId);
     const bytes = Buffer.from(data.imageBase64, "base64");
-    if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) fail(400, "Image invalide ou supérieure à 8 Mo.");
+    if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) fail(400, wt("Image invalide ou supérieure à 8 Mo."));
     const extension = data.mimeType === "image/png" ? "png" : "jpg";
     const path = `${binder.id}/public-profile/${data.target}-${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await sb.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: data.mimeType, upsert: false });
@@ -287,7 +288,7 @@ export const createMyFineBinderyPortfolioItem = createServerFn({ method: "POST" 
     if (data.sourceWorkId) {
       const { data: work } = await sb.from("marketplace_binder_works").select("id")
         .eq("id", data.sourceWorkId).eq("binder_id", binder.id).maybeSingle();
-      if (!work) fail(404, "Ouvrage introuvable.");
+      if (!work) fail(404, wt("Ouvrage introuvable."));
     }
     const { data: last } = await sb.from("marketplace_binder_portfolio").select("position")
       .eq("binder_id", binder.id).order("position", { ascending: false }).limit(1).maybeSingle();
@@ -309,10 +310,10 @@ export const saveMyFineBinderyPortfolioItem = createServerFn({ method: "POST" })
     const binder = await myBinder(sb, context.userId);
     const { data: existing } = await sb.from("marketplace_binder_portfolio")
       .select("id, before_photo_path, after_photo_path").eq("id", data.id).eq("binder_id", binder.id).maybeSingle();
-    if (!existing) fail(404, "Réalisation introuvable.");
-    if (data.publish && !(await loadWorkshopSubscription(sb, binder.id)).canCreate) fail(409, "Un abonnement actif est requis pour publier une réalisation.");
+    if (!existing) fail(404, wt("Réalisation introuvable."));
+    if (data.publish && !(await loadWorkshopSubscription(sb, binder.id)).canCreate) fail(409, wt("Un abonnement actif est requis pour publier une réalisation."));
     if (data.publish && (!data.consent || (!existing!.before_photo_path && !existing!.after_photo_path))) {
-      fail(409, "Une photo et le consentement explicite sont requis pour publier.");
+      fail(409, wt("Une photo et le consentement explicite sont requis pour publier."));
     }
     const { error } = await sb.from("marketplace_binder_portfolio").update({
       title: data.title,
@@ -342,9 +343,9 @@ export const uploadMyFineBinderyPortfolioPhoto = createServerFn({ method: "POST"
     const binder = await myBinder(sb, context.userId);
     const { data: item } = await sb.from("marketplace_binder_portfolio")
       .select("id, before_photo_path, after_photo_path").eq("id", data.id).eq("binder_id", binder.id).maybeSingle();
-    if (!item) fail(404, "Réalisation introuvable.");
+    if (!item) fail(404, wt("Réalisation introuvable."));
     const bytes = Buffer.from(data.imageBase64, "base64");
-    if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) fail(400, "Image invalide ou supérieure à 8 Mo.");
+    if (!bytes.length || bytes.length > MAX_IMAGE_BYTES) fail(400, wt("Image invalide ou supérieure à 8 Mo."));
     const extension = data.mimeType === "image/png" ? "png" : "jpg";
     const path = `${binder.id}/portfolio/${data.id}/${data.side}-${crypto.randomUUID()}.${extension}`;
     const { error: uploadError } = await sb.storage.from(PHOTO_BUCKET).upload(path, bytes, { contentType: data.mimeType, upsert: false });
@@ -371,7 +372,7 @@ export const deleteMyFineBinderyPortfolioItem = createServerFn({ method: "POST" 
     const binder = await myBinder(sb, context.userId);
     const { data: item } = await sb.from("marketplace_binder_portfolio")
       .select("id, before_photo_path, after_photo_path").eq("id", data.id).eq("binder_id", binder.id).maybeSingle();
-    if (!item) fail(404, "Réalisation introuvable.");
+    if (!item) fail(404, wt("Réalisation introuvable."));
     const { error } = await sb.from("marketplace_binder_portfolio").delete().eq("id", data.id).eq("binder_id", binder.id);
     if (error) fail(500, error.message);
     const paths = [item!.before_photo_path, item!.after_photo_path].filter((value): value is string => Boolean(value));

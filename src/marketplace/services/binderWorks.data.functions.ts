@@ -26,17 +26,18 @@ import {
   setWorkArchived,
 } from "./binderWorks.server";
 
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 const MESSAGES: Record<BinderQuotesErrorCode, string> = {
-  no_binder: "Aucun atelier n'est associé à ce compte.",
-  not_found: "Introuvable.",
-  conflict: "Cette action n'est plus possible.",
-  invalid_input: "Les informations envoyées ne sont pas valides.",
+  no_binder: wt("Aucun atelier n'est associé à ce compte."),
+  not_found: wt("Introuvable."),
+  conflict: wt("Cette action n'est plus possible."),
+  invalid_input: wt("Les informations envoyées ne sont pas valides."),
   image_cmyk: IMAGE_CMYK_MESSAGE,
-  profile_incomplete: "Le profil de l'atelier est incomplet.",
+  profile_incomplete: wt("Le profil de l'atelier est incomplet."),
   agreement_required: "agreement_required",
   seller_identity_completion_required: "seller_identity_completion_required",
   seller_changed: "seller_changed",
-  failed: "L'opération n'a pas pu aboutir. Réessayez.",
+  failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
 };
 
 /** Une erreur métier devient une réponse ; jamais le détail interne d'une requête. */

@@ -14,6 +14,7 @@ import { logisticsAppend, photoMime, type LogisticsJournal } from "@/marketplace
 import { logisticsPhotoId, samePhotoBytes } from "@/marketplace/works/logisticsPhoto";
 import { associateLogisticsPhoto } from "@/marketplace/works/logisticsPhotoRecovery";
 
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 const bucket = "work-logistics-private";
 const workInput = z.object({ workId: z.string().uuid() }).strict();
 export const getWorkTransportOrders = createServerFn({ method: "GET" })
@@ -27,7 +28,7 @@ export const getWorkTransportOrders = createServerFn({ method: "GET" })
       .eq("id", data.workId)
       .eq("binder_id", binder)
       .single();
-    if (work.error) fail(404, "Ouvrage introuvable.");
+    if (work.error) fail(404, wt("Ouvrage introuvable."));
     const quotes = await sb
       .from("marketplace_binder_quotes")
       .select("id")
@@ -70,7 +71,7 @@ async function journal(actor: string, work: string, action: string, data: Json =
   if (result.error)
     fail(
       409,
-      "Suivi indisponible ou modifié. Rechargez la fiche et vérifiez les informations obligatoires.",
+      wt("Suivi indisponible ou modifié. Rechargez la fiche et vérifiez les informations obligatoires."),
     );
   return { sb, binder, value: result.data as unknown as LogisticsJournal };
 }
@@ -115,21 +116,21 @@ export const uploadWorkTransportLabel = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const { sb, binder, value } = await journal(context.userId, data.workId, "read");
     const event = value.events.find(e => e.id === data.eventId);
-    if (!event || !["outbound", "return"].includes(event.kind) || event.details.mode !== "parcel") fail(409, "Trajet colis requis.");
+    if (!event || !["outbound", "return"].includes(event.kind) || event.details.mode !== "parcel") fail(409, wt("Trajet colis requis."));
     const work = await sb.from("marketplace_binder_works").select("source").eq("id", data.workId).eq("binder_id", binder).single();
-    if (work.error || !["mon_client", "workshop_platform"].includes(work.data!.source)) fail(404, "Ouvrage client propre introuvable.");
+    if (work.error || !["mon_client", "workshop_platform"].includes(work.data!.source)) fail(404, wt("Ouvrage client propre introuvable."));
     const bytes = Buffer.from(data.base64, "base64");
-    if (bytes.toString("base64") !== data.base64 || !isPdf(bytes)) fail(400, "Étiquette PDF de 5 Mo maximum requise.");
+    if (bytes.toString("base64") !== data.base64 || !isPdf(bytes)) fail(400, wt("Étiquette PDF de 5 Mo maximum requise."));
     const id = await logisticsPhotoId(`label/${binder}/${data.workId}/${data.eventId}/${context.userId}`, bytes);
     const path = `${binder}/${data.workId}/${data.eventId}/${id}.pdf`;
     const uploaded = await sb.storage.from("work-transport-labels-private").upload(path, bytes, { contentType: "application/pdf", upsert: false });
     if (uploaded.error) {
       const previous = await sb.storage.from("work-transport-labels-private").download(path);
-      if (previous.error || !previous.data || !samePhotoBytes(bytes, new Uint8Array(await previous.data.arrayBuffer()))) fail(503, "Étiquette non confirmée. Réessayez.");
+      if (previous.error || !previous.data || !samePhotoBytes(bytes, new Uint8Array(await previous.data.arrayBuffer()))) fail(503, wt("Étiquette non confirmée. Réessayez."));
     }
     const attached = await (sb as unknown as SupabaseClient).rpc("marketplace_attach_work_transport_label", { p_work: data.workId, p_binder: binder, p_actor: context.userId, p_event: data.eventId, p_id: id });
     // Keep an ambiguously committed object; same bytes retry with the same id and repair the association.
-    if (attached.error) fail(409, "Rattachement de l’étiquette non confirmé. Relisez le trajet et réessayez.");
+    if (attached.error) fail(409, wt("Rattachement de l’étiquette non confirmé. Relisez le trajet et réessayez."));
     return { ok: true };
   });
 export const appendWorkLogistics = createServerFn({ method: "POST" })
@@ -156,24 +157,24 @@ export const uploadLogisticsPhoto = createServerFn({ method: "POST" })
     const { sb, binder, value } = await journal(context.userId, data.workId, "read");
     const event = value.events.find((e) => e.id === data.eventId);
     if (!event || !["received", "incident"].includes(event.kind))
-      fail(409, "Photo impossible pour ce constat.");
+      fail(409, wt("Photo impossible pour ce constat."));
     let bytes: Uint8Array;
     try {
       const decoded = Buffer.from(data.base64, "base64");
-      if (decoded.toString("base64") !== data.base64) fail(400, "Photo invalide.");
+      if (decoded.toString("base64") !== data.base64) fail(400, wt("Photo invalide."));
       bytes = decoded;
     } catch {
-      fail(400, "Photo invalide.");
+      fail(400, wt("Photo invalide."));
     }
     const mime = photoMime(bytes!);
     if (!mime || bytes!.length > 5242880)
-      fail(400, "Photo JPEG, PNG ou WebP de 5 Mo maximum requise.");
+      fail(400, wt("Photo JPEG, PNG ou WebP de 5 Mo maximum requise."));
     const id = await logisticsPhotoId(
       `${binder}/${data.workId}/${data.eventId}/${context.userId}`,
       bytes!,
     );
     if (event.photos.some((photo) => photo.id === id)) return { ok: true };
-    if (event.photos.length >= 8) fail(409, "Photo impossible pour ce constat.");
+    if (event.photos.length >= 8) fail(409, wt("Photo impossible pour ce constat."));
     const path = `${binder}/${data.workId}/${data.eventId}/${id}`;
     const uploaded = await sb.storage
       .from(bucket)
@@ -185,7 +186,7 @@ export const uploadLogisticsPhoto = createServerFn({ method: "POST" })
         !previous.data ||
         !samePhotoBytes(bytes!, new Uint8Array(await previous.data.arrayBuffer()))
       )
-        fail(503, "La photo n’a pas été enregistrée. Réessayez.");
+        fail(503, wt("La photo n’a pas été enregistrée. Réessayez."));
     }
     // On ambiguous database failure retain the private object: deleting it could destroy
     // evidence if the insert committed but its response was lost. The same content retries
@@ -199,7 +200,7 @@ export const uploadLogisticsPhoto = createServerFn({ method: "POST" })
       },
       async () => {
         const removed = await sb.storage.from(bucket).remove([path]);
-        if (removed.error) fail(503, "Nettoyage de la photo non confirmé. Réessayez.");
+        if (removed.error) fail(503, wt("Nettoyage de la photo non confirmé. Réessayez."));
       },
     );
     return { ok: true };

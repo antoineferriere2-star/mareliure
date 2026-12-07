@@ -16,7 +16,9 @@ import { FRANCHISE_MENTION_SUGGESTION, mentionForRegime, TAX_REGIME_CHOICES, tax
 import { CARD, ErrorNote, FIELD, Field, PRIMARY_BUTTON } from "./quoteUi";
 import { PROFILE_QUERY_KEY, profileToInput } from "./quoteQueryKeys";
 
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 export function ProfileQuickSetup({ profile, missing }: { profile: BillingProfile; missing: string[] }) {
+  const t = useWorkshopText();
   const save = useServerFn(saveMyBillingProfile);
   const queryClient = useQueryClient();
   const [name, setName] = useState(profile.workshopName ?? profile.legalName ?? "");
@@ -41,22 +43,21 @@ export function ProfileQuickSetup({ profile, missing }: { profile: BillingProfil
   return (
     <section aria-labelledby="quick-setup-title" className={`${CARD} border-amber-300 bg-amber-50/60`}>
       <h2 id="quick-setup-title" className="font-serif text-lg">
-        Avant votre premier devis
+        {t("Avant votre premier devis")}
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Deux informations, une seule fois{missing.length > 0 ? ` (à renseigner : ${missing.join(", ")})` : ""}. Le reste
-        de votre identité se complète plus tard, dans{" "}
+        {t("Deux informations, une seule fois")}{missing.length > 0 ? t(" (à renseigner : {fields})", { fields: missing.map((field) => t(field)).join(", ") }) : ""}{t(". Le reste de votre identité se complète plus tard, dans")}{" "}
         <Link to="/atelier/tarifs" className="underline">
-          Devis et tarifs
+          {t("Devis et tarifs")}
         </Link>
         .
       </p>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <Field label="Nom de l'atelier" htmlFor="setup-name">
+        <Field label={t("Nom de l'atelier")} htmlFor="setup-name">
           <input id="setup-name" className={FIELD} value={name} onChange={(e) => setName(e.target.value)} autoComplete="organization" />
         </Field>
         <fieldset>
-          <legend className="mb-1 block text-xs font-medium text-muted-foreground">Régime de TVA</legend>
+          <legend className="mb-1 block text-xs font-medium text-muted-foreground">{t("Régime de TVA")}</legend>
           <div className="grid gap-2">
             {TAX_REGIME_CHOICES.map(([value, label]) => (
               <label key={value} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 text-sm">
@@ -69,7 +70,7 @@ export function ProfileQuickSetup({ profile, missing }: { profile: BillingProfil
       </div>
       {regime === "franchise" && (
         <div className="mt-4">
-          <Field label="Mention imprimée sur vos documents" htmlFor="setup-mention" hint="Suggestion de départ : modifiez-la ou faites-la valider par votre comptable.">
+          <Field label={t("Mention imprimée sur vos documents")} htmlFor="setup-mention" hint={t("Suggestion de départ : modifiez-la ou faites-la valider par votre comptable.")}>
             <input
               id="setup-mention"
               className={FIELD}
@@ -80,10 +81,10 @@ export function ProfileQuickSetup({ profile, missing }: { profile: BillingProfil
           </Field>
         </div>
       )}
-      {mutation.isError && <div className="mt-3"><ErrorNote>Impossible d'enregistrer. Réessayez.</ErrorNote></div>}
+      {mutation.isError && <div className="mt-3"><ErrorNote>{t("Impossible d'enregistrer. Réessayez.")}</ErrorNote></div>}
       <div className="mt-4">
         <button type="button" className={PRIMARY_BUTTON} disabled={!valid || mutation.isPending} onClick={() => mutation.mutate()}>
-          {mutation.isPending ? "Enregistrement…" : "Enregistrer et continuer"}
+          {mutation.isPending ? t("Enregistrement…") : t("Enregistrer et continuer")}
         </button>
       </div>
     </section>
