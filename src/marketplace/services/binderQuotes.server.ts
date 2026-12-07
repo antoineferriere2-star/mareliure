@@ -92,6 +92,7 @@ export type BinderQuotesErrorCode =
   | "agreement_required"
   | "seller_identity_completion_required"
   | "seller_changed"
+  | "photo_library_full"
   | "failed";
 
 const STATUS_BY_CODE: Record<BinderQuotesErrorCode, number> = {
@@ -104,6 +105,7 @@ const STATUS_BY_CODE: Record<BinderQuotesErrorCode, number> = {
   agreement_required: 409,
   seller_identity_completion_required: 409,
   seller_changed: 409,
+  photo_library_full: 409,
   failed: 500,
 };
 

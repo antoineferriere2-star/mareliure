@@ -47,7 +47,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { CARD, ErrorNote, FIELD, Field, MoneyInput, PRIMARY_BUTTON, QuantityInput, SECONDARY_BUTTON } from "./quoteUi";
 import { ProfileQuickSetup } from "./ProfileQuickSetup";
 import { CATALOG_KEY, CLIENTS_KEY, OPERATION_PHOTOS_KEY, PROFILE_QUERY_KEY, QUOTES_KEY } from "./quoteQueryKeys";
-import { defaultOperationPhoto, defaultPhotoFile, examplesFor, fileToBase64, photoTargetOfLine, QUOTE_OPERATION_PHOTO_MAX_BYTES, QUOTE_OPERATION_PHOTO_MAX_PER_LINE, QUOTE_OPERATION_PHOTO_MIME_TYPES } from "@/marketplace/quotes/quotePhotos";
+import { defaultOperationPhoto, defaultPhotoFile, examplesFor, fileToBase64, photoTargetOfLine, QUOTE_OPERATION_PHOTO_MAX_BYTES, QUOTE_OPERATION_PHOTO_MAX_PER_LINE, QUOTE_OPERATION_PHOTO_MIME_TYPES, OPERATION_PHOTO_LIBRARY_FULL_MESSAGE } from "@/marketplace/quotes/quotePhotos";
 import type { DocumentPhotoView } from "@/marketplace/quotes/quoteViews";
 
 import { useWorkshopText } from "@/marketplace/i18n/workshopText";
@@ -454,9 +454,16 @@ function BuilderForm({
             const caption = photo.caption.trim() || null;
             // La bibliothèque d'abord : si le devis échoue ensuite, un nouvel essai ne l'enregistre pas deux fois.
             if (photo.keepAsExample && target) {
-              // Garder la photo pour les prochains devis ne doit jamais bloquer celui-ci
-              // (photothèque pleine pour cette opération, par exemple).
-              await saveExample({ data: { target, mimeType, imageBase64, caption } }).catch(() => undefined);
+              // Un échec n'est jamais passé sous silence. Photothèque pleine : la case est
+              // décochée, un nouvel envoi enregistre le devis avec la photo, hors « Mes photos ».
+              // Panne passagère : la case reste cochée pour retenter ; le brouillon est conservé.
+              try {
+                await saveExample({ data: { target, mimeType, imageBase64, caption } });
+              } catch (error) {
+                const full = (error instanceof Error ? error.message : "") === OPERATION_PHOTO_LIBRARY_FULL_MESSAGE;
+                if (full) setPendingPhotos((all) => ({ ...all, [lineKey]: (all[lineKey] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, keepAsExample: false } : candidate) }));
+                throw Object.assign(new Error("photo_library"), { photoLibraryProblem: full ? "full" : "failed" });
+              }
               setPendingPhotos((all) => ({ ...all, [lineKey]: (all[lineKey] ?? []).map((candidate) => candidate.key === photo.key ? { ...candidate, keepAsExample: false } : candidate) }));
             }
             await uploadPhoto({ data: { quoteId: quote.id, lineKey, filename: photo.file.name, mimeType, imageBase64, caption, includeInPdf: photo.includeInPdf } });
@@ -495,6 +502,13 @@ function BuilderForm({
       const local = (error as { problems?: string[] }).problems;
       if (local) {
         setProblems(local);
+        return;
+      }
+      const library = (error as { photoLibraryProblem?: "full" | "failed" }).photoLibraryProblem;
+      if (library) {
+        setProblems([library === "full"
+          ? t("Photo non ajoutée à Mes photos : elle contient déjà 6 photos pour cette opération. La case « Réutiliser » a été décochée ; enregistrez à nouveau pour joindre la photo à ce devis seulement.")
+          : t("Photo non ajoutée à Mes photos. Le devis est conservé en brouillon ; réessayez, ou décochez « Réutiliser dans mes prochains devis » pour continuer sans elle.")]);
         return;
       }
       if ((error as { photoUploadFailed?: boolean }).photoUploadFailed) {

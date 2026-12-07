@@ -62,7 +62,7 @@ import {
   uploadQuoteItemPhoto,
   type BinderQuotesErrorCode,
 } from "./binderQuotes.server";
-import { QUOTE_OPERATION_PHOTO_MIME_TYPES } from "@/marketplace/quotes/quotePhotos";
+import { OPERATION_PHOTO_LIBRARY_FULL_MESSAGE, QUOTE_OPERATION_PHOTO_MIME_TYPES } from "@/marketplace/quotes/quotePhotos";
 import { DOCUMENT_LOGO_MIME_TYPES } from "@/marketplace/quotes/documentBranding";
 import { invoiceDraftInput } from "@/marketplace/invoices/invoiceCompliance";
 import { circuitRefusal } from "@/marketplace/cases/commercialOrigin";
@@ -79,6 +79,7 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   agreement_required: "agreement_required",
   seller_identity_completion_required: "seller_identity_completion_required",
   seller_changed: "seller_changed",
+  photo_library_full: OPERATION_PHOTO_LIBRARY_FULL_MESSAGE,
   failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
 };
 

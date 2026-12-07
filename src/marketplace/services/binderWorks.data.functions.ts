@@ -37,6 +37,7 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   agreement_required: "agreement_required",
   seller_identity_completion_required: "seller_identity_completion_required",
   seller_changed: "seller_changed",
+  photo_library_full: wt("Mes photos contient déjà 6 photos pour cette opération."),
   failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
 };
 
