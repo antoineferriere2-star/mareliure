@@ -13,6 +13,7 @@ import { CARD, ErrorNote, FIELD, Field, PRIMARY_BUTTON, SECONDARY_BUTTON } from 
 import { CLIENTS_KEY } from "@/marketplace/pages/binder/quotes/quoteQueryKeys";
 import { CONTACT_KEY, CONTACTS_KEY } from "./workKeys";
 
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 const blank = (s: string) => (s.trim() === "" ? null : s.trim());
 
 export function ContactForm({
@@ -27,6 +28,7 @@ export function ContactForm({
   /** Dans une autre page (la fiche d'un ouvrage) : moins de champs visibles d'emblée. */
   compact?: boolean;
 }) {
+  const t = useWorkshopText();
   const save = useServerFn(saveMyContact);
   const queryClient = useQueryClient();
   const [values, setValues] = useState({
@@ -59,7 +61,7 @@ export function ContactForm({
         country: initial?.country ?? null,
         notes: blank(values.notes),
       });
-      if (!parsed.success) throw Object.assign(new Error("invalid"), { local: parsed.error.issues[0]?.message ?? "Vérifiez les champs." });
+      if (!parsed.success) throw Object.assign(new Error("invalid"), { local: parsed.error.issues[0]?.message ?? t("Vérifiez les champs.") });
       return save({ data: parsed.data });
     },
     onSuccess: (contact) => {
@@ -69,7 +71,7 @@ export function ContactForm({
       onSaved(contact);
     },
     onError: (error) =>
-      setProblem((error as { local?: string }).local ?? "Le contact n'a pas pu être enregistré. Réessayez."),
+      setProblem((error as { local?: string }).local ?? t("Le contact n'a pas pu être enregistré. Réessayez.")),
   });
 
   return (
@@ -82,39 +84,39 @@ export function ContactForm({
       }}
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Prénom" htmlFor="contact-first-name">
+        <Field label={t("Prénom")} htmlFor="contact-first-name">
           <input id="contact-first-name" className={FIELD} autoComplete="off" value={values.firstName} onChange={set("firstName")} />
         </Field>
-        <Field label="Nom" htmlFor="contact-last-name">
+        <Field label={t("Nom")} htmlFor="contact-last-name">
           <input id="contact-last-name" className={FIELD} autoComplete="off" value={values.lastName} onChange={set("lastName")} />
         </Field>
       </div>
-      <Field label="Entreprise ou institution (facultatif)" htmlFor="contact-organization">
+      <Field label={t("Entreprise ou institution (facultatif)")} htmlFor="contact-organization">
         <input id="contact-organization" className={FIELD} autoComplete="off" value={values.organization} onChange={set("organization")} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="E-mail" htmlFor="contact-email">
+        <Field label={t("E-mail")} htmlFor="contact-email">
           <input id="contact-email" type="email" inputMode="email" className={FIELD} autoComplete="off" value={values.email} onChange={set("email")} />
         </Field>
-        <Field label="Téléphone" htmlFor="contact-phone">
+        <Field label={t("Téléphone")} htmlFor="contact-phone">
           <input id="contact-phone" type="tel" inputMode="tel" className={FIELD} autoComplete="off" value={values.phone} onChange={set("phone")} />
         </Field>
       </div>
       <details open={!compact}>
-        <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground">Adresse et notes (facultatif)</summary>
+        <summary className="flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground">{t("Adresse et notes (facultatif)")}</summary>
         <div className="space-y-3 pb-1">
-          <Field label="Adresse" htmlFor="contact-address">
+          <Field label={t("Adresse")} htmlFor="contact-address">
             <input id="contact-address" className={FIELD} autoComplete="off" value={values.addressLine1} onChange={set("addressLine1")} />
           </Field>
           <div className="grid grid-cols-[110px_1fr] gap-3">
-            <Field label="Code postal" htmlFor="contact-postal">
+            <Field label={t("Code postal")} htmlFor="contact-postal">
               <input id="contact-postal" inputMode="numeric" className={FIELD} autoComplete="off" value={values.postalCode} onChange={set("postalCode")} />
             </Field>
-            <Field label="Ville" htmlFor="contact-city">
+            <Field label={t("Ville")} htmlFor="contact-city">
               <input id="contact-city" className={FIELD} autoComplete="off" value={values.city} onChange={set("city")} />
             </Field>
           </div>
-          <Field label="Notes" htmlFor="contact-notes">
+          <Field label={t("Notes")} htmlFor="contact-notes">
             <textarea id="contact-notes" rows={3} className={`${FIELD} h-auto py-2`} value={values.notes} onChange={set("notes")} />
           </Field>
         </div>
@@ -122,11 +124,11 @@ export function ContactForm({
       {problem && <ErrorNote>{problem}</ErrorNote>}
       <div className="flex flex-wrap gap-2 pt-1">
         <button type="submit" className={`${PRIMARY_BUTTON} flex-1 sm:flex-none`} disabled={mutation.isPending}>
-          {mutation.isPending ? "Enregistrement…" : initial ? "Enregistrer" : "Créer le contact"}
+          {mutation.isPending ? t("Enregistrement…") : initial ? t("Enregistrer") : t("Créer le contact")}
         </button>
         {onCancel && (
           <button type="button" className={SECONDARY_BUTTON} onClick={onCancel}>
-            Annuler
+            {t("Annuler")}
           </button>
         )}
       </div>

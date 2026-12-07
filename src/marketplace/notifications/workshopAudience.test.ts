@@ -106,7 +106,8 @@ describe("e-mails de connexion et d'invitation", () => {
 
   it("l'invitation Fine Bindery part dans la langue et vers le domaine de l'atelier", async () => {
     const { template } = await import("@/lib/email-templates/binder-invitation");
-    expect(template.subject({ workshopName: "Buchbinderei Kurz", brand: "FINE_BINDERY", locale: "de-DE" })).toBe("Ihr Zugang zu Buchbinderei Kurz auf Fine Bindery");
-    expect(template.subject({ workshopName: "Atelier Ferrière" })).toBe("Rejoignez Atelier Ferrière sur Ma Reliure");
+    const subject = template.subject as (data: Record<string, unknown>) => string;
+    expect(subject({ workshopName: "Buchbinderei Kurz", brand: "FINE_BINDERY", locale: "de-DE" })).toBe("Ihr Zugang zu Buchbinderei Kurz auf Fine Bindery");
+    expect(subject({ workshopName: "Atelier Ferrière" })).toBe("Rejoignez Atelier Ferrière sur Ma Reliure");
   });
 });

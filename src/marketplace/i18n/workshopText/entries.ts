@@ -6,6 +6,7 @@ import { QUOTES_TEXT } from "./quotes";
 import { DOCUMENTS_TEXT } from "./documents";
 import { NOTICES_TEXT } from "./notices";
 import { ERRORS_TEXT } from "./errors";
+import { WORKS_TEXT } from "./works";
 
 export const WORKSHOP_TEXT_ENTRIES: readonly WorkshopTextEntry[] = [
   ...SETTINGS_TEXT,
@@ -15,4 +16,5 @@ export const WORKSHOP_TEXT_ENTRIES: readonly WorkshopTextEntry[] = [
   ...DOCUMENTS_TEXT,
   ...NOTICES_TEXT,
   ...ERRORS_TEXT,
+  ...WORKS_TEXT,
 ];
