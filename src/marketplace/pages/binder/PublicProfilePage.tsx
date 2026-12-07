@@ -24,6 +24,7 @@ import { getMyWorks } from "@/marketplace/services/binderWorks.data.functions";
 import { useFineBinderyWorkspace } from "@/marketplace/i18n/FineBinderyWorkspaceContext";
 import { fineBinderyProfilePath } from "@/marketplace/i18n/fineBinderyLocale";
 import { languageName, specialtyName, techniqueName } from "@/marketplace/i18n/fineBinderyGlossary";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 
 const PROFILE_KEY = ["marketplace", "binder", "public-profile"] as const;
 type Profile = Awaited<ReturnType<typeof getMyFineBinderyProfile>>;
@@ -221,8 +222,8 @@ function PublicProfileEditor({
         <p className="mt-1">
           {draft.missing.length
             ? `À compléter : ${draft.missing.join(", ")}.`
-            : draft.approvalStatus !== "approved"
-              ? "Le profil est prêt. L’atelier doit encore être approuvé avant publication."
+            : !workshopCanWork(draft.approvalStatus)
+              ? "Cet atelier est suspendu : la page ne peut pas être publiée."
               : `Le profil peut être publié sur ${brand === "mareliure" ? "Ma Reliure" : "Fine Bindery"}.`}
         </p>
         {draft.slug && (
@@ -503,7 +504,7 @@ function PublicProfileEditor({
           disabled={
             publication.isPending ||
             (draft.profileStatus !== "published" &&
-              (!draft.ready || draft.approvalStatus !== "approved"))
+              (!draft.ready || !workshopCanWork(draft.approvalStatus)))
           }
         >
           {draft.profileStatus === "published" ? "Retirer ma vitrine" : "Publier ma vitrine"}

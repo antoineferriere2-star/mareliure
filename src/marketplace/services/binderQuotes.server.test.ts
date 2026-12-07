@@ -507,8 +507,11 @@ describe("qui est l'atelier de cette session", () => {
 });
 
 describe("autorisation admin pour les leads", () => {
-  it("un atelier en attente garde ses outils privés mais n'accède pas aux leads", async () => {
+  it("depuis le pivot, un atelier en attente reçoit ses demandes ; un atelier suspendu garde ses outils mais plus ses demandes", async () => {
     world.tables.marketplace_binders[0].status = "pending_review";
+    expect(await requireBinderId(world.sb, ALICE)).toBe(BINDER_A);
+    expect(await requireLeadApprovedBinderId(world.sb, ALICE)).toBe(BINDER_A);
+    world.tables.marketplace_binders[0].status = "rejected";
     expect(await requireBinderId(world.sb, ALICE)).toBe(BINDER_A);
     expect(await codeOf(requireLeadApprovedBinderId(world.sb, ALICE))).toBe("no_binder");
     world.tables.marketplace_binders[0].status = "approved";

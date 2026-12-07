@@ -40,6 +40,7 @@ import type {
   ServiceInput,
 } from "@/marketplace/quotes/quoteInput";
 import { canTransition, isQuoteStatus, todayInParis, type QuoteStatus } from "@/marketplace/quotes/quoteStatus";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 import {
   creditedByInvoice,
   invoiceListStatus,
@@ -126,7 +127,7 @@ export async function requireBinderId(sb: Supa, userId: string): Promise<string>
   return membership.binderId;
 }
 
-/** Lead access is separate from access to an atelier's private tools. */
+/** Lead access is separate from access to an atelier's private tools: a suspended atelier keeps its tools, loses its requests. */
 export async function requireLeadApprovedBinderId(sb: Supa, userId: string): Promise<string> {
   const binderId = await requireBinderId(sb, userId);
   const { data, error } = await sb
@@ -135,7 +136,7 @@ export async function requireLeadApprovedBinderId(sb: Supa, userId: string): Pro
     .eq("id", binderId)
     .single();
   if (error) throw error;
-  if (data.status !== "approved") throw new BinderQuotesError("no_binder");
+  if (!workshopCanWork(data.status)) throw new BinderQuotesError("no_binder");
   return binderId;
 }
 

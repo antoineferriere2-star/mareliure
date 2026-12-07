@@ -17,9 +17,10 @@ const PUBLIC_PAGES = readFileSync(
 const INTAKE_ROUTE = readFileSync(resolve(process.cwd(), "src/routes/$locale.project.tsx"), "utf8");
 
 describe("FineBindery public projection security", () => {
-  it("serves only approved, explicitly published workshops", () => {
+  it("serves only explicitly published workshops, never a suspended one", () => {
     const publicRows = SERVICE.slice(SERVICE.indexOf("async function publicBinderRows"));
-    expect(publicRows).toContain('.eq("status", "approved").eq("public_profile_status", "published")');
+    expect(publicRows).toContain('.eq("public_profile_status", "published").eq("is_demo", false)');
+    expect(publicRows).toContain("workshopCanWork(binder.status)");
     expect(publicRows).toContain('.not("personal_referral_slug", "is", null)');
   });
 
@@ -43,12 +44,12 @@ describe("FineBindery public projection security", () => {
     expect(SERVICE).not.toMatch(/binderId:\s*z\./);
   });
 
-  it("accepts direct attribution only for an approved, still-published profile", () => {
+  it("accepts direct attribution only for a working, still-published profile", () => {
     const resolver = CASES.slice(
       CASES.indexOf("export async function resolvePublishedFineBinderyBinderBySlug"),
       CASES.indexOf("export async function signCasePhotos"),
     );
-    expect(resolver).toContain('.eq("status", "approved")');
+    expect(resolver).toContain("workshopCanWork(data.status)");
     expect(resolver).toContain('.eq("public_profile_status", "published")');
   });
 

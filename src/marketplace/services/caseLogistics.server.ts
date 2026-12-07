@@ -24,6 +24,7 @@ import {
 } from "@/marketplace/shipping/logisticsPlan";
 import { isPdf, LABEL_MAX_BYTES, type LabelDirection } from "@/marketplace/shipping/labelProvider";
 import { ROUND_TRIP_LABELS_BUCKET, supabaseLabelStore } from "@/marketplace/shipping/roundTripLabelStore.server";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 
 type Db = SupabaseClient;
 const raw = (sb: Supa) => sb as unknown as Db;
@@ -242,7 +243,7 @@ async function workshopCase(sb: Supa, userId: string, caseId: string) {
   const binderId = await requireBinderId(sb, userId).catch(() => refuse("forbidden", 403));
   const { data: binder, error } = await sb.from("marketplace_binders").select("status").eq("id", binderId).single();
   if (error) fromDb(error);
-  if (binder.status !== "approved") refuse("forbidden", 403);
+  if (!workshopCanWork(binder.status)) refuse("forbidden", 403);
   const context = await loadCaseContext(sb, caseId);
   if (!context) refuse("not_found", 404);
   if (!context!.invitedBinderIds.includes(binderId) && context!.selectedBinderId !== binderId) refuse("forbidden", 403);

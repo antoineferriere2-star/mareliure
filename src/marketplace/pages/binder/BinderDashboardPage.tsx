@@ -38,6 +38,7 @@ import { WORKS_KEY } from "@/marketplace/pages/binder/works/workKeys";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BinderEmptyState, BinderPageHeader, BinderRetryNote, BinderSectionTitle } from "./BinderPageUi";
 import { agendaTexts, dashboardCopy, longDate, translateMissing, type DashboardCopy } from "./dashboardCopy";
+import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
 
 /** Les mêmes clés que la navigation et les écrans détaillés : une écriture ailleurs rafraîchit aussi cette page. */
 const CASES_KEY = ["marketplace", "binder", "cases"] as const;
@@ -300,7 +301,7 @@ function WorkshopSetup() {
   const billing = useQuery({ queryKey: PROFILE_QUERY_KEY, queryFn: () => fetchBilling() });
   const publicProfile = useQuery({ queryKey: PUBLIC_PROFILE_KEY, queryFn: () => fetchPublic() });
 
-  const approved = binder.data?.status === "approved";
+  const canPublish = !binder.data || workshopCanWork(binder.data.status);
   const invoiceReadiness = billing.data ? profileReadiness(billing.data, "invoice") : null;
   const quoteReadiness = billing.data ? profileReadiness(billing.data, "quote") : null;
   const published = publicProfile.data?.profileStatus === "published";
@@ -331,9 +332,9 @@ function WorkshopSetup() {
               ? t.publishedBody
               : publicMissing.length
                 ? t.missing(translateMissing(publicMissing, copy))
-                : approved
+                : canPublish
                   ? t.readyToPublish
-                  : t.readyAfterApproval
+                  : t.publicationSuspended
           }
           link={{ to: "/atelier/profil-public", label: published ? t.editProfile : t.finishProfile }}
           onRetry={() => void publicProfile.refetch()}
