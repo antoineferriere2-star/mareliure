@@ -428,7 +428,7 @@ export const convertMyQuoteToInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data))
   .handler(({ context, data }) =>
-    runWrite(context.userId, (binderId, sb) =>
+    run(context.userId, (binderId, sb) =>
       convertQuoteToInvoice(sb, binderId, data.id, todayInParis()),
     ),
   );
@@ -450,14 +450,14 @@ export const updateMyInvoiceDraft = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid(), draft: invoiceDraftInput }).strict().parse(data),
   )
   .handler(({ context, data }) =>
-    runWrite(context.userId, (binderId, sb) => updateInvoiceDraft(sb, binderId, data.id, data.draft)),
+    run(context.userId, (binderId, sb) => updateInvoiceDraft(sb, binderId, data.id, data.draft)),
   );
 
 export const issueMyInvoice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data))
   .handler(({ context, data }) =>
-    runWrite(context.userId, async (binderId, sb) => {
+    run(context.userId, async (binderId, sb) => {
       const issued = await issueInvoice(sb, binderId, data.id);
       await storeIssuedPdfQuietly(sb, binderId, issued);
       return issued;
