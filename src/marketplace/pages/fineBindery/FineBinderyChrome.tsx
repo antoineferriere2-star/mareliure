@@ -18,7 +18,7 @@ export function FineBinderyIntakeCta({ locale, slug, variant = "solid", size = "
 /** Bouton principal du site : on crée son compte atelier, on ne « démarre » plus un projet. */
 export function FineBinderySignupCta({ locale, variant = "solid", size = "default", onInk = false }: { locale: FineBinderyLocale; variant?: "solid" | "outline"; size?: "default" | "compact"; onInk?: boolean }) {
   const copy = fineBinderyCopy(locale);
-  return <a href={`/auth?space=atelier&locale=${locale}`} className={actionClass(variant === "solid" ? "primary" : "secondary", size, onInk)}>{copy.common.signup}</a>;
+  return <a href={`/auth?space=atelier&mode=inscription&locale=${locale}`} className={actionClass(variant === "solid" ? "primary" : "secondary", size, onInk)}>{copy.common.signup}</a>;
 }
 
 function Wordmark({ locale }: { locale: FineBinderyLocale }) {

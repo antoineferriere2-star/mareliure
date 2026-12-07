@@ -165,7 +165,7 @@ export const FEATURES_ANCHOR = "fonctionnalites";
 export const FAQ_ANCHOR = "faq";
 /** Bouton principal : on ne « démarre » plus un projet, on crée son compte atelier. */
 export const WORKSHOP_SIGNUP_LABEL = "Créer mon compte atelier";
-export const WORKSHOP_SIGNUP_HREF = "/auth?space=atelier";
+export const WORKSHOP_SIGNUP_HREF = "/auth?space=atelier&mode=inscription";
 
 const NAV = [
   { href: `${LANDING_PATH}#${ANCHORS.howItWorks}`, label: "Comment ça marche" },

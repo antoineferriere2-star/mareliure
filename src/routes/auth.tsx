@@ -36,9 +36,11 @@ export const Route = createFileRoute("/auth")({
   // allow-list, so an attacker-crafted link cannot redirect anyone off-site.
   // The return type keeps `redirect` optional, so every other link to /auth
   // stays valid without passing a search object.
-  validateSearch: (search: Record<string, unknown>): { redirect?: string; space?: "atelier" | "client"; locale?: FineBinderyLocale } => ({
+  validateSearch: (search: Record<string, unknown>): { redirect?: string; space?: "atelier" | "client"; mode?: "connexion" | "inscription"; locale?: FineBinderyLocale } => ({
     ...(typeof search.redirect === "string" ? { redirect: search.redirect } : {}),
     ...(search.space === "atelier" || search.space === "client" ? { space: search.space } : {}),
+    // « Créer mon compte » ouvre l'onglet d'inscription ; tout le reste arrive sur la connexion.
+    ...(search.mode === "connexion" || search.mode === "inscription" ? { mode: search.mode } : {}),
     ...(isFineBinderyLocale(search.locale) ? { locale: search.locale } : {}),
   }),
   // Same seam as routes/index.tsx: only the marketplace deployment has two
@@ -83,7 +85,7 @@ type Audience = "client" | "team";
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { redirect, space, locale } = Route.useSearch();
+  const { redirect, space, mode, locale } = Route.useSearch();
   const { brand } = Route.useLoaderData();
   const router = useRouter();
   const [audience, setAudience] = useState<Audience>("client");
@@ -157,6 +159,7 @@ function AuthPage() {
         brand={brand === "FINE_BINDERY" ? "FINE_BINDERY" : "MA_RELIURE"}
         fineBinderyLocale={locale ?? "en"}
         initialAudience={defaultAudience(brand === "FINE_BINDERY" ? "FINE_BINDERY" : "MA_RELIURE", space)}
+        initialBinderView={mode === "inscription" ? "signup" : "signin"}
         accessError={accessError}
         routing={routing}
         onSignedIn={async (audience) => {

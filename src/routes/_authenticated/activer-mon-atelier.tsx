@@ -7,6 +7,11 @@ import {
   getMyPendingBinderInvitations,
 } from "@/marketplace/services/marketplace.data.functions";
 import { LandingFooter, LandingHeader } from "@/marketplace/pages/landing/LandingChrome";
+import {
+  clearPendingWorkshopSignup,
+  readPendingWorkshopSignup,
+  type PendingWorkshopSignup,
+} from "@/marketplace/auth/pendingWorkshopSignup";
 
 export const Route = createFileRoute("/_authenticated/activer-mon-atelier")({
   ssr: false,
@@ -38,12 +43,23 @@ function ActivateMyWorkshop() {
     let cancelled = false;
     getInvitations()
       .then((items) => {
-        if (!cancelled) setInvitations(items);
+        if (cancelled) return;
+        setInvitations(items);
+        // Saisi à l'inscription (/auth) : on ne redemande rien. Sans invitation en attente,
+        // l'atelier est créé tout de suite ; avec une invitation, le relieur choisit.
+        const pending = readPendingWorkshopSignup();
+        if (!pending) return;
+        setDisplayName(pending.displayName);
+        setWorkshopName(pending.workshopName);
+        setCity(pending.city ?? "");
+        if (items.length === 0) void createFrom(pending);
       })
       .catch(() => {
         if (!cancelled) setError("Impossible de vérifier vos invitations. Réessayez dans un instant.");
       });
     return () => { cancelled = true; };
+  // createFrom est une déclaration de fonction stable pour cet usage unique au chargement.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [getInvitations]);
 
   async function handleActivate(invitationId: string) {
@@ -59,20 +75,25 @@ function ActivateMyWorkshop() {
     }
   }
 
-  async function handleCreate(event: FormEvent) {
-    event.preventDefault();
+  async function createFrom(values: PendingWorkshopSignup) {
     setLoading("new");
     setError(null);
     try {
       await createWorkspace({ data: {
-        displayName, workshopName, city: city || undefined,
+        displayName: values.displayName, workshopName: values.workshopName, city: values.city || undefined,
       } });
+      clearPendingWorkshopSignup();
       await router.invalidate();
       await navigate({ to: "/atelier", replace: true });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "La création de l'atelier a échoué. Réessayez.");
       setLoading(null);
     }
+  }
+
+  function handleCreate(event: FormEvent) {
+    event.preventDefault();
+    void createFrom({ displayName, workshopName, city });
   }
 
   return (
@@ -88,8 +109,9 @@ function ActivateMyWorkshop() {
         </p>
         {error && <p role="alert" className="mr-small mt-6 border-l-2 border-mr-bordeaux pl-4 text-mr-bordeaux">{error}</p>}
         {!invitations && !error && <p role="status" className="mr-small mt-8">Recherche de votre invitation…</p>}
+        {loading === "new" && <p role="status" className="mr-small mt-8">Création de votre atelier…</p>}
         {invitations?.length === 0 && (
-          <form onSubmit={(event) => void handleCreate(event)} className="mt-10 space-y-5 border border-mr-rule-strong bg-white p-6">
+          <form onSubmit={handleCreate} className="mt-10 space-y-5 border border-mr-rule-strong bg-white p-6">
             <h2 className="mr-heading text-mr-ink">Créer mon atelier</h2>
             <label className="mr-small block font-semibold text-mr-ink">
               Votre nom
