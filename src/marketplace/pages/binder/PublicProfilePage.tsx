@@ -191,7 +191,7 @@ function PublicProfileEditor({
         />
       )}
       <BinderPageHeader
-        eyebrow={brand === "mareliure" ? "Ma Reliure" : "FineBindery Network"}
+        eyebrow={brand === "mareliure" ? "Ma Reliure" : "Fine Bindery"}
         title="Profil public"
         description="Votre page professionnelle partage votre savoir-faire. Rien provenant d’un ouvrage privé n’y paraît sans votre action explicite."
         action={
@@ -341,7 +341,7 @@ function PublicProfileEditor({
       <section className={CARD}>
         <BinderSectionTitle
           title="Présentation"
-          detail="Une voix personnelle, sans jargon de plateforme."
+          detail="Quelques phrases à votre voix : qui vous êtes, ce que vous faites, comment vous travaillez."
         />
         <div className="mt-5 space-y-4">
           <Field label="Présentation" htmlFor="public-bio">
@@ -377,7 +377,7 @@ function PublicProfileEditor({
       <section className={CARD}>
         <BinderSectionTitle
           title="Expertise structurée"
-          detail="Ces choix préparent la recherche du réseau sans créer une taxonomie parallèle."
+          detail="Ces choix s’affichent sur votre page vitrine et aident vos clients à comprendre ce que vous faites."
         />
         <ChoiceGroup
           title="Spécialités"

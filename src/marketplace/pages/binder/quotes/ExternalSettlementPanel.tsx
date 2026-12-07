@@ -38,7 +38,7 @@ export function ExternalSettlementPanel({ invoiceId }: { invoiceId: string }) {
   const money = (n: number) => new Intl.NumberFormat("fr-FR", { style: "currency", currency: state.data.currency }).format(n / 100);
   return <section className={CARD} aria-labelledby="settlement-title">
     <h2 id="settlement-title" className="font-serif text-lg">Règlements directs à l'atelier</h2>
-    <p className="mt-2 text-sm">Vous êtes le vendeur et l'émetteur de la facture. Frais de paiement plateforme : 0 €. Ces déclarations ne déclenchent aucun paiement et ne valent pas confirmation bancaire automatique.</p>
+    <p className="mt-2 text-sm">Vous êtes le vendeur et l'émetteur de la facture. Ces déclarations ne déclenchent aucun paiement et ne valent pas confirmation bancaire automatique.</p>
     <p className="mt-2 font-medium">Net déclaré reçu : {money(state.data.netCents)} · Facture : {money(state.data.totalCents)}</p>
     {state.data.disputed && <p role="status" className="mt-2 font-medium">Litige ouvert : aucune nouvelle déclaration de règlement avant clôture. Un remboursement reste possible.</p>}
     <p className="mt-2 text-sm text-muted-foreground">Indiquez le mode de règlement et sa référence (numéro de chèque, libellé du virement, ticket de carte) ; à défaut, une note qui décrit le justificatif conservé par votre atelier. Un remboursement ne remplace pas l'avoir ; un avoir ne rembourse pas le client. Les corrections sont ajoutées à l'historique, jamais effacées.</p>
