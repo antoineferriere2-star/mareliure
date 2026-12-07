@@ -4,10 +4,13 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Décision du 07/12/2026 : un atelier suspendu ou refusé garde ses outils privés en lecture seule.
- * Toute nouvelle fonction d'écriture de ces modules doit passer par `runWrite` ; les seules
- * exceptions sont les avoirs, qui corrigent une facture déjà émise.
+ * Toute nouvelle fonction d'écriture de ces modules doit passer par `runWrite`. Exceptions décidées
+ * par Antoine : facturer un travail déjà réalisé (devis → facture, brouillon, émission) et les avoirs.
  */
-const ALLOWED_WHEN_SUSPENDED = new Set(["createMyFullCreditNote", "createMyPartialCreditNote"]);
+const ALLOWED_WHEN_SUSPENDED = new Set([
+  "convertMyQuoteToInvoice", "updateMyInvoiceDraft", "issueMyInvoice",
+  "createMyFullCreditNote", "createMyPartialCreditNote",
+]);
 const MODULES = ["binderQuotes", "binderWorks", "binderPricingCatalog", "binderReferenceCatalog"];
 
 function postFunctions(module: string) {

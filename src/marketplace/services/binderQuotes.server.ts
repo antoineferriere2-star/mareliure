@@ -134,7 +134,7 @@ export async function requireBinderId(sb: Supa, userId: string): Promise<string>
 /**
  * Un atelier suspendu ou refusé garde ses outils privés en LECTURE SEULE (décision du 07/12/2026) :
  * il consulte ses devis, factures, ouvrages et contacts, mais n'en crée ni n'en modifie aucun.
- * Restent permis : avoirs, retour des livres confiés, encaissements reçus, abonnement.
+ * Restent permis : facturer un travail réalisé, avoirs, retour des livres confiés, encaissements reçus, abonnement.
  */
 export async function requireWritableBinderId(sb: Supa, userId: string): Promise<string> {
   const binderId = await requireBinderId(sb, userId);
