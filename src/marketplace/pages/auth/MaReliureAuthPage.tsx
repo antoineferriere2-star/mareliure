@@ -43,6 +43,8 @@ import {
 } from "@/marketplace/pages/fineBindery/FineBinderyChrome";
 import type { MarketplaceBrand } from "@/marketplace/brand/brandConfig";
 import { authPageTitle } from "./authPageTitle";
+import { accountCopy, type AccountCopy } from "./accountCopy";
+import { savePendingWorkshopSignup } from "@/marketplace/auth/pendingWorkshopSignup";
 import type { FineBinderyLocale } from "@/marketplace/i18n/fineBinderyLocale";
 
 const labelClass = "mr-small block font-semibold text-mr-ink";
@@ -65,29 +67,15 @@ type Audience = "customer" | "binder";
  */
 type CustomerMethod = "link" | "password-signin";
 
-const tabClass = (active: boolean) =>
-  `mr-tap flex-1 rounded-[2px] border px-4 py-3 text-center text-[0.9375rem] font-semibold transition-colors duration-200 ${
-    active
-      ? "border-mr-ink bg-mr-ink text-mr-paper"
-      : "border-mr-rule-strong bg-white text-mr-ink hover:border-mr-ink"
-  }`;
-
 /** Tout le texte qui diffère entre les deux marques — jamais deux copies de la logique au-dessus. */
 interface AuthCopy {
-  audienceLabel: string;
-  binderAccessNote: string;
   eyebrow: string;
-  heading: string;
   showBinderTab: boolean;
-  tabClient: string;
-  tabBinder: string;
   leadLink: string;
   leadPasswordSignin: string;
-  leadBinder: string;
   routingStatus: string;
   preferPassword: string;
   backToLink: string;
-  binderSignInHeading: string;
   emailLabel: string;
   requestButton: (sending: boolean) => string;
   emailSentHeading: string;
@@ -109,22 +97,14 @@ interface AuthCopy {
 }
 
 const MA_RELIURE_COPY: AuthCopy = {
-  audienceLabel: "Vous êtes",
-  binderAccessNote: "Votre espace atelier est disponible dès la création du compte : devis, ouvrages, clients et dossiers sont utilisables tout de suite.",
   eyebrow: "Votre espace",
-  heading: "Accéder à mon espace Ma Reliure",
   showBinderTab: true,
-  tabClient: "Client",
-  tabBinder: "Atelier",
   leadLink:
     "Indiquez l'adresse e-mail donnée à votre atelier pour le suivi de votre projet. Nous vous envoyons un lien et un code de connexion : pas de compte à créer, pas de mot de passe à retenir.",
   leadPasswordSignin: "Connectez-vous avec le mot de passe de votre espace.",
-  leadBinder:
-    "Indiquez votre adresse e-mail pour créer votre espace atelier ou vous reconnecter. Le lien et le code reçus vérifient cette adresse. Vous créez ensuite votre atelier.",
   routingStatus: "Ouverture de votre espace…",
   preferPassword: "Vous avez déjà un mot de passe ?",
   backToLink: "Revenir au lien de connexion par e-mail",
-  binderSignInHeading: "Créer mon espace atelier ou me connecter",
   emailLabel: "Adresse e-mail",
   requestButton: (sending) => (sending ? "Envoi…" : "Recevoir mon lien et mon code de connexion"),
   emailSentHeading: "E-mail envoyé",
@@ -149,22 +129,14 @@ const MA_RELIURE_COPY: AuthCopy = {
 
 /** Textes anglais des deux espaces Fine Bindery. */
 const FINE_BINDERY_COPY_EN: AuthCopy = {
-  audienceLabel: "Choose your space",
-  binderAccessNote: "Your workshop space is available as soon as your account is created: quotes, books, clients and files are ready to use straight away.",
   eyebrow: "Your space",
-  heading: "Access your Fine Bindery space",
   showBinderTab: true,
-  tabClient: "Client",
-  tabBinder: "Workshop",
   leadLink:
     "Enter the email address you used to present your book. We'll send you a sign-in link and code — no account to create, no password to remember.",
   leadPasswordSignin: "Sign in with your space's password.",
-  leadBinder:
-    "Enter your email address to create or reopen your workshop space. Fine Bindery verifies the address first, then you set up your workshop.",
   routingStatus: "Opening your space…",
   preferPassword: "Already have a password?",
   backToLink: "Back to the email sign-in link",
-  binderSignInHeading: "Create or access my workshop space",
   emailLabel: "Email address",
   requestButton: (sending) => (sending ? "Sending…" : "Send my sign-in link and code"),
   emailSentHeading: "Email sent",
@@ -190,19 +162,12 @@ const FINE_BINDERY_COPY: Record<FineBinderyLocale, AuthCopy> = {
   en: FINE_BINDERY_COPY_EN,
   fr: {
     ...FINE_BINDERY_COPY_EN,
-    audienceLabel: "Choisissez votre espace",
-    binderAccessNote: "Votre espace atelier est disponible dès la création du compte : devis, ouvrages, clients et dossiers sont utilisables tout de suite.",
     eyebrow: "Votre espace",
-    heading: "Accéder à votre espace Fine Bindery",
-    tabClient: "Client",
-    tabBinder: "Atelier",
     leadLink: "Indiquez l’adresse e-mail utilisée pour présenter votre livre. Nous vous envoyons un lien et un code de connexion.",
     leadPasswordSignin: "Connectez-vous avec le mot de passe de votre espace.",
-    leadBinder: "Indiquez votre adresse e-mail pour créer ou retrouver votre espace atelier. Fine Bindery vérifie d’abord l’adresse, puis vous créez votre atelier.",
     routingStatus: "Ouverture de votre espace…",
     preferPassword: "Vous avez déjà un mot de passe ?",
     backToLink: "Revenir au lien de connexion par e-mail",
-    binderSignInHeading: "Créer ou retrouver mon espace atelier",
     emailLabel: "Adresse e-mail",
     requestButton: (sending) => (sending ? "Envoi…" : "Recevoir mon lien et mon code"),
     emailSentHeading: "E-mail envoyé",
@@ -223,14 +188,10 @@ const FINE_BINDERY_COPY: Record<FineBinderyLocale, AuthCopy> = {
   },
   de: {
     ...FINE_BINDERY_COPY_EN,
-    audienceLabel: "Bereich auswählen",
-    binderAccessNote: "Ihr Werkstattbereich steht ab der Kontoerstellung bereit: Angebote, Bücher, Kundschaft und Akten sind sofort nutzbar.",
-    eyebrow: "Ihr Bereich", heading: "Fine-Bindery-Bereich öffnen", tabClient: "Kundschaft", tabBinder: "Werkstatt",
+    eyebrow: "Ihr Bereich",
     leadLink: "Geben Sie die E-Mail-Adresse an, mit der Sie Ihr Buch vorgestellt haben. Wir senden Ihnen einen Anmeldelink und einen Code.",
     leadPasswordSignin: "Melden Sie sich mit dem Passwort Ihres Bereichs an.",
-    leadBinder: "Geben Sie Ihre E-Mail-Adresse ein, um Ihren Werkstattbereich anzulegen oder erneut zu öffnen. Fine Bindery prüft zuerst die Adresse, danach richten Sie Ihre Werkstatt ein.",
-    routingStatus: "Ihr Bereich wird geöffnet…", preferPassword: "Sie haben bereits ein Passwort?", backToLink: "Zurück zum Anmeldelink per E-Mail",
-    binderSignInHeading: "Werkstattbereich anlegen oder öffnen", emailLabel: "E-Mail-Adresse",
+    routingStatus: "Ihr Bereich wird geöffnet…", preferPassword: "Sie haben bereits ein Passwort?", backToLink: "Zurück zum Anmeldelink per E-Mail", emailLabel: "E-Mail-Adresse",
     requestButton: (sending) => sending ? "Wird gesendet…" : "Anmeldelink und Code senden", emailSentHeading: "E-Mail gesendet",
     emailSentBody: (email) => `Ein Anmeldelink und ein Code wurden an ${email} gesendet. Beide sind eine Stunde gültig. Prüfen Sie auch den Spam-Ordner.`,
     resendButton: (sending, wait) => wait > 0 ? `Erneut senden (in ${wait} s)` : sending ? "Wird gesendet…" : "E-Mail erneut senden",
@@ -243,12 +204,9 @@ const FINE_BINDERY_COPY: Record<FineBinderyLocale, AuthCopy> = {
   },
   it: {
     ...FINE_BINDERY_COPY_EN,
-    audienceLabel: "Scegli il tuo spazio",
-    binderAccessNote: "Lo spazio del laboratorio è disponibile appena creato l’account: preventivi, libri, clienti e pratiche sono subito utilizzabili.",
-    eyebrow: "Il tuo spazio", heading: "Accedi al tuo spazio Fine Bindery", tabClient: "Cliente", tabBinder: "Laboratorio",
+    eyebrow: "Il tuo spazio",
     leadLink: "Inserisci l’indirizzo e-mail usato per presentare il libro. Ti invieremo un link e un codice di accesso.", leadPasswordSignin: "Accedi con la password del tuo spazio.",
-    leadBinder: "Inserisci l’indirizzo e-mail per creare o riaprire lo spazio del laboratorio. Fine Bindery verifica prima l’indirizzo, poi configuri il tuo laboratorio.",
-    routingStatus: "Apertura dello spazio…", preferPassword: "Hai già una password?", backToLink: "Torna al link di accesso via e-mail", binderSignInHeading: "Crea o apri lo spazio del laboratorio",
+    routingStatus: "Apertura dello spazio…", preferPassword: "Hai già una password?", backToLink: "Torna al link di accesso via e-mail",
     emailLabel: "Indirizzo e-mail", requestButton: (sending) => sending ? "Invio…" : "Invia link e codice", emailSentHeading: "E-mail inviata",
     emailSentBody: (email) => `Un link e un codice sono stati inviati a ${email}. Sono validi per un’ora. Controlla anche la cartella spam.`,
     resendButton: (sending, wait) => wait > 0 ? `Reinvia (tra ${wait} s)` : sending ? "Invio…" : "Reinvia l’e-mail", useAnotherAddress: "Usa un altro indirizzo",
@@ -259,12 +217,9 @@ const FINE_BINDERY_COPY: Record<FineBinderyLocale, AuthCopy> = {
   },
   es: {
     ...FINE_BINDERY_COPY_EN,
-    audienceLabel: "Elige tu espacio",
-    binderAccessNote: "El espacio del taller está disponible desde la creación de la cuenta: presupuestos, libros, clientes y expedientes se pueden usar de inmediato.",
-    eyebrow: "Tu espacio", heading: "Accede a tu espacio Fine Bindery", tabClient: "Cliente", tabBinder: "Taller",
+    eyebrow: "Tu espacio",
     leadLink: "Introduce el correo utilizado para presentar tu libro. Te enviaremos un enlace y un código de acceso.", leadPasswordSignin: "Accede con la contraseña de tu espacio.",
-    leadBinder: "Introduce tu correo para crear o volver a abrir el espacio del taller. Fine Bindery verifica primero la dirección y después configuras tu taller.",
-    routingStatus: "Abriendo tu espacio…", preferPassword: "¿Ya tienes contraseña?", backToLink: "Volver al enlace por correo", binderSignInHeading: "Crear o abrir mi espacio de taller",
+    routingStatus: "Abriendo tu espacio…", preferPassword: "¿Ya tienes contraseña?", backToLink: "Volver al enlace por correo",
     emailLabel: "Correo electrónico", requestButton: (sending) => sending ? "Enviando…" : "Enviar enlace y código", emailSentHeading: "Correo enviado",
     emailSentBody: (email) => `Se han enviado un enlace y un código a ${email}. Son válidos durante una hora. Revisa también la carpeta de spam.`,
     resendButton: (sending, wait) => wait > 0 ? `Reenviar (en ${wait} s)` : sending ? "Enviando…" : "Reenviar correo", useAnotherAddress: "Usar otra dirección",
@@ -275,10 +230,21 @@ const FINE_BINDERY_COPY: Record<FineBinderyLocale, AuthCopy> = {
   },
 };
 
+/**
+ * Côté atelier, une vraie porte d'entrée : « Se connecter » (e-mail et mot de
+ * passe, avec « Mot de passe oublié ? » qui passe par le lien et le code) et
+ * « Créer mon compte » (nom, atelier, ville, e-mail, mot de passe, conditions).
+ * L'inscription ne crée le mot de passe qu'après la vérification du code — voir
+ * WorkshopSignup —, et /activer-mon-atelier reprend le reste pour créer l'atelier.
+ * Côté client, rien ne change : un lien et un code, pas de compte à créer.
+ */
+export type BinderView = "signin" | "signup" | "link";
+
 export function MaReliureAuthPage({
   brand,
   fineBinderyLocale = "en",
   initialAudience,
+  initialBinderView = "signin",
   accessError,
   routing,
   onSignedIn,
@@ -286,11 +252,13 @@ export function MaReliureAuthPage({
   brand: MarketplaceBrand;
   fineBinderyLocale?: FineBinderyLocale;
   initialAudience: Audience;
+  initialBinderView?: BinderView;
   accessError: string | null;
   routing: boolean;
   onSignedIn: (audience: Audience) => Promise<void>;
 }) {
   const t = brand === "FINE_BINDERY" ? FINE_BINDERY_COPY[fineBinderyLocale] : MA_RELIURE_COPY;
+  const a = accountCopy(brand, fineBinderyLocale);
 
   // Lu une fois, avant que le client Supabase ne nettoie l'adresse.
   const [linkProblem, setLinkProblem] = useState<string | null>(() =>
@@ -300,126 +268,375 @@ export function MaReliureAuthPage({
   );
   const [audience, setAudience] = useState<Audience>(initialAudience);
   const [customerMethod, setCustomerMethod] = useState<CustomerMethod>("link");
-  const [binderMethod, setBinderMethod] = useState<CustomerMethod>("link");
+  const [binderView, setBinderView] = useState<BinderView>(initialBinderView);
   const alert = accessError ?? linkProblem;
   // L'onglet suit l'espace choisi, y compris quand on passe de Client à Atelier sur la page (revue #165).
   useEffect(() => { document.title = authPageTitle(brand, audience === "binder" ? "binder" : "customer", fineBinderyLocale); }, [brand, audience, fineBinderyLocale]);
+
+  const binderHeading =
+    binderView === "signup" ? a.signupHeading : binderView === "link" ? a.linkHeading : a.signinHeading;
+  const binderLead =
+    binderView === "signup" ? a.signupLead : binderView === "link" ? a.linkLead : a.signinLead;
 
   return (
     <div className="mr-site flex min-h-screen flex-col bg-mr-paper text-mr-graphite">
       {/* Côté atelier, l'en-tête ne propose pas « Présenter mon livre » (parcours atelier, revue #162). */}
       {brand === "FINE_BINDERY" ? <FineBinderyHeader locale={fineBinderyLocale} cta={audience !== "binder"} /> : <LandingHeader workshop={audience === "binder"} cta={audience !== "binder"} />}
-      <main id="contenu" className="mx-auto w-full max-w-[36rem] flex-1 px-5 py-14 sm:px-8 sm:py-20">
-        <p className="mr-eyebrow">{t.eyebrow}</p>
-        <h1 className="mr-title mt-4 text-mr-ink">{t.heading}</h1>
+      <main id="contenu" className="mx-auto w-full max-w-[64rem] flex-1 px-5 py-12 sm:px-8 sm:py-16">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
+          <section className="max-w-[34rem]">
+            <p className="mr-eyebrow">{t.eyebrow}</p>
+            <h1 className="mr-title mt-4 text-mr-ink">
+              {audience === "binder" ? binderHeading : a.customerHeading}
+            </h1>
 
-        {t.showBinderTab && (
-          <div className="mt-6 flex gap-2" role="tablist" aria-label={t.audienceLabel}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={audience === "customer"}
-              className={tabClass(audience === "customer")}
-              onClick={() => setAudience("customer")}
-            >
-              {t.tabClient}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={audience === "binder"}
-              className={tabClass(audience === "binder")}
-              onClick={() => setAudience("binder")}
-            >
-              {t.tabBinder}
-            </button>
-          </div>
-        )}
-
-        <p className="mr-lead mt-6">
-          {audience === "customer"
-            ? customerMethod === "link"
-              ? t.leadLink
-              : t.leadPasswordSignin
-            : t.leadBinder}
-        </p>
-
-        {alert && (
-          <p
-            role="alert"
-            className="mr-small mt-8 border-l-2 border-mr-bordeaux pl-4 text-mr-bordeaux"
-          >
-            {alert}
-          </p>
-        )}
-        {routing && (
-          <p role="status" className="mr-small mt-8 text-mr-muted">
-            {t.routingStatus}
-          </p>
-        )}
-
-        <div className="mt-10">
-          {audience === "customer" ? (
-            customerMethod === "link" ? (
-              <>
-                <LinkSignIn t={t} onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("customer")} />
-                <p className="mt-8 border-t border-mr-rule pt-6">
+            {audience === "binder" && binderView !== "link" && (
+              <div className="mt-8 flex border-b border-mr-rule-strong" role="tablist" aria-label={a.tabsLabel}>
+                {(["signin", "signup"] as const).map((view) => (
                   <button
+                    key={view}
                     type="button"
-                    className={textButtonClass}
-                    onClick={() => setCustomerMethod("password-signin")}
+                    role="tab"
+                    aria-selected={binderView === view}
+                    className={accountTabClass(binderView === view)}
+                    onClick={() => setBinderView(view)}
                   >
-                    {t.preferPassword}
+                    {view === "signin" ? a.signinTab : a.signupTab}
                   </button>
-                </p>
+                ))}
+              </div>
+            )}
+
+            <p className="mr-lead mt-6">
+              {audience === "binder"
+                ? binderLead
+                : customerMethod === "link"
+                  ? t.leadLink
+                  : t.leadPasswordSignin}
+            </p>
+
+            {alert && (
+              <p role="alert" className="mr-small mt-8 border-l-2 border-mr-bordeaux pl-4 text-mr-bordeaux">
+                {alert}
+              </p>
+            )}
+            {routing && (
+              <p role="status" className="mr-small mt-8 text-mr-muted">
+                {t.routingStatus}
+              </p>
+            )}
+
+            <div className="mt-8">
+              {audience === "customer" ? (
+                customerMethod === "link" ? (
+                  <>
+                    <LinkSignIn t={t} onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("customer")} />
+                    <p className="mt-8 border-t border-mr-rule pt-6">
+                      <button type="button" className={textButtonClass} onClick={() => setCustomerMethod("password-signin")}>
+                        {t.preferPassword}
+                      </button>
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <PasswordSignIn t={t} onSignedIn={() => onSignedIn("customer")} />
+                    <p className="mt-6 border-t border-mr-rule pt-6">
+                      <button type="button" className={textButtonClass} onClick={() => setCustomerMethod("link")}>
+                        {t.backToLink}
+                      </button>
+                    </p>
+                  </>
+                )
+              ) : binderView === "signin" ? (
+                <>
+                  <PasswordSignIn t={t} onSignedIn={() => onSignedIn("binder")} />
+                  <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
+                    <button type="button" className={textButtonClass} onClick={() => setBinderView("link")}>
+                      {a.forgotPassword}
+                    </button>
+                    <button type="button" className={textButtonClass} onClick={() => setBinderView("link")}>
+                      {a.useLinkInstead}
+                    </button>
+                  </div>
+                  <p className="mr-small mt-8 border-t border-mr-rule pt-6">
+                    {a.noAccountPrompt}{" "}
+                    <button type="button" className="mr-link font-semibold" onClick={() => setBinderView("signup")}>
+                      {a.noAccountAction}
+                    </button>
+                  </p>
+                </>
+              ) : binderView === "signup" ? (
+                <>
+                  <WorkshopSignup t={t} a={a} onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("binder")} />
+                  <p className="mr-small mt-8 border-t border-mr-rule pt-6">
+                    {a.haveAccountPrompt}{" "}
+                    <button type="button" className="mr-link font-semibold" onClick={() => setBinderView("signin")}>
+                      {a.haveAccountAction}
+                    </button>
+                  </p>
+                </>
+              ) : (
+                <>
+                  <LinkSignIn t={t} space="atelier" onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("binder")} />
+                  <p className="mt-6">
+                    <button type="button" className={textButtonClass} onClick={() => setBinderView("signin")}>
+                      {a.backToPassword}
+                    </button>
+                  </p>
+                </>
+              )}
+            </div>
+
+            {t.showBinderTab && (
+              <p className="mr-small mt-10 text-mr-muted">
+                {audience === "binder" ? a.toCustomerPrompt : a.toBinderPrompt}{" "}
+                <button
+                  type="button"
+                  className="mr-link font-semibold text-mr-ink"
+                  onClick={() => setAudience(audience === "binder" ? "customer" : "binder")}
+                >
+                  {audience === "binder" ? a.toCustomerAction : a.toBinderAction}
+                </button>
+              </p>
+            )}
+          </section>
+
+          <aside className="h-fit border border-mr-rule-strong bg-white p-6 sm:p-7 lg:mt-24">
+            {audience === "binder" ? (
+              <>
+                <h2 className="mr-heading text-mr-ink">{a.perksHeading}</h2>
+                <ul className="mt-5 space-y-3">
+                  {a.perks.map((perk) => (
+                    <li key={perk} className="mr-body flex gap-3">
+                      <span aria-hidden="true" className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-mr-bordeaux" />
+                      <span>{perk}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mr-small mt-6 border-t border-mr-rule pt-5 text-mr-muted">{a.perksNote}</p>
               </>
             ) : (
               <>
-                <PasswordSignIn t={t} onSignedIn={() => onSignedIn("customer")} />
-                <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2 border-t border-mr-rule pt-6">
-                  <button
-                    type="button"
-                    className={textButtonClass}
-                    onClick={() => setCustomerMethod("link")}
-                  >
-                    {t.backToLink}
-                  </button>
-                </div>
+                <h2 className="mr-heading text-mr-ink">{a.customerAsideHeading}</h2>
+                <p className="mr-body mt-4">{a.customerAsideBody}</p>
               </>
-            )
-          ) : (
-            <>
-              <h2 className="mr-heading text-mr-ink">{t.binderSignInHeading}</h2>
-              <div className="mt-4">
-                {binderMethod === "link" ? (
-                  <LinkSignIn t={t} space="atelier" onSent={() => setLinkProblem(null)} onSignedIn={() => onSignedIn("binder")} />
-                ) : (
-                  <PasswordSignIn t={t} onSignedIn={() => onSignedIn("binder")} />
-                )}
-              </div>
-              <p className="mt-6">
-                <button
-                  type="button"
-                  className={textButtonClass}
-                  onClick={() =>
-                    setBinderMethod(binderMethod === "link" ? "password-signin" : "link")
-                  }
-                >
-                  {binderMethod === "link"
-                    ? t.preferPassword
-                    : t.backToLink}
-                </button>
-              </p>
-
-              <p className="mr-small mt-10 border-t border-mr-rule pt-6 text-mr-muted">
-                {t.binderAccessNote}
-              </p>
-            </>
-          )}
+            )}
+          </aside>
         </div>
       </main>
       {brand === "FINE_BINDERY" ? <FineBinderyFooter locale={fineBinderyLocale} /> : <LandingFooter />}
     </div>
+  );
+}
+
+const accountTabClass = (active: boolean) =>
+  `mr-tap -mb-px border-b-2 px-1 py-3 mr-[1.75rem] text-[0.9375rem] font-semibold transition-colors duration-200 ${
+    active ? "border-mr-ink text-mr-ink" : "border-transparent text-mr-muted hover:text-mr-ink"
+  }`;
+
+/**
+ * Inscription atelier. Le mot de passe saisi ici reste en mémoire et n'est
+ * enregistré qu'après la vérification du code, par `updateUser` sur la session
+ * que ce code vient d'ouvrir (voir authPasswordSignupContract.test.ts) : jamais
+ * de `signUp` sur un e-mail saisi à froid. Le nom, l'atelier et la ville sont
+ * gardés (sans le mot de passe) pour /activer-mon-atelier, qui crée l'atelier.
+ */
+function WorkshopSignup({
+  t,
+  a,
+  onSent,
+  onSignedIn,
+}: {
+  t: AuthCopy;
+  a: AccountCopy;
+  onSent: () => void;
+  onSignedIn: () => Promise<void>;
+}) {
+  const [displayName, setDisplayName] = useState("");
+  const [workshopName, setWorkshopName] = useState("");
+  const [city, setCity] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [wait, setWait] = useState(0);
+  const [code, setCode] = useState("");
+  const [verifying, setVerifying] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [passwordFailed, setPasswordFailed] = useState(false);
+
+  useEffect(() => {
+    if (wait <= 0) return;
+    const timer = window.setTimeout(() => setWait((seconds) => seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [wait]);
+
+  async function send(address: string) {
+    setSending(true);
+    setProblem(null);
+    const result = await requestAccessLink(supabase.auth, address, window.location.origin, "atelier");
+    setSending(false);
+    if (!result.ok) {
+      setProblem(result.message);
+      return;
+    }
+    setSentTo(address.trim());
+    setWait(ACCESS_LINK_RESEND_DELAY_SECONDS);
+    onSent();
+  }
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    savePendingWorkshopSignup({ displayName, workshopName, city });
+    void send(email);
+  }
+
+  async function handleVerify(event: FormEvent) {
+    event.preventDefault();
+    if (!sentTo) return;
+    setVerifying(true);
+    setProblem(null);
+    const result = await verifyAccessCode(supabase.auth, sentTo, code);
+    if (!result.ok) {
+      setVerifying(false);
+      setProblem(result.message);
+      return;
+    }
+    const { error: updateError } = await supabase.auth.updateUser({ password });
+    setVerifying(false);
+    if (updateError) {
+      // Le compte est vérifié et la session ouverte : seul le mot de passe manque.
+      // On le dit, sans bloquer l'accès à l'atelier.
+      setPasswordFailed(true);
+      return;
+    }
+    await onSignedIn();
+  }
+
+  if (passwordFailed) {
+    return (
+      <div>
+        <p role="alert" className="mr-small border-l-2 border-mr-bordeaux pl-4 text-mr-bordeaux">
+          {t.passwordSetError}
+        </p>
+        <button type="button" className={submitClass} onClick={() => void onSignedIn()}>
+          {a.continueButton}
+        </button>
+      </div>
+    );
+  }
+
+  if (sentTo) {
+    return (
+      <form onSubmit={(event) => void handleVerify(event)}>
+        <h2 className="mr-heading text-mr-ink">{a.verifyHeading}</h2>
+        <p role="status" className="mr-body mt-3">
+          {a.verifyBody(sentTo)}
+        </p>
+        <label htmlFor="mr-signup-code" className={`${labelClass} mt-6`}>
+          {t.codeLabel}
+        </label>
+        <input
+          id="mr-signup-code"
+          type="text"
+          required
+          inputMode="numeric"
+          pattern="[0-9]*"
+          autoComplete="one-time-code"
+          maxLength={ACCESS_CODE_LENGTH}
+          placeholder={"•".repeat(ACCESS_CODE_LENGTH)}
+          value={code}
+          onChange={(event) => setCode(event.target.value.replace(/[^0-9]/g, ""))}
+          className={`${inputClass} tracking-[0.3em]`}
+        />
+        {problem && (
+          <p role="alert" className="mr-small mt-3 text-mr-bordeaux">
+            {problem}
+          </p>
+        )}
+        <button type="submit" disabled={verifying || code.trim() === ""} className={submitClass}>
+          {a.verifyButton(verifying)}
+        </button>
+        <div className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
+          <button type="button" className={textButtonClass} disabled={sending || wait > 0} onClick={() => void send(sentTo)}>
+            {t.resendButton(sending, wait)}
+          </button>
+          <button
+            type="button"
+            className={textButtonClass}
+            onClick={() => {
+              setSentTo(null);
+              setCode("");
+              setProblem(null);
+            }}
+          >
+            {a.changeAddress}
+          </button>
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="mr-signup-name" className={labelClass}>{a.displayNameLabel}</label>
+          <input id="mr-signup-name" required minLength={2} maxLength={200} autoComplete="name"
+            value={displayName} onChange={(event) => setDisplayName(event.target.value)} className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="mr-signup-workshop" className={labelClass}>{a.workshopNameLabel}</label>
+          <input id="mr-signup-workshop" required minLength={2} maxLength={200} autoComplete="organization"
+            value={workshopName} onChange={(event) => setWorkshopName(event.target.value)} className={inputClass} />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="mr-signup-city" className={labelClass}>
+          {a.cityLabel} <span className="font-normal text-mr-muted">{a.optional}</span>
+        </label>
+        <input id="mr-signup-city" maxLength={100} autoComplete="address-level2"
+          value={city} onChange={(event) => setCity(event.target.value)} className={inputClass} />
+      </div>
+      <div>
+        <label htmlFor="mr-signup-email" className={labelClass}>{t.emailLabel}</label>
+        <input id="mr-signup-email" type="email" required autoComplete="email" inputMode="email"
+          value={email} onChange={(event) => setEmail(event.target.value)} className={inputClass} />
+      </div>
+      <div>
+        <label htmlFor="mr-signup-password" className={labelClass}>{a.newPasswordLabel}</label>
+        <div className="relative">
+          <input id="mr-signup-password" type={showPassword ? "text" : "password"} required minLength={8}
+            autoComplete="new-password" aria-describedby="mr-signup-password-hint"
+            value={password} onChange={(event) => setPassword(event.target.value)} className={`${inputClass} pr-24`} />
+          <button type="button" className="mr-small absolute right-3 top-1/2 mt-1 -translate-y-1/2 font-semibold text-mr-ink underline-offset-4 hover:underline"
+            aria-pressed={showPassword} onClick={() => setShowPassword((shown) => !shown)}>
+            {showPassword ? a.hidePassword : a.showPassword}
+          </button>
+        </div>
+        <p id="mr-signup-password-hint" className="mr-small mt-2 text-mr-muted">{a.passwordHint}</p>
+      </div>
+      <label className="mr-small flex items-start gap-3 text-mr-graphite">
+        <input type="checkbox" required checked={accepted} onChange={(event) => setAccepted(event.target.checked)}
+          className="mt-1 h-4 w-4 shrink-0 accent-[var(--mr-ink,#1a1714)]" />
+        <span>
+          {a.acceptPrefix}{" "}
+          <a href={a.termsHref} className="mr-link" target="_blank" rel="noreferrer">{a.termsLabel}</a>{" "}
+          {a.and}{" "}
+          <a href={a.privacyHref} className="mr-link" target="_blank" rel="noreferrer">{a.privacyLabel}</a>.
+        </span>
+      </label>
+      {problem && (
+        <p role="alert" className="mr-small text-mr-bordeaux">
+          {problem}
+        </p>
+      )}
+      <button type="submit" disabled={sending} className={submitClass}>
+        {a.signupButton(sending)}
+      </button>
+    </form>
   );
 }
 

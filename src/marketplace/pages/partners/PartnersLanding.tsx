@@ -33,7 +33,7 @@ import {
   WORK_POINTS,
 } from "@/marketplace/pages/landing/partnersContent";
 
-const CREATE_WORKSHOP = "/auth?space=atelier";
+const CREATE_WORKSHOP = "/auth?space=atelier&mode=inscription";
 
 export function PartnersLandingPage() {
   usePageViewTracking();
@@ -490,7 +490,7 @@ function ApplicationForm() {
           title="Vous préférez d'abord nous présenter votre atelier ?"
           lead="Cette candidature reste possible si vous souhaitez être recontacté avant de créer votre espace. L'accès aux projets exige toujours une validation par Ma Reliure."
         />
-        <a href="/auth?space=atelier" className="mr-link mr-small mt-6 inline-block">
+        <a href="/auth?space=atelier&mode=inscription" className="mr-link mr-small mt-6 inline-block">
           Créer mon espace atelier dès maintenant
         </a>
 

@@ -42,7 +42,8 @@ describe("l'espace atelier", () => {
       expect(LAYOUT, route).toMatch(new RegExp(`to(?:=|:)\\s*["']${route.replaceAll("/", "\\/")}["']`));
     }
     expect(LAYOUT.indexOf('key: "quotes"')).toBeLessThan(LAYOUT.indexOf('key: "books"'));
-    expect(LAYOUT).toContain('key: "messages"');
+    // Messages retiré du menu le 6 décembre 2026 (#229) : l'outil est centré sur le devis.
+    expect(LAYOUT).not.toContain('key: "messages"');
     expect(LAYOUT).toContain('key: "invoices"');
   });
 
