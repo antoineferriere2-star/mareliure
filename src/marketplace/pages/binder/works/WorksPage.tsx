@@ -16,7 +16,9 @@ import { formatWorkDimensions } from "@/marketplace/works/workViews";
 import { WORKS_KEY } from "./workKeys";
 import { BinderEmptyState, BinderPageHeader } from "../BinderPageUi";
 
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 export function WorksPage() {
+  const t = useWorkshopText();
   const fetchWorks = useServerFn(getMyWorks);
   const [search, setSearch] = useState("");
   const [showArchived, setShowArchived] = useState(false);
@@ -30,16 +32,16 @@ export function WorksPage() {
 
   return (
     <div className="space-y-5">
-      <BinderPageHeader eyebrow="Bibliothèque de travail" title="Ouvrages" description="Chaque fiche rassemble le livre, son client et les documents associés." action={<Link to="/atelier/ouvrages/nouveau" className={PRIMARY_BUTTON}>Nouvel ouvrage</Link>} />
+      <BinderPageHeader eyebrow={t("Bibliothèque de travail")} title={t("Ouvrages")} description={t("Chaque fiche rassemble le livre, son client et les documents associés.")} action={<Link to="/atelier/ouvrages/nouveau" className={PRIMARY_BUTTON}>{t("Nouvel ouvrage")}</Link>} />
 
       {works.isPending && (
         <div role="status" aria-busy="true" className="space-y-3">
-          <span className="sr-only">Chargement…</span>
+          <span className="sr-only">{t("Chargement…")}</span>
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
       )}
-      {works.isError && <ErrorNote>Les ouvrages n'ont pas pu être chargés. Rechargez la page.</ErrorNote>}
+      {works.isError && <ErrorNote>{t("Les ouvrages n'ont pas pu être chargés. Rechargez la page.")}</ErrorNote>}
 
       {works.data && (
         <>
@@ -48,8 +50,8 @@ export function WorksPage() {
               <div className="relative w-full sm:w-72">
                 <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <input
-                  aria-label="Chercher un ouvrage"
-                  placeholder="Titre, auteur, contact…"
+                  aria-label={t("Chercher un ouvrage")}
+                  placeholder={t("Titre, auteur, contact…")}
                   className={`${FIELD} pl-9`}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -57,15 +59,15 @@ export function WorksPage() {
               </div>
               <label className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
                 <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
-                Afficher les archivés
+                {t("Afficher les archivés")}
               </label>
             </div>
           )}
 
           {works.data.length === 0 ? (
-            <BinderEmptyState title="Aucun ouvrage pour le moment" description="Tout part d'un ouvrage : créez sa fiche, puis faites-en le devis sans rien ressaisir." action={<Link to="/atelier/ouvrages/nouveau" className={PRIMARY_BUTTON}>Créer mon premier ouvrage</Link>} />
+            <BinderEmptyState title={t("Aucun ouvrage pour le moment")} description={t("Tout part d'un ouvrage : créez sa fiche, puis faites-en le devis sans rien ressaisir.")} action={<Link to="/atelier/ouvrages/nouveau" className={PRIMARY_BUTTON}>{t("Créer mon premier ouvrage")}</Link>} />
           ) : rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun ouvrage ne correspond à « {search} ».</p>
+            <p className="text-sm text-muted-foreground">{t("Aucun ouvrage ne correspond à « {search} ».", { search })}</p>
           ) : (
             <ul className="divide-y divide-[#d8d0c4] border-y border-[#cfc5b6] bg-[#fffdf8]">
               {rows.map((w) => {
@@ -85,13 +87,13 @@ export function WorksPage() {
                         <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{w.reference}</span>
                       </span>
                       <span className="mt-0.5 block truncate text-sm text-muted-foreground">
-                        {[w.contactName ?? "Sans contact", dimensions, w.conditionNotes].filter(Boolean).join(" · ")}
+                        {[w.contactName ?? t("Sans contact"), dimensions, w.conditionNotes].filter(Boolean).join(" · ")}
                       </span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">
-                        {w.quoteCount} devis
-                        {w.source === "ma_reliure" ? ` · Projet Oppe · ${w.platformBrand === "FINE_BINDERY" ? "Fine Bindery" : "Ma Reliure"}` : w.source === "workshop_platform" ? " · Mon client · via mon lien ou ma vitrine" : " · Mon client"}
-                        {w.status === "archived" ? " · archivé" : ""}
-                        {` · Activité ${new Date(w.updatedAt ?? w.createdAt).toLocaleDateString("fr-FR")}`}
+                        {t("{n} devis", { n: w.quoteCount })}
+                        {w.source === "ma_reliure" ? t(" · Projet Oppe · {brand}", { brand: w.platformBrand === "FINE_BINDERY" ? "Fine Bindery" : "Ma Reliure" }) : w.source === "workshop_platform" ? t(" · Mon client · via mon lien ou ma vitrine") : t(" · Mon client")}
+                        {w.status === "archived" ? t(" · archivé") : ""}
+                        {t(" · Activité {date}", { date: new Date(w.updatedAt ?? w.createdAt).toLocaleDateString(t.locale) })}
                       </span>
                     </Link>
                   </li>

@@ -32,6 +32,7 @@ import { useFineBinderyWorkspace } from "@/marketplace/i18n/FineBinderyWorkspace
 import { serviceFamilyName, serviceName } from "@/marketplace/i18n/fineBinderyGlossary";
 import { formatFineBinderyMoney, formatFineBinderyPrice } from "@/marketplace/i18n/fineBinderyFormat";
 import type { FineBinderyLocale } from "@/marketplace/i18n/fineBinderyLocale";
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 
 type Filter = "all" | "favorites" | "custom" | "manual";
 type BulkMode = "adjust" | "reset";
@@ -55,6 +56,7 @@ export function PricingCatalogEditor({
   services: Service[];
 }) {
   const { isFineBindery, locale } = useFineBinderyWorkspace();
+  const t = useWorkshopText();
   const localizedItems = useMemo(() => items.map((item) => isFineBindery ? { ...item, label: serviceName(item.pricingKey, locale), familyLabel: serviceFamilyName(item.family, locale) } : item), [items, isFineBindery, locale]);
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
@@ -94,20 +96,18 @@ export function PricingCatalogEditor({
     <section aria-labelledby="pricing-catalog-title" className="space-y-6">
       <div>
         <h2 id="pricing-catalog-title" className="font-serif text-2xl">
-          Mes prestations et mes prix
+          {t("Mes prestations et mes prix")}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Les tarifs Ma Reliure servent de point de départ. Tapez votre prix dans la colonne
-          « Mon tarif » : il est enregistré dès que vous quittez la case. Les devis déjà faits ne
-          changent pas.
+          {t("Les tarifs Ma Reliure servent de point de départ. Tapez votre prix dans la colonne « Mon tarif » : il est enregistré dès que vous quittez la case. Les devis déjà faits ne changent pas.")}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Résumé du catalogue">
-        <Metric value="45" label="prestations" />
-        <Metric value="41" label="tarifées" />
-        <Metric value="4" label="sur étude" />
-        <Metric value={`${customCount} · ${favoriteCount}`} label="personnalisés · favoris" />
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={t("Résumé du catalogue")}>
+        <Metric value="45" label={t("prestations")} />
+        <Metric value="41" label={t("tarifées")} />
+        <Metric value="4" label={t("sur étude")} />
+        <Metric value={`${customCount} · ${favoriteCount}`} label={t("personnalisés · favoris")} />
       </div>
 
       <div className={`${CARD} space-y-4`}>
@@ -118,9 +118,9 @@ export function PricingCatalogEditor({
               aria-hidden="true"
             />
             <input
-              aria-label="Rechercher une prestation"
+              aria-label={t("Rechercher une prestation")}
               className={`${FIELD} pl-9`}
-              placeholder="Rechercher une prestation"
+              placeholder={t("Rechercher une prestation")}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
@@ -131,24 +131,24 @@ export function PricingCatalogEditor({
               className={SECONDARY_BUTTON}
               onClick={() => setBulkMode("adjust")}
             >
-              Ajuster plusieurs tarifs
+              {t("Ajuster plusieurs tarifs")}
             </button>
             <button type="button" className={SECONDARY_BUTTON} onClick={() => setBulkMode("reset")}>
-              Réinitialiser des tarifs
+              {t("Réinitialiser des tarifs")}
             </button>
           </div>
         </div>
         <div
           className="flex gap-2 overflow-x-auto pb-1"
           role="tablist"
-          aria-label="Filtrer les prestations"
+          aria-label={t("Filtrer les prestations")}
         >
           {(
             [
-              ["all", "Toutes"],
-              ["favorites", "Favoris"],
-              ["custom", "Prix personnalisés"],
-              ["manual", "Sur étude"],
+              ["all", t("Toutes")],
+              ["favorites", t("Favoris")],
+              ["custom", t("Prix personnalisés")],
+              ["manual", t("Sur étude")],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -192,11 +192,11 @@ export function PricingCatalogEditor({
           </div>
           <div className="hidden grid-cols-[36px_minmax(180px,1fr)_150px_150px_90px_190px] gap-3 border-b border-[#e5ded3] px-4 py-2 text-xs font-semibold text-muted-foreground md:grid">
             <span />
-            <span>Prestation</span>
-            <span>Base Ma Reliure</span>
-            <span>Mon tarif</span>
-            <span>Écart</span>
-            <span>Actions</span>
+            <span>{t("Prestation")}</span>
+            <span>{t("Base Ma Reliure")}</span>
+            <span>{t("Mon tarif")}</span>
+            <span>{t("Écart")}</span>
+            <span>{t("Actions")}</span>
           </div>
           <div className="divide-y divide-[#e5ded3]">
             {group.items.map((item) => (
@@ -220,7 +220,7 @@ export function PricingCatalogEditor({
       ))}
       {!groups.length && (
         <p className={`${CARD} text-sm text-muted-foreground`}>
-          Aucune prestation ne correspond à cette recherche.
+          {t("Aucune prestation ne correspond à cette recherche.")}
         </p>
       )}
 
@@ -231,10 +231,10 @@ export function PricingCatalogEditor({
               id="custom-services-title"
               className="text-xs font-semibold uppercase tracking-[0.14em] text-[#5f1b27]"
             >
-              Mes prestations personnalisées
+              {t("Mes prestations personnalisées")}
             </h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Vos créations propres restent séparées du référentiel Ma Reliure.
+              {t("Vos créations propres restent séparées du référentiel Ma Reliure.")}
             </p>
           </div>
           <button
@@ -242,7 +242,7 @@ export function PricingCatalogEditor({
             className={SECONDARY_BUTTON}
             onClick={() => setCustomOpen((open) => !open)}
           >
-            + Créer une prestation
+            {t("+ Créer une prestation")}
           </button>
         </div>
         {customOpen && (
@@ -262,7 +262,7 @@ export function PricingCatalogEditor({
             ))}
           </div>
         ) : (
-          <p className="text-sm text-muted-foreground">Aucune prestation personnalisée.</p>
+          <p className="text-sm text-muted-foreground">{t("Aucune prestation personnalisée.")}</p>
         )}
       </section>
     </section>
@@ -290,6 +290,7 @@ function PricingRow({
   onSaved: (next?: BinderPricingCatalogItem[]) => Promise<void>;
 }) {
   const { isFineBindery, locale } = useFineBinderyWorkspace();
+  const t = useWorkshopText();
   const priceLocale = isFineBindery ? locale : undefined;
   const savePrice = useServerFn(saveMyPriceOverride);
   const setFavorite = useServerFn(setMyBasePriceFavorite);
@@ -346,7 +347,7 @@ function PricingRow({
       <div className="hidden grid-cols-[36px_minmax(180px,1fr)_150px_150px_90px_190px] items-center gap-3 md:grid">
         <input
           type="checkbox"
-          aria-label={`Sélectionner ${item.label}`}
+          aria-label={t("Sélectionner {label}", { label: item.label })}
           checked={checked}
           onChange={(event) => onCheck(event.target.checked)}
         />
@@ -373,7 +374,7 @@ function PricingRow({
             aria-expanded={editing}
             onClick={() => setEditing((open) => !open)}
           >
-            {editing ? "Fermer" : "Autres options"}
+            {editing ? t("Fermer") : t("Autres options")}
           </button>
           {item.hasOverride && (
             <button
@@ -381,7 +382,7 @@ function PricingRow({
               className="min-h-10 text-xs text-muted-foreground underline"
               onClick={() => resetMutation.mutate()}
             >
-              Revenir au tarif Ma Reliure
+              {t("Revenir au tarif Ma Reliure")}
             </button>
           )}
         </div>
@@ -391,7 +392,7 @@ function PricingRow({
           <div className="flex items-center gap-2">
             <input
               type="checkbox"
-              aria-label={`Sélectionner ${item.label}`}
+              aria-label={t("Sélectionner {label}", { label: item.label })}
               checked={checked}
               onChange={(event) => onCheck(event.target.checked)}
             />
@@ -406,11 +407,11 @@ function PricingRow({
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
           <div>
-            <span className="block text-xs text-muted-foreground">Base Ma Reliure</span>
+            <span className="block text-xs text-muted-foreground">{t("Base Ma Reliure")}</span>
             {formatPrice(item.basePriceCents, item.basePricingMode, priceLocale)}
           </div>
           <div>
-            <span className="block text-xs text-muted-foreground">Mon tarif</span>
+            <span className="block text-xs text-muted-foreground">{t("Mon tarif")}</span>
             <InlinePriceInput item={item} onSaved={onSaved} />
           </div>
         </div>
@@ -422,7 +423,7 @@ function PricingRow({
             aria-expanded={editing}
             onClick={() => setEditing((open) => !open)}
           >
-            {editing ? "Fermer" : "Autres options"}
+            {editing ? t("Fermer") : t("Autres options")}
           </button>
         </div>
         {item.hasOverride && (
@@ -431,37 +432,37 @@ function PricingRow({
             className="mt-1 min-h-10 text-xs text-muted-foreground underline"
             onClick={() => resetMutation.mutate()}
           >
-            Revenir au tarif Ma Reliure
+            {t("Revenir au tarif Ma Reliure")}
           </button>
         )}
       </div>
       {editing && (
         <div className="mt-4 border-t border-dashed border-[#d8d0c4] pt-4">
-          <p className="text-sm font-semibold">{baseManual ? "Sur étude ou montant fixe ?" : "Ajuster en pourcentage ou saisir un montant"}</p>
+          <p className="text-sm font-semibold">{baseManual ? t("Sur étude ou montant fixe ?") : t("Ajuster en pourcentage ou saisir un montant")}</p>
           {baseManual ? (
             <div className="mt-3 flex gap-5 text-sm">
-              <label className="flex items-center gap-2"><input type="radio" checked={manualChoice === "study"} onChange={() => setManualChoice("study")} /> Rester sur étude</label>
-              <label className="flex items-center gap-2"><input type="radio" checked={manualChoice === "amount"} onChange={() => setManualChoice("amount")} /> Définir un montant</label>
+              <label className="flex items-center gap-2"><input type="radio" checked={manualChoice === "study"} onChange={() => setManualChoice("study")} /> {t("Rester sur étude")}</label>
+              <label className="flex items-center gap-2"><input type="radio" checked={manualChoice === "amount"} onChange={() => setManualChoice("amount")} /> {t("Définir un montant")}</label>
             </div>
           ) : (
             <div className="mt-3 flex gap-5 text-sm">
-              <label className="flex items-center gap-2"><input type="radio" checked={mode === "amount"} onChange={() => setMode("amount")} /> Montant</label>
+              <label className="flex items-center gap-2"><input type="radio" checked={mode === "amount"} onChange={() => setMode("amount")} /> {t("Montant")}</label>
               <label className="flex items-center gap-2">
                 <input
                   type="radio"
                   checked={mode === "percent"}
                   onChange={() => setMode("percent")}
                 />{" "}
-                Pourcentage
+                {t("Pourcentage")}
               </label>
             </div>
           )}
           <div className="mt-3 grid max-w-xl gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             {baseManual && manualChoice === "study" ? (
-              <div className="text-sm"><span className="block text-xs text-muted-foreground">Votre tarif</span><strong>Sur étude</strong></div>
+              <div className="text-sm"><span className="block text-xs text-muted-foreground">{t("Votre tarif")}</span><strong>{t("Sur étude")}</strong></div>
             ) : mode === "amount" ? (
               <label className="text-xs text-muted-foreground">
-                Votre tarif (€)
+                {t("Votre tarif (€)")}
                 <input
                   className={`${FIELD} mt-1 text-right`}
                   inputMode="decimal"
@@ -471,7 +472,7 @@ function PricingRow({
               </label>
             ) : (
               <label className="text-xs text-muted-foreground">
-                Ajustement (%)
+                {t("Ajustement (%)")}
                 <input
                   className={`${FIELD} mt-1 text-right`}
                   inputMode="decimal"
@@ -482,11 +483,11 @@ function PricingRow({
             )}
             {(!baseManual || manualChoice === "amount") && <div className="text-sm">
               <span className="block text-xs text-muted-foreground">
-                Nouveau tarif
+                {t("Nouveau tarif")}
               </span>
               <strong>
                 {nextCents === null
-                  ? "Saisie invalide"
+                  ? t("Saisie invalide")
                   : formatPrice(nextCents, baseManual ? "starting_from" : item.basePricingMode, priceLocale)}
               </strong>
             </div>}
@@ -496,12 +497,12 @@ function PricingRow({
               disabled={(!(baseManual && manualChoice === "study") && nextCents === null) || saveMutation.isPending || resetMutation.isPending}
               onClick={() => baseManual && manualChoice === "study" ? resetMutation.mutate() : saveMutation.mutate()}
             >
-              {baseManual && manualChoice === "study" ? "Conserver sur étude" : "Enregistrer"}
+              {baseManual && manualChoice === "study" ? t("Conserver sur étude") : t("Enregistrer")}
             </button>
           </div>
           {error && (
             <p role="alert" className="mt-2 text-xs text-destructive">
-              Le prix n’a pas pu être enregistré.
+              {t("Le prix n’a pas pu être enregistré.")}
             </p>
           )}
         </div>
@@ -519,12 +520,13 @@ function FavoriteButton({
   pending: boolean;
   onClick: () => void;
 }) {
+  const t = useWorkshopText();
   return (
     <button
       type="button"
       aria-pressed={item.isFavorite}
       aria-label={
-        item.isFavorite ? `Retirer ${item.label} des favoris` : `Mettre ${item.label} en favori`
+        item.isFavorite ? t("Retirer {label} des favoris", { label: item.label }) : t("Mettre {label} en favori", { label: item.label })
       }
       disabled={pending}
       className="flex h-10 w-10 shrink-0 items-center justify-center"
@@ -558,6 +560,7 @@ function BulkPanel({
   onSaved: (next?: BinderPricingCatalogItem[]) => Promise<void>;
 }) {
   const { isFineBindery, locale } = useFineBinderyWorkspace();
+  const t = useWorkshopText();
   const adjust = useServerFn(bulkAdjustMyPrices);
   const reset = useServerFn(resetMyPrices);
   const [scope, setScope] = useState<Scope>("all");
@@ -603,23 +606,23 @@ function BulkPanel({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 id="bulk-title" className="font-serif text-xl">
-            {mode === "adjust" ? "Ajuster plusieurs tarifs" : "Réinitialiser des tarifs"}
+            {mode === "adjust" ? t("Ajuster plusieurs tarifs") : t("Réinitialiser des tarifs")}
           </h3>
           <p className="mt-1 text-sm text-muted-foreground">
-            Vérifiez chaque montant avant de confirmer.
+            {t("Vérifiez chaque montant avant de confirmer.")}
           </p>
         </div>
         <button type="button" className="min-h-10 px-2" onClick={onClose}>
-          Fermer
+          {t("Fermer")}
         </button>
       </div>
       <fieldset className="mt-4 flex flex-wrap gap-4 text-sm">
-        <legend className="mb-2 font-semibold">Appliquer à</legend>
+        <legend className="mb-2 font-semibold">{t("Appliquer à")}</legend>
         {(
           [
-            ["all", "Toutes les prestations"],
-            ["category", "Une catégorie"],
-            ["selected", `Prestations sélectionnées (${selected.size})`],
+            ["all", t("Toutes les prestations")],
+            ["category", t("Une catégorie")],
+            ["selected", t("Prestations sélectionnées ({n})", { n: selected.size })],
           ] as const
         ).map(([value, label]) => (
           <label key={value} className="flex items-center gap-2">
@@ -630,14 +633,14 @@ function BulkPanel({
       </fieldset>
       {scope === "category" && (
         <select
-          aria-label="Catégorie"
+          aria-label={t("Catégorie")}
           className={`${FIELD} mt-3 max-w-sm`}
           value={family}
           onChange={(event) => setFamily(event.target.value as WorkFamilyKey)}
         >
           {WORK_FAMILIES.map((item) => (
             <option key={item.key} value={item.key}>
-              {item.label}
+              {isFineBindery ? serviceFamilyName(item.key, locale) : item.label}
             </option>
           ))}
         </select>
@@ -645,7 +648,7 @@ function BulkPanel({
       {mode === "adjust" && (
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <label className="text-xs text-muted-foreground">
-            Ajustement (%)
+            {t("Ajustement (%)")}
             <input
               className={`${FIELD} mt-1`}
               inputMode="decimal"
@@ -654,10 +657,10 @@ function BulkPanel({
             />
           </label>
           <fieldset className="text-sm">
-            <legend className="mb-2 text-xs text-muted-foreground">Appliquer sur</legend>
+            <legend className="mb-2 text-xs text-muted-foreground">{t("Appliquer sur")}</legend>
             <label className="mr-4 inline-flex items-center gap-2">
               <input type="radio" checked={source === "base"} onChange={() => setSource("base")} />
-              Tarifs Ma Reliure
+              {t("Tarifs Ma Reliure")}
             </label>
             <label className="inline-flex items-center gap-2">
               <input
@@ -665,14 +668,15 @@ function BulkPanel({
                 checked={source === "current"}
                 onChange={() => setSource("current")}
               />
-              Mes tarifs actuels
+              {t("Mes tarifs actuels")}
             </label>
           </fieldset>
         </div>
       )}
       <p className="mt-5 font-semibold">
-        {preview.length} tarif{preview.length > 1 ? "s" : ""}{" "}
-        {mode === "adjust" ? "vont être modifiés" : "vont revenir à la base Ma Reliure"}.
+        {mode === "adjust"
+          ? t(preview.length > 1 ? "{n} tarifs vont être modifiés." : "{n} tarif va être modifié.", { n: preview.length })
+          : t(preview.length > 1 ? "{n} tarifs vont revenir à la base Ma Reliure." : "{n} tarif va revenir à la base Ma Reliure.", { n: preview.length })}
       </p>
       <div className="mt-3 max-h-64 overflow-y-auto border border-[#d8d0c4] bg-white">
         <ul className="divide-y divide-[#e5ded3]">
@@ -694,12 +698,12 @@ function BulkPanel({
       </div>
       {mutation.isError && (
         <div className="mt-3">
-          <ErrorNote>La modification n’a pas pu être appliquée.</ErrorNote>
+          <ErrorNote>{t("La modification n’a pas pu être appliquée.")}</ErrorNote>
         </div>
       )}
       <div className="mt-4 flex justify-end gap-2">
         <button type="button" className={SECONDARY_BUTTON} onClick={onClose}>
-          Annuler
+          {t("Annuler")}
         </button>
         <button
           type="button"
@@ -708,8 +712,8 @@ function BulkPanel({
           onClick={() => mutation.mutate()}
         >
           {mode === "adjust"
-            ? `Appliquer à ${preview.length} prestations`
-            : `Réinitialiser ${preview.length} tarifs`}
+            ? t("Appliquer à {n} prestations", { n: preview.length })
+            : t("Réinitialiser {n} tarifs", { n: preview.length })}
         </button>
       </div>
     </section>
@@ -717,6 +721,7 @@ function BulkPanel({
 }
 
 function CustomServiceRow({ service }: { service: Service }) {
+  const t = useWorkshopText();
   const queryClient = useQueryClient();
   const save = useServerFn(saveMyService);
   const archive = useServerFn(archiveMyService);
@@ -761,7 +766,7 @@ function CustomServiceRow({ service }: { service: Service }) {
   return (
     <div className="grid gap-2 py-3 sm:grid-cols-[minmax(180px,1fr)_140px_130px_44px_80px] sm:items-center">
       <input
-        aria-label={`Nom de ${service.name}`}
+        aria-label={t("Nom de {name}", { name: service.name })}
         className={FIELD}
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -770,9 +775,9 @@ function CustomServiceRow({ service }: { service: Service }) {
         }}
       />
       <input
-        aria-label={`Unité de ${service.name}`}
+        aria-label={t("Unité de {name}", { name: service.name })}
         className={FIELD}
-        placeholder="unité"
+        placeholder={t("unité")}
         value={unit}
         onChange={(event) => setUnit(event.target.value)}
         onBlur={() => {
@@ -781,7 +786,7 @@ function CustomServiceRow({ service }: { service: Service }) {
       />
       <MoneyInput
         id={`custom-price-${service.id}`}
-        label={`Prix de ${service.name}`}
+        label={t("Prix de {name}", { name: service.name })}
         cents={price}
         onChange={setPrice}
         onCommit={() => {
@@ -790,7 +795,7 @@ function CustomServiceRow({ service }: { service: Service }) {
       />
       <button
         type="button"
-        aria-label={service.isFavorite ? "Retirer des favoris" : "Ajouter aux favoris"}
+        aria-label={service.isFavorite ? t("Retirer des favoris") : t("Ajouter aux favoris")}
         className="h-11"
         onClick={() => mutation.mutate()}
       >
@@ -799,7 +804,7 @@ function CustomServiceRow({ service }: { service: Service }) {
         />
       </button>
       <button type="button" className="min-h-11 text-sm underline" onClick={() => remove.mutate()}>
-        Retirer
+        {t("Retirer")}
       </button>
     </div>
   );

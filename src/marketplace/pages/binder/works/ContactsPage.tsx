@@ -15,7 +15,9 @@ import { CONTACTS_KEY } from "./workKeys";
 import { matchesSearch } from "@/marketplace/works/workSearch";
 import { BinderEmptyState, BinderPageHeader } from "../BinderPageUi";
 
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 export function ContactsPage() {
+  const t = useWorkshopText();
   const fetchContacts = useServerFn(getMyContacts);
   const navigate = useNavigate();
   const [showArchived, setShowArchived] = useState(false);
@@ -32,9 +34,9 @@ export function ContactsPage() {
 
   return (
     <div className="space-y-5">
-      <BinderPageHeader eyebrow="Carnet d'atelier" title="Contacts" description="Retrouvez un client, ses ouvrages et ses documents sans ressaisie." action={!creating ? (
+      <BinderPageHeader eyebrow={t("Carnet d'atelier")} title={t("Contacts")} description={t("Retrouvez un client, ses ouvrages et ses documents sans ressaisie.")} action={!creating ? (
           <button type="button" className={PRIMARY_BUTTON} onClick={() => setCreating(true)}>
-            Nouveau contact
+            {t("Nouveau contact")}
           </button>
         ) : undefined} />
 
@@ -48,12 +50,12 @@ export function ContactsPage() {
 
       {contacts.isPending && (
         <div role="status" aria-busy="true" className="space-y-3">
-          <span className="sr-only">Chargement…</span>
+          <span className="sr-only">{t("Chargement…")}</span>
           <Skeleton className="h-16 w-full" />
           <Skeleton className="h-16 w-full" />
         </div>
       )}
-      {contacts.isError && <ErrorNote>Les contacts n'ont pas pu être chargés. Rechargez la page.</ErrorNote>}
+      {contacts.isError && <ErrorNote>{t("Les contacts n'ont pas pu être chargés. Rechargez la page.")}</ErrorNote>}
 
       {contacts.data && (
         <>
@@ -62,8 +64,8 @@ export function ContactsPage() {
               <div className="relative w-full sm:w-72">
                 <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <input
-                  aria-label="Chercher un contact"
-                  placeholder="Chercher un contact…"
+                  aria-label={t("Chercher un contact")}
+                  placeholder={t("Chercher un contact…")}
                   className={`${FIELD} pl-9`}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
@@ -71,15 +73,15 @@ export function ContactsPage() {
               </div>
               <label className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
                 <input type="checkbox" checked={showArchived} onChange={(event) => setShowArchived(event.target.checked)} />
-                Afficher les contacts archivés
+                {t("Afficher les contacts archivés")}
               </label>
             </div>
           )}
 
           {contacts.data.length === 0 ? (
-            <BinderEmptyState title="Aucun contact pour le moment" description="Créez un contact pour retrouver ses ouvrages, ses devis et ses factures au même endroit." />
+            <BinderEmptyState title={t("Aucun contact pour le moment")} description={t("Créez un contact pour retrouver ses ouvrages, ses devis et ses factures au même endroit.")} />
           ) : rows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Aucun contact ne correspond à « {search} ».</p>
+            <p className="text-sm text-muted-foreground">{t("Aucun contact ne correspond à « {search} ».", { search })}</p>
           ) : (
             <ul className="divide-y divide-[#d8d0c4] border-y border-[#cfc5b6] bg-[#fffdf8]">
               {rows.map((c) => (
@@ -92,16 +94,16 @@ export function ContactsPage() {
                     <span className="min-w-0">
                       <span className="block truncate font-medium">
                         {c.name}
-                        {c.archived && <span className="ml-2 text-xs font-normal text-muted-foreground">(archivé)</span>}
+                        {c.archived && <span className="ml-2 text-xs font-normal text-muted-foreground">{t("(archivé)")}</span>}
                       </span>
                       <span className="block truncate text-sm text-muted-foreground">
-                        {[c.email, c.phone, c.city].filter(Boolean).join(" · ") || "Aucune coordonnée"}
+                        {[c.email, c.phone, c.city].filter(Boolean).join(" · ") || t("Aucune coordonnée")}
                       </span>
                     </span>
                     <span className="shrink-0 text-right text-xs text-muted-foreground">
-                      {c.workCount} ouvrage{c.workCount > 1 ? "s" : ""}
+                      {t(c.workCount > 1 ? "{n} ouvrages" : "{n} ouvrage", { n: c.workCount })}
                       <br />
-                      {c.documentCount} document{c.documentCount > 1 ? "s" : ""}
+                      {t(c.documentCount > 1 ? "{n} documents" : "{n} document", { n: c.documentCount })}
                     </span>
                   </Link>
                 </li>

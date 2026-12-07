@@ -17,6 +17,7 @@ import { FERRIERE_NEW_REQUEST_COPY_EMAIL, FERRIERE_WORKSHOP_ID } from "@/marketp
 import { workshopOrigin } from "@/marketplace/billing/workshopSubscription";
 import { notifyAdmin } from "./adminAlerts.server";
 import { notifyWorkshop } from "./workshopNotices.server";
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 
 async function caseFacts(sb: Supa, caseId: string): Promise<{ reference: string; brand: MarketplaceBrand }> {
   const { data } = await sb.from("marketplace_cases").select("reference, brand").eq("id", caseId).maybeSingle();
@@ -53,7 +54,14 @@ export function workshopOfferNotice(input: {
       ? `${brandName} vous propose de reprendre le projet ${input.reference}. La prestation et votre rémunération vous attendent dans votre espace atelier : acceptez-les avec votre délai, ou refusez-les.`
       : `${brandName} vous propose le projet ${input.reference}. La prestation et votre rémunération vous attendent dans votre espace atelier : acceptez-les avec votre délai, ou refusez-les.`,
     ctaPath: `/atelier/leads/${input.caseId}`,
-    ctaLabel: "Voir la proposition",
+    ctaLabel: wt("Voir la proposition"),
+    template: {
+      heading: wt("Nouvelle proposition de projet — {reference}"),
+      intro: input.reassignment
+        ? wt("{brand} vous propose de reprendre le projet {reference}. La prestation et votre rémunération vous attendent dans votre espace atelier : acceptez-les avec votre délai, ou refusez-les.")
+        : wt("{brand} vous propose le projet {reference}. La prestation et votre rémunération vous attendent dans votre espace atelier : acceptez-les avec votre délai, ou refusez-les."),
+      vars: { brand: brandName, reference: input.reference },
+    },
   };
 }
 
@@ -75,7 +83,12 @@ export function workshopNewRequestNotice(input: { caseId: string; binderId: stri
     heading: `Nouvelle demande reçue par votre site — ${input.reference}`,
     intro: `Un client vient de vous écrire par votre lien de prise de projet : la demande ${input.reference} vous attend dans votre espace atelier, avec la fiche prête à chiffrer.`,
     ctaPath: `/atelier/cases/${input.caseId}`,
-    ctaLabel: "Voir la demande",
+    ctaLabel: wt("Voir la demande"),
+    template: {
+      heading: wt("Nouvelle demande reçue par votre site — {reference}"),
+      intro: wt("Un client vient de vous écrire par votre lien de prise de projet : la demande {reference} vous attend dans votre espace atelier, avec la fiche prête à chiffrer."),
+      vars: { reference: input.reference },
+    },
   };
 }
 

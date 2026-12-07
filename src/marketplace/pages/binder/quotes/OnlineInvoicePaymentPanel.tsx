@@ -10,7 +10,9 @@ import { CARD, ErrorNote, PRIMARY_BUTTON } from "./quoteUi";
 import type { DocumentView } from "@/marketplace/quotes/quoteViews";
 import { euros } from "@/marketplace/quotes/quoteFormat";
 import { workshopFeeTax } from "@/marketplace/billing/workshopTax";
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 export function OnlineInvoicePaymentPanel({ doc }: { doc: DocumentView }) {
+  const t = useWorkshopText();
   const load = useServerFn(getMyInvoiceOnlinePayment);
   const link = useServerFn(createMyInvoicePaymentLink);
   const refund = useServerFn(refundMyWorkshopOnlinePayment);
@@ -39,44 +41,41 @@ export function OnlineInvoicePaymentPanel({ doc }: { doc: DocumentView }) {
   if (!p) return null;
   return (
     <section className={CARD}>
-      <h2 className="font-serif text-lg">Paiement traité par Stripe</h2>
+      <h2 className="font-serif text-lg">{t("Paiement traité par Stripe")}</h2>
       <p className="mt-2 text-sm">
-        Pour vos clients propres, avec votre compte Stripe configuré. Ce circuit reste distinct d’un
-        règlement déclaré. Le lien peut être retrouvé et partagé à nouveau sans changer le paiement
-        ni créer une autre facture.
+        {t("Pour vos clients propres, avec votre compte Stripe configuré. Ce circuit reste distinct d’un règlement déclaré. Le lien peut être retrouvé et partagé à nouveau sans changer le paiement ni créer une autre facture.")}
       </p>
       {p ? (
         <div className="mt-3 space-y-2">
           <p>
             {p.paid_at
-              ? "Encaissement confirmé"
+              ? t("Encaissement confirmé")
               : p.status === "processing"
-                ? "Paiement en cours"
-                : "Paiement à recevoir"}{" "}
+                ? t("Paiement en cours")
+                : t("Paiement à recevoir")}{" "}
             · {euros(p.amount_cents)}
           </p>
           {p.fee_tax_basis === "vat_inclusive_fr_20" && <p className="text-sm">
-            Frais Oppe TTC {euros(p.fee_cents)} : HT {euros(workshopFeeTax(p.fee_cents).netCents)} +
-            TVA 20 % {euros(workshopFeeTax(p.fee_cents).vatCents)}. Facture et avoirs dans votre espace abonnement.
+            {t("Frais Oppe TTC")}{" "}{euros(p.fee_cents)}{" "}{t(": HT")}{" "}{euros(workshopFeeTax(p.fee_cents).netCents)}{" "}{t("+ TVA 20 %")}{" "}{euros(workshopFeeTax(p.fee_cents).vatCents)}{t(". Facture et avoirs dans votre espace abonnement.")}
           </p>}
           {p.paid_at && p.stripe_fee_cents !== null && !p.disputed && !p.reconciliation_required &&
-            <p className="text-sm">Net atelier rapproché : {euros(p.amount_cents - p.refunded_cents -
+            <p className="text-sm">{t("Net atelier rapproché :")}{" "}{euros(p.amount_cents - p.refunded_cents -
               (p.fee_cents - (p.fee_refunded_cents ?? 0)) - p.stripe_fee_cents)}.</p>}
           <p className="text-sm">
-            Frais Oppe : {euros(p.fee_cents)} · Frais Stripe :{" "}
-            {p.stripe_fee_cents === null ? "en cours de rapprochement" : euros(p.stripe_fee_cents)}{" "}
-            · Remboursé : {euros(p.refunded_cents)}
+            {t("Frais Oppe :")}{" "}{euros(p.fee_cents)}{" "}{t("· Frais Stripe :")}{" "}
+            {p.stripe_fee_cents === null ? t("en cours de rapprochement") : euros(p.stripe_fee_cents)}{" "}
+            {t("· Remboursé :")}{" "}{euros(p.refunded_cents)}
           </p>
           {p.fee_refunded_cents !== null && p.fee_refunded_cents > 0 && (
             <p className="text-sm">
-              Frais Oppe remboursés : {euros(p.fee_refunded_cents)} · frais Oppe conservés :{" "}
+              {t("Frais Oppe remboursés :")}{" "}{euros(p.fee_refunded_cents)}{" "}{t("· frais Oppe conservés :")}{" "}
               {euros(p.fee_cents - p.fee_refunded_cents)}
             </p>
           )}
-          {p.disputed && <p role="alert">Un litige est signalé dans Stripe.</p>}
+          {p.disputed && <p role="alert">{t("Un litige est signalé dans Stripe.")}</p>}
           {p.reconciliation_required && (
             <p role="alert">
-              Un remboursement Stripe doit être rapproché d’un avoir avant toute nouvelle opération.
+              {t("Un remboursement Stripe doit être rapproché d’un avoir avant toute nouvelle opération.")}
             </p>
           )}
           {p.paid_at &&
@@ -98,15 +97,15 @@ export function OnlineInvoicePaymentPanel({ doc }: { doc: DocumentView }) {
                 {query.data?.refunds.some(
                   (r) => r.credit_note_id === note.id && r.status === "succeeded",
                 )
-                  ? "Remboursement confirmé pour"
+                  ? t("Remboursement confirmé pour")
                   : query.data?.refunds.some(
                         (r) =>
                           r.credit_note_id === note.id &&
                           ["reserved", "pending", "requires_action"].includes(r.status),
                       )
-                    ? "Remboursement en cours pour"
-                    : "Rembourser"}{" "}
-                l’avoir {note.number} ({euros(note.totalTtcCents)})
+                    ? t("Remboursement en cours pour")
+                    : t("Rembourser")}{" "}
+                {t("l’avoir")}{" "}{note.number} ({euros(note.totalTtcCents)})
               </button>
             ))}
         </div>
@@ -116,12 +115,12 @@ export function OnlineInvoicePaymentPanel({ doc }: { doc: DocumentView }) {
         disabled={create.isPending}
         onClick={() => create.mutate()}
       >
-        Retrouver le lien client et les documents
+        {t("Retrouver le lien client et les documents")}
       </button>
       {url && (
         <div className="mt-3">
           <label className="block text-sm" htmlFor="workshop-payment-link">
-            Lien à transmettre à votre client
+            {t("Lien à transmettre à votre client")}
           </label>
           <input
             id="workshop-payment-link"
@@ -134,8 +133,7 @@ export function OnlineInvoicePaymentPanel({ doc }: { doc: DocumentView }) {
       )}
       {(create.isError || repayment.isError || query.isError) && (
         <ErrorNote>
-          Opération refusée : vérifiez l’ouverture du paiement en ligne, le compte Stripe, la
-          provenance de la facture et les règlements déjà enregistrés.
+          {t("Opération refusée : vérifiez l’ouverture du paiement en ligne, le compte Stripe, la provenance de la facture et les règlements déjà enregistrés.")}
         </ErrorNote>
       )}
     </section>

@@ -69,11 +69,12 @@ import { circuitRefusal } from "@/marketplace/cases/commercialOrigin";
 import { loadWorkshopSubscription } from "./workshopSubscription.server";
 import { WORKSHOP_SUSPENDED_MESSAGE } from "@/marketplace/binders/workshopStatus";
 
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 const MESSAGES: Record<BinderQuotesErrorCode, string> = {
-  no_binder: "Aucun atelier n'est associé à ce compte.",
-  not_found: "Introuvable.",
-  conflict: "Cette action n'est plus possible sur ce document.",
-  invalid_input: "Les informations envoyées ne sont pas valides.",
+  no_binder: wt("Aucun atelier n'est associé à ce compte."),
+  not_found: wt("Introuvable."),
+  conflict: wt("Cette action n'est plus possible sur ce document."),
+  invalid_input: wt("Les informations envoyées ne sont pas valides."),
   image_cmyk: IMAGE_CMYK_MESSAGE,
   profile_incomplete: "profile_incomplete",
   agreement_required: "agreement_required",
@@ -81,7 +82,7 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   seller_changed: "seller_changed",
   photo_library_full: OPERATION_PHOTO_LIBRARY_FULL_MESSAGE,
   workshop_suspended: WORKSHOP_SUSPENDED_MESSAGE,
-  failed: "L'opération n'a pas pu aboutir. Réessayez.",
+  failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
 };
 
 /** Une erreur métier devient une réponse ; jamais le détail interne d'une requête. */
@@ -503,7 +504,7 @@ export const createMyPartialCreditNote = createServerFn({ method: "POST" })
   .handler(({ context, data }) =>
     run(context.userId, async (binderId, sb) => {
       const invoice = await getInvoice(sb, binderId, data.id);
-      if (invoice.status !== "issued") fail(409, "La facture doit être émise.");
+      if (invoice.status !== "issued") fail(409, wt("La facture doit être émise."));
       const result = await sb.rpc("marketplace_binder_create_partial_credit_note", {
         p_binder_id: binderId,
         p_invoice_id: data.id,
@@ -513,7 +514,7 @@ export const createMyPartialCreditNote = createServerFn({ method: "POST" })
         p_lines: data.lines,
       });
       if (result.error)
-        fail(409, "Avoir refusé : vérifiez les lignes et les montants restant à créditer.");
+        fail(409, wt("Avoir refusé : vérifiez les lignes et les montants restant à créditer."));
       await storeCreditNotePdfs(sb, binderId, data.id);
       return getInvoice(sb, binderId, data.id);
     }),

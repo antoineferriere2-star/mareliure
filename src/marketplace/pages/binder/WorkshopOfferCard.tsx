@@ -4,6 +4,7 @@
  */
 import { formatEuros } from "@/marketplace/pricing/money";
 
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 export function WorkshopOfferCard({
   payoutCents,
   serviceDescription,
@@ -15,28 +16,28 @@ export function WorkshopOfferCard({
   leadTimeDays?: number | null;
   brandName: string;
 }) {
+  const t = useWorkshopText();
   return (
     <section className="rounded-lg border border-border bg-card p-5">
-      <h2 className="font-serif text-lg">Proposition de projet</h2>
+      <h2 className="font-serif text-lg">{t("Proposition de projet")}</h2>
       {payoutCents ? (
         <>
-          <p className="mt-3 text-sm text-muted-foreground">Votre rémunération fixe (HT)</p>
+          <p className="mt-3 text-sm text-muted-foreground">{t("Votre rémunération fixe (HT)")}</p>
           <p className="mt-1 text-3xl font-medium">{formatEuros(payoutCents)}</p>
           {serviceDescription && (
-            <p className="mt-3 whitespace-pre-line text-sm leading-6"><span className="text-muted-foreground">Prestation : </span>{serviceDescription}</p>
+            <p className="mt-3 whitespace-pre-line text-sm leading-6"><span className="text-muted-foreground">{t("Prestation :")}{" "}</span>{serviceDescription}</p>
           )}
           {leadTimeDays ? (
-            <p className="mt-1 text-sm"><span className="text-muted-foreground">Votre délai : </span>{leadTimeDays} jours</p>
+            <p className="mt-1 text-sm"><span className="text-muted-foreground">{t("Votre délai :")}{" "}</span>{t(leadTimeDays > 1 ? "{n} jours" : "{n} jour", { n: leadTimeDays })}</p>
           ) : null}
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            Oppe vend ce projet au client sous sa marque et vous confie sa réalisation. Vous facturez cette rémunération à
-            Oppe ; vous n'émettez ni devis ni facture au client.
+            {t("Oppe vend ce projet au client sous sa marque et vous confie sa réalisation. Vous facturez cette rémunération à Oppe ; vous n'émettez ni devis ni facture au client.")}
           </p>
         </>
       ) : (
         <p className="mt-3 text-sm text-muted-foreground">
-          Cette sollicitation historique ne contient pas de rémunération validée. {brandName}
-          doit la reprendre avant toute réponse.
+          {t("Cette sollicitation historique ne contient pas de rémunération validée.")}{" "}{brandName}
+          {t("doit la reprendre avant toute réponse.")}
         </p>
       )}
     </section>

@@ -16,6 +16,7 @@ import {
 } from "@/marketplace/works/logistics";
 import { CARD, ErrorNote, PRIMARY_BUTTON } from "../quotes/quoteUi";
 import { useFineBinderyWorkspace } from "@/marketplace/i18n/FineBinderyWorkspaceContext";
+import { useWorkshopText, wt } from "@/marketplace/i18n/workshopText";
 import { logisticsCopy } from "@/marketplace/works/logisticsCopy";
 import { isNoWorkshopError } from "@/marketplace/i18n/noWorkshopCopy";
 import { NoWorkshopNotice } from "../NoWorkshopNotice";
@@ -26,6 +27,7 @@ import { workshopParcelPlan } from "@/marketplace/works/workshopTransport";
 export function LogisticsPanel({ workId, caseId }: { workId: string; caseId?: string | null }) {
   const { locale } = useFineBinderyWorkspace();
   const t = logisticsCopy[locale];
+  const say = useWorkshopText();
   const read = useServerFn(readWorkLogistics),
     append = useServerFn(appendWorkLogistics),
     upload = useServerFn(uploadLogisticsPhoto);
@@ -106,7 +108,7 @@ export function LogisticsPanel({ workId, caseId }: { workId: string; caseId?: st
         />
       )}
       {(mutation.isError || photo.isError) && <ErrorNote>{t.saveError}</ErrorNote>}
-      {label.isError && <ErrorNote>Étiquette PDF non confirmée. Relisez le trajet puis réessayez avec un PDF de 5 Mo maximum.</ErrorNote>}
+      {label.isError && <ErrorNote>{say(wt("Étiquette PDF non confirmée. Relisez le trajet puis réessayez avec un PDF de 5 Mo maximum."))}</ErrorNote>}
     </section>
   );
 }
@@ -144,6 +146,7 @@ export function LogisticsEditor({
 }) {
   const { locale } = useFineBinderyWorkspace();
   const t = logisticsCopy[locale];
+  const say = useWorkshopText();
   const transportCopy = useWorkshopTransportCopy();
   const [parcelPlan, setParcelPlan] = useState(emptyWorkshopParcelPlan);
   const [invoiceId, setInvoiceId] = useState("");
@@ -359,7 +362,7 @@ export function LogisticsEditor({
                     className={field}
                     value={coverage}
                     onChange={(event) => setCoverage(event.target.value)}
-                    placeholder="Référence et limites du contrat transporteur"
+                    placeholder={say(wt("Référence et limites du contrat transporteur"))}
                   />
                 </label>
                 <p className="text-sm">

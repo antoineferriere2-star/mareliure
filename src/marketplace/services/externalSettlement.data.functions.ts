@@ -5,6 +5,7 @@ import { admin } from "@/build/services/adminAuth.server";
 import { fail } from "@/build/services/serverError";
 import { requireWorkshopAccess, requireWritableWorkshopAccess } from "./workshopAccess.server";
 
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 const id = z.object({ id: z.string().uuid() }).strict();
 const evidence = z.string().trim().min(8).max(500);
 export const PAYMENT_METHODS = ["virement", "cheque", "especes", "carte", "autre"] as const;
@@ -52,14 +53,14 @@ export const getOwnContract = createServerFn({ method: "GET" }).middleware([requ
   .validator((data: unknown) => id.parse(data)).handler(async ({ context, data }) => {
     const { sb, binderId } = await scope(context.userId);
     const result = await sb.rpc("marketplace_own_contract", { p_quote: data.id, p_binder: binderId, p_actor: context.userId });
-    if (result.error) fail(409, "Conditions du règlement indisponibles.");
+    if (result.error) fail(409, wt("Conditions du règlement indisponibles."));
     return result.data as unknown as OwnContract;
   });
 export const acceptOwnQuote = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.extend({ evidence, revision: z.string().regex(/^[a-f0-9]{32}$/) }).strict().parse(data)).handler(async ({ context, data }) => {
     const { sb, binderId } = await scopeWrite(context.userId);
     const result = await sb.rpc("marketplace_accept_own_quote", { p_quote: data.id, p_binder: binderId, p_actor: context.userId, p_evidence: data.evidence, p_revision: data.revision });
-    if (result.error) fail(409, "Accord non enregistré. Vérifiez le devis envoyé, son origine et la référence de l'accord client.");
+    if (result.error) fail(409, wt("Accord non enregistré. Vérifiez le devis envoyé, son origine et la référence de l'accord client."));
     return { ok: true };
   });
 /** État de l'identité vendeur d'un accord déjà enregistré (audit #53, C1). */
@@ -67,7 +68,7 @@ export const getAgreementIdentity = createServerFn({ method: "GET" }).middleware
   .validator((data: unknown) => id.parse(data)).handler(async ({ context, data }) => {
     const { sb, binderId } = await scope(context.userId);
     const result = await sb.rpc("marketplace_own_agreement_identity", { p_quote: data.id, p_binder: binderId, p_actor: context.userId });
-    if (result.error) fail(409, "Identité du vendeur indisponible.");
+    if (result.error) fail(409, wt("Identité du vendeur indisponible."));
     return result.data as unknown as AgreementIdentity;
   });
 /**
@@ -78,14 +79,14 @@ export const completeAgreementIdentity = createServerFn({ method: "POST" }).midd
   .validator((data: unknown) => id.extend({ attestation: evidence }).strict().parse(data)).handler(async ({ context, data }) => {
     const { sb, binderId } = await scopeWrite(context.userId);
     const result = await sb.rpc("marketplace_complete_own_agreement_identity", { p_quote: data.id, p_binder: binderId, p_actor: context.userId, p_attestation: data.attestation });
-    if (result.error) fail(409, "Attestation non enregistrée : l'identité du vendeur a changé ou le profil n'a pas d'identifiant d'entreprise.");
+    if (result.error) fail(409, wt("Attestation non enregistrée : l'identité du vendeur a changé ou le profil n'a pas d'identifiant d'entreprise."));
     return { ok: true };
   });
 export const getExternalSettlements = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth])
   .validator((data: unknown) => id.parse(data)).handler(async ({ context, data }) => {
     const { sb, binderId } = await scope(context.userId);
     const result = await sb.rpc("marketplace_external_settlement_state", { p_invoice: data.id, p_binder: binderId, p_actor: context.userId });
-    if (result.error) fail(409, "Suivi des règlements indisponible.");
+    if (result.error) fail(409, wt("Suivi des règlements indisponible."));
     return result.data as unknown as SettlementState;
   });
 export const recordExternalSettlement = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
@@ -98,6 +99,6 @@ export const recordExternalSettlement = createServerFn({ method: "POST" }).middl
     const result = await sb.rpc("marketplace_record_external_settlement", { p_id: data.id, p_invoice: data.invoiceId,
       p_binder: binderId, p_actor: context.userId, p_kind: data.kind, p_amount: data.amountCents,
       p_method: data.method, p_reference: data.reference, p_note: data.note });
-    if (result.error) fail(409, "Écriture non enregistrée : vérifiez le solde, le litige et l'unicité de la référence. Aucun mouvement bancaire n'a été déclenché.");
+    if (result.error) fail(409, wt("Écriture non enregistrée : vérifiez le solde, le litige et l'unicité de la référence. Aucun mouvement bancaire n'a été déclenché."));
     return { ok: true };
   });

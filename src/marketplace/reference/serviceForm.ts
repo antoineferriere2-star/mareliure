@@ -3,6 +3,7 @@
  * quelles unités proposer, comment lire ce que le relieur a saisi. Aucun prix n'est jamais prérempli — le
  * champ part VIDE, et un prix vide est une erreur, pas un zéro silencieux.
  */
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 import { parseEurosToCents } from "@/marketplace/quotes/quoteFormat";
 import { REFERENCE_UNITS, referenceUnit, type ReferenceUnit } from "./units";
 
@@ -51,23 +52,23 @@ const MAX_PRICE_CENTS = 100_000_000;
 export function validateServiceForm(values: ServiceFormValues): ServiceFormResult {
   const problems: string[] = [];
   const name = values.name.trim();
-  if (!name) problems.push("Donnez un nom à cette prestation.");
-  else if (name.length > 200) problems.push("Le nom est trop long (200 caractères au plus).");
+  if (!name) problems.push(wt("Donnez un nom à cette prestation."));
+  else if (name.length > 200) problems.push(wt("Le nom est trop long (200 caractères au plus)."));
 
   let unitPriceCents = 0;
-  if (values.price.trim() === "") problems.push("Indiquez votre prix (0 si c'est offert).");
+  if (values.price.trim() === "") problems.push(wt("Indiquez votre prix (0 si c'est offert)."));
   else {
     const cents = parseEurosToCents(values.price);
-    if (cents === null || cents < 0 || cents > MAX_PRICE_CENTS) problems.push("Le prix doit être un montant en euros, par exemple 45 ou 45,50.");
+    if (cents === null || cents < 0 || cents > MAX_PRICE_CENTS) problems.push(wt("Le prix doit être un montant en euros, par exemple 45 ou 45,50."));
     else unitPriceCents = cents;
   }
 
-  if (values.unitChoice === UNIT_OTHER && values.customUnit.trim() === "") problems.push("Saisissez votre unité, ou choisissez « Aucune ».");
+  if (values.unitChoice === UNIT_OTHER && values.customUnit.trim() === "") problems.push(wt("Saisissez votre unité, ou choisissez « Aucune »."));
   const unit = resolveUnit(values);
-  if (unit && unit.length > 40) problems.push("L'unité est trop longue (40 caractères au plus).");
+  if (unit && unit.length > 40) problems.push(wt("L'unité est trop longue (40 caractères au plus)."));
 
   const description = values.description.trim();
-  if (description.length > 1000) problems.push("La description est trop longue.");
+  if (description.length > 1000) problems.push(wt("La description est trop longue."));
 
   return problems.length ? { ok: false, problems } : { ok: true, name, unit, unitPriceCents, description: description || null };
 }

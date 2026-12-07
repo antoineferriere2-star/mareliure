@@ -11,6 +11,7 @@ import { saveMyPriceOverride } from "@/marketplace/services/binderPricingCatalog
 import type { BinderPricingCatalogItem } from "@/marketplace/pricing/binderPricingCatalog";
 import { centsToEuroInput, parseEurosToCents } from "@/marketplace/quotes/quoteFormat";
 import { FIELD } from "../quoteUi";
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 
 export type Status = "idle" | "saving" | "saved" | "invalid" | "failed";
 
@@ -47,6 +48,7 @@ export function InlinePriceInput({
   onSaved: (next?: BinderPricingCatalogItem[]) => Promise<void>;
 }) {
   const savePrice = useServerFn(saveMyPriceOverride);
+  const t = useWorkshopText();
   const [draft, setDraft] = useState(() => inlinePriceDraft(item.effectivePriceCents));
   const [status, setStatus] = useState<Status>("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -79,10 +81,10 @@ export function InlinePriceInput({
 
   const manual = item.effectivePriceCents === null;
   const message =
-    status === "saving" ? "Enregistrement…"
-    : status === "saved" ? "Enregistré ✓"
-    : status === "invalid" ? "Montant invalide"
-    : status === "failed" ? "Non enregistré, réessayez"
+    status === "saving" ? t("Enregistrement…")
+    : status === "saved" ? t("Enregistré ✓")
+    : status === "invalid" ? t("Montant invalide")
+    : status === "failed" ? t("Non enregistré, réessayez")
     : null;
 
   return (
@@ -91,9 +93,9 @@ export function InlinePriceInput({
         <input
           className={`${FIELD} h-10 pr-7 text-right font-semibold tabular-nums ${status === "invalid" || status === "failed" ? "border-destructive" : ""}`}
           inputMode="decimal"
-          aria-label={`Mon tarif pour ${item.label} (${currencySymbol})`}
+          aria-label={t("Mon tarif pour {label} ({currency})", { label: item.label, currency: currencySymbol })}
           aria-invalid={status === "invalid" || status === "failed" ? true : undefined}
-          placeholder={manual ? "Sur étude" : undefined}
+          placeholder={manual ? t("Sur étude") : undefined}
           value={draft}
           disabled={save.isPending}
           onChange={(event) => { setDraft(event.target.value); if (status !== "saving") setStatus("idle"); }}

@@ -97,7 +97,7 @@ describe("le tableau de bord d'un atelier FineBindery", () => {
 
   it("traduit chaque champ manquant que le serveur peut renvoyer", () => {
     const sources = [read("src/marketplace/quotes/quoteBuild.ts"), read("src/marketplace/binders/fineBinderyProfile.ts")];
-    const missing = sources.flatMap((source) => [...source.matchAll(/missing\.push\("([^"]+)"\)/g)].map((m) => m[1]));
+    const missing = sources.flatMap((source) => [...source.matchAll(/missing\.push\((?:wt\()?"([^"]+)"\)/g)].map((m) => m[1]));
     expect(missing.length).toBeGreaterThanOrEqual(10);
     // Identifiants légaux français : ils se lisent tels quels dans toutes les langues.
     const untranslatable = new Set(["SIREN", "SIRET"]);
