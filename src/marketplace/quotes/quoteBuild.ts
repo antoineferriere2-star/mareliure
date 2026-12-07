@@ -12,6 +12,7 @@ import { isValidSiren, isValidSiret } from "@/marketplace/invoices/siren";
 import { computeQuote, type DepositInput, type DiscountInput, type QuoteTotals, type VatRegime } from "./quoteCalc";
 import type { QuoteInput } from "./quoteInput";
 import { addDays } from "./quoteStatus";
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 
 export interface BillingProfile {
   workshopName: string | null;
@@ -116,9 +117,9 @@ export type VatFilingRegime = "reel_simplifie" | "reel_normal";
 /** Les trois régimes proposés à l'atelier : franchise, réel simplifié, réel normal. */
 export type TaxRegimeChoice = "franchise" | VatFilingRegime;
 export const TAX_REGIME_CHOICES: readonly (readonly [TaxRegimeChoice, string])[] = [
-  ["franchise", "Franchise en base de TVA (aucune TVA facturée)"],
-  ["reel_simplifie", "Je facture la TVA — réel simplifié"],
-  ["reel_normal", "Je facture la TVA — réel normal"],
+  ["franchise", wt("Franchise en base de TVA (aucune TVA facturée)")],
+  ["reel_simplifie", wt("Je facture la TVA — réel simplifié")],
+  ["reel_normal", wt("Je facture la TVA — réel normal")],
 ];
 
 export function taxRegimeChoiceOf(profile: Pick<BillingProfile, "vatRegime" | "vatFilingRegime">): TaxRegimeChoice | null {

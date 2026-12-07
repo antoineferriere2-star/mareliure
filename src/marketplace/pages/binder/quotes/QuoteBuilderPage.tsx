@@ -822,8 +822,8 @@ function BuilderForm({
             <details className="mt-4">
               <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Remise, acompte, conditions</summary>
               <div className="space-y-3 pb-1">
-                <AdjustmentField id="discount" label="Remise" type={state.discountType} value={state.discountValue} onType={(t) => set("discountType", t)} onValue={(v) => set("discountValue", v)} />
-                <AdjustmentField id="deposit" label="Acompte demandé (sur le total TTC)" type={state.depositType} value={state.depositValue} onType={(t) => set("depositType", t)} onValue={(v) => set("depositValue", v)} />
+                <AdjustmentField id="discount" label="Remise" type={state.discountType} value={state.discountValue} onType={(next) => set("discountType", next)} onValue={(v) => set("discountValue", v)} />
+                <AdjustmentField id="deposit" label="Acompte demandé (sur le total TTC)" type={state.depositType} value={state.depositValue} onType={(next) => set("depositType", next)} onValue={(v) => set("depositValue", v)} />
                 <Field label={`Validité en jours (défaut : ${profile.quoteValidityDays})`} htmlFor="validity"><input id="validity" inputMode="numeric" className={FIELD} value={state.validityDays} onChange={(e) => set("validityDays", e.target.value)} /></Field>
                 <Field label={`Conditions du devis${profile.quoteNotes ? " (défaut : vos mentions)" : ""}`} htmlFor="notes"><textarea id="notes" rows={3} className={`${FIELD} h-auto py-2`} value={state.notes} placeholder={profile.quoteNotes ?? ""} onChange={(e) => set("notes", e.target.value)} /></Field>
               </div>

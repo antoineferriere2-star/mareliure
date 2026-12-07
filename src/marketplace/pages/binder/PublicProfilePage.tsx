@@ -25,6 +25,7 @@ import { useFineBinderyWorkspace } from "@/marketplace/i18n/FineBinderyWorkspace
 import { fineBinderyProfilePath } from "@/marketplace/i18n/fineBinderyLocale";
 import { languageName, specialtyName, techniqueName } from "@/marketplace/i18n/fineBinderyGlossary";
 import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
+import { useWorkshopText } from "@/marketplace/i18n/workshopText";
 
 const PROFILE_KEY = ["marketplace", "binder", "public-profile"] as const;
 type Profile = Awaited<ReturnType<typeof getMyFineBinderyProfile>>;
@@ -44,11 +45,12 @@ async function imageBase64(file: File): Promise<string> {
 
 export function PublicProfilePage() {
   const { locale, isFineBindery } = useFineBinderyWorkspace();
+  const t = useWorkshopText();
   const load = useServerFn(getMyFineBinderyProfile);
   const query = useQuery({ queryKey: PROFILE_KEY, queryFn: () => load() });
-  if (query.isPending) return <BinderLoading label="Préparation de votre profil FineBindery…" />;
+  if (query.isPending) return <BinderLoading label={t("Préparation de votre profil public…")} />;
   if (query.isError || !query.data)
-    return <ErrorNote>Votre profil public n’a pas pu être chargé.</ErrorNote>;
+    return <ErrorNote>{t("Votre profil public n’a pas pu être chargé.")}</ErrorNote>;
   return (
     <PublicProfileEditor
       key={`${query.data.id}-${query.data.publishedAt ?? "draft"}`}
@@ -68,6 +70,7 @@ function PublicProfileEditor({
   brand: "finebindery" | "mareliure";
   locale: "en" | "fr" | "de" | "it" | "es";
 }) {
+  const t = useWorkshopText();
   const queryClient = useQueryClient();
   const saveProfile = useServerFn(saveMyFineBinderyProfile);
   const publishProfile = useServerFn(setMyFineBinderyProfilePublication);
@@ -124,7 +127,7 @@ function PublicProfileEditor({
       }),
     onSuccess: (next) => {
       apply(next);
-      setNotice("Profil enregistré");
+      setNotice(t("Profil enregistré"));
     },
   });
   const publication = useMutation({
@@ -132,7 +135,7 @@ function PublicProfileEditor({
     onSuccess: (next) => {
       apply(next);
       setNotice(
-        next.profileStatus === "published" ? "Profil publié" : "Profil repassé en brouillon",
+        next.profileStatus === "published" ? t("Profil publié") : t("Profil repassé en brouillon"),
       );
     },
   });
@@ -181,7 +184,7 @@ function PublicProfileEditor({
         className={PRIMARY_BUTTON}
         onClick={() => setPreview((current) => !current)}
       >
-        {preview ? "Fermer l’aperçu" : "Prévisualiser la vitrine"}
+        {preview ? t("Fermer l’aperçu") : t("Prévisualiser la vitrine")}
       </button>
       {preview && (
         <FineBinderyWorkshopPage
@@ -193,8 +196,8 @@ function PublicProfileEditor({
       )}
       <BinderPageHeader
         eyebrow={brand === "mareliure" ? "Ma Reliure" : "Fine Bindery"}
-        title="Profil public"
-        description="Votre page professionnelle partage votre savoir-faire. Rien provenant d’un ouvrage privé n’y paraît sans votre action explicite."
+        title={t("Profil public")}
+        description={t("Votre page professionnelle partage votre savoir-faire. Rien provenant d’un ouvrage privé n’y paraît sans votre action explicite.")}
         action={
           draft.slug && draft.profileStatus === "published" ? (
             <a
@@ -207,7 +210,7 @@ function PublicProfileEditor({
               rel="noreferrer"
               className="inline-flex min-h-11 items-center border border-[#7a2230] px-4 text-sm font-semibold text-[#5f1b27]"
             >
-              Voir ma page publique
+              {t("Voir ma page publique")}
             </a>
           ) : undefined
         }
@@ -217,14 +220,14 @@ function PublicProfileEditor({
         className={`border-l-4 px-5 py-4 text-sm ${draft.profileStatus === "published" ? "border-emerald-700 bg-emerald-50 text-emerald-950" : "border-amber-700 bg-amber-50 text-amber-950"}`}
       >
         <strong className="block">
-          {draft.profileStatus === "published" ? "Profil publié" : "Profil incomplet ou non publié"}
+          {draft.profileStatus === "published" ? t("Profil publié") : t("Profil incomplet ou non publié")}
         </strong>
         <p className="mt-1">
           {draft.missing.length
-            ? `À compléter : ${draft.missing.join(", ")}.`
+            ? t("À compléter : {fields}.", { fields: draft.missing.map((field) => t(field)).join(", ") })
             : !workshopCanWork(draft.approvalStatus)
-              ? "Cet atelier est suspendu : la page ne peut pas être publiée."
-              : `Le profil peut être publié sur ${brand === "mareliure" ? "Ma Reliure" : "Fine Bindery"}.`}
+              ? t("Cet atelier est suspendu : la page ne peut pas être publiée.")
+              : t("Le profil peut être publié sur Ma Reliure.")}
         </p>
         {draft.slug && (
           <p className="mt-2 font-mono text-xs">
@@ -238,11 +241,11 @@ function PublicProfileEditor({
 
       <section className={CARD}>
         <BinderSectionTitle
-          title="Identité professionnelle"
-          detail="Les coordonnées saisies ici sont destinées à être publiques."
+          title={t("Identité professionnelle")}
+          detail={t("Les coordonnées saisies ici sont destinées à être publiques.")}
         />
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Field label="Nom de l’atelier" htmlFor="public-workshop">
+          <Field label={t("Nom de l’atelier")} htmlFor="public-workshop">
             <input
               id="public-workshop"
               className={FIELD}
@@ -250,7 +253,7 @@ function PublicProfileEditor({
               onChange={(event) => set({ workshopName: event.target.value })}
             />
           </Field>
-          <Field label="Nom du professionnel" htmlFor="public-name">
+          <Field label={t("Nom du professionnel")} htmlFor="public-name">
             <input
               id="public-name"
               className={FIELD}
@@ -258,7 +261,7 @@ function PublicProfileEditor({
               onChange={(event) => set({ professionalName: event.target.value })}
             />
           </Field>
-          <Field label="Ville" htmlFor="public-city">
+          <Field label={t("Ville")} htmlFor="public-city">
             <input
               id="public-city"
               className={FIELD}
@@ -266,7 +269,7 @@ function PublicProfileEditor({
               onChange={(event) => set({ city: event.target.value })}
             />
           </Field>
-          <Field label="Code postal" htmlFor="public-postal">
+          <Field label={t("Code postal")} htmlFor="public-postal">
             <input
               id="public-postal"
               className={FIELD}
@@ -274,7 +277,7 @@ function PublicProfileEditor({
               onChange={(event) => set({ postalCode: event.target.value || null })}
             />
           </Field>
-          <Field label="Pays" htmlFor="public-country">
+          <Field label={t("Pays")} htmlFor="public-country">
             <select
               id="public-country"
               className={FIELD}
@@ -284,7 +287,7 @@ function PublicProfileEditor({
               <option value="FR">France</option>
             </select>
           </Field>
-          <Field label="E-mail professionnel" htmlFor="public-email">
+          <Field label={t("E-mail professionnel")} htmlFor="public-email">
             <input
               id="public-email"
               type="email"
@@ -293,7 +296,7 @@ function PublicProfileEditor({
               onChange={(event) => set({ professionalEmail: event.target.value || null })}
             />
           </Field>
-          <Field label="Téléphone professionnel" htmlFor="public-phone">
+          <Field label={t("Téléphone professionnel")} htmlFor="public-phone">
             <input
               id="public-phone"
               type="tel"
@@ -302,7 +305,7 @@ function PublicProfileEditor({
               onChange={(event) => set({ professionalPhone: event.target.value || null })}
             />
           </Field>
-          <Field label="Site web" htmlFor="public-website">
+          <Field label={t("Site internet")} htmlFor="public-website">
             <input
               id="public-website"
               type="url"
@@ -331,7 +334,7 @@ function PublicProfileEditor({
             onPick={(file) => image.mutate({ file, target: "logo" })}
           />
           <ImagePicker
-            title="Photo de l’atelier"
+            title={t("Photo de l’atelier")}
             imageUrl={draft.workshopPhotoUrl}
             inputRef={workshopInput}
             onPick={(file) => image.mutate({ file, target: "workshop" })}
@@ -341,11 +344,11 @@ function PublicProfileEditor({
 
       <section className={CARD}>
         <BinderSectionTitle
-          title="Présentation"
-          detail="Quelques phrases à votre voix : qui vous êtes, ce que vous faites, comment vous travaillez."
+          title={t("Présentation")}
+          detail={t("Quelques phrases à votre voix : qui vous êtes, ce que vous faites, comment vous travaillez.")}
         />
         <div className="mt-5 space-y-4">
-          <Field label="Présentation" htmlFor="public-bio">
+          <Field label={t("Présentation")} htmlFor="public-bio">
             <textarea
               id="public-bio"
               rows={6}
@@ -354,7 +357,7 @@ function PublicProfileEditor({
               onChange={(event) => set({ bio: event.target.value })}
             />
           </Field>
-          <Field label="Parcours" htmlFor="public-training">
+          <Field label={t("Parcours")} htmlFor="public-training">
             <textarea
               id="public-training"
               rows={4}
@@ -363,7 +366,7 @@ function PublicProfileEditor({
               onChange={(event) => set({ training: event.target.value || null })}
             />
           </Field>
-          <Field label="Approche et philosophie" htmlFor="public-philosophy">
+          <Field label={t("Approche et philosophie")} htmlFor="public-philosophy">
             <textarea
               id="public-philosophy"
               rows={4}
@@ -377,11 +380,11 @@ function PublicProfileEditor({
 
       <section className={CARD}>
         <BinderSectionTitle
-          title="Expertise structurée"
-          detail="Ces choix s’affichent sur votre page vitrine et aident vos clients à comprendre ce que vous faites."
+          title={t("Expertise structurée")}
+          detail={t("Ces choix s’affichent sur votre page vitrine et aident vos clients à comprendre ce que vous faites.")}
         />
         <ChoiceGroup
-          title="Spécialités"
+          title={t("Spécialités")}
           values={draft.skills}
           options={BINDER_SKILLS.map((item) => ({
             key: item.slug,
@@ -390,7 +393,7 @@ function PublicProfileEditor({
           onToggle={(value) => toggle("skills", value)}
         />
         <ChoiceGroup
-          title="Langues"
+          title={t("Langues")}
           values={draft.languages}
           options={PUBLIC_LANGUAGES.map((item) => ({
             key: item.code,
@@ -399,7 +402,7 @@ function PublicProfileEditor({
           onToggle={(value) => toggle("languages", value)}
         />
         <ChoiceGroup
-          title="Techniques principales"
+          title={t("Techniques principales")}
           values={draft.techniqueKeys}
           options={PUBLIC_TECHNIQUES.map((item) => ({
             key: item.key,
@@ -408,7 +411,7 @@ function PublicProfileEditor({
           onToggle={(value) => toggle("techniqueKeys", value)}
         />
         <ChoiceGroup
-          title="Matières principales"
+          title={t("Matières principales")}
           values={draft.materialKeys}
           options={PUBLIC_MATERIALS.map((item) => ({
             key: item.key,
@@ -420,8 +423,8 @@ function PublicProfileEditor({
 
       <section className="space-y-5">
         <BinderSectionTitle
-          title="Réalisations"
-          detail="Une réalisation reste privée tant que vous n’avez pas confirmé sa publication."
+          title={t("Réalisations")}
+          detail={t("Une réalisation reste privée tant que vous n’avez pas confirmé sa publication.")}
           count={draft.portfolio.length}
         />
         <form
@@ -431,7 +434,7 @@ function PublicProfileEditor({
             if (newTitle.trim()) create.mutate();
           }}
         >
-          <Field label="Partir d’un ouvrage (facultatif)" htmlFor="portfolio-source-work">
+          <Field label={t("Partir d’un ouvrage (facultatif)")} htmlFor="portfolio-source-work">
             <select
               id="portfolio-source-work"
               className={FIELD}
@@ -443,7 +446,7 @@ function PublicProfileEditor({
                 if (work) setNewTitle(work.title);
               }}
             >
-              <option value="">Réalisation indépendante</option>
+              <option value="">{t("Réalisation indépendante")}</option>
               {works.data?.map((work) => (
                 <option key={work.id} value={work.id}>
                   {work.reference} · {work.title}
@@ -451,11 +454,11 @@ function PublicProfileEditor({
               ))}
             </select>
           </Field>
-          <Field label="Titre de la réalisation" htmlFor="portfolio-new-title">
+          <Field label={t("Titre de la réalisation")} htmlFor="portfolio-new-title">
             <input
               id="portfolio-new-title"
               className={FIELD}
-              placeholder="Ex. Restauration d’un plein cuir du XIXe siècle"
+              placeholder={t("Ex. Restauration d’un plein cuir du XIXe siècle")}
               value={newTitle}
               onChange={(event) => setNewTitle(event.target.value)}
             />
@@ -465,7 +468,7 @@ function PublicProfileEditor({
             className={PRIMARY_BUTTON}
             disabled={!newTitle.trim() || create.isPending}
           >
-            Ajouter
+            {t("Ajouter")}
           </button>
         </form>
         <div className="space-y-5">
@@ -484,8 +487,7 @@ function PublicProfileEditor({
 
       {(save.isError || publication.isError || image.isError || create.isError) && (
         <ErrorNote>
-          L’action n’a pas pu être enregistrée. Vérifiez les champs, les images et l’état de
-          validation de l’atelier.
+          {t("L’action n’a pas pu être enregistrée. Vérifiez les champs et les images.")}
         </ErrorNote>
       )}
       <div className="flex flex-wrap items-center gap-3 border border-[#cfc5b6] bg-[#fffdf8]/95 p-4 shadow-lg backdrop-blur lg:sticky lg:bottom-4 lg:z-20">
@@ -495,7 +497,7 @@ function PublicProfileEditor({
           onClick={() => save.mutate()}
           disabled={save.isPending}
         >
-          Enregistrer le profil
+          {t("Enregistrer le profil")}
         </button>
         <button
           type="button"
@@ -507,7 +509,7 @@ function PublicProfileEditor({
               (!draft.ready || !workshopCanWork(draft.approvalStatus)))
           }
         >
-          {draft.profileStatus === "published" ? "Retirer ma vitrine" : "Publier ma vitrine"}
+          {draft.profileStatus === "published" ? t("Retirer ma vitrine") : t("Publier ma vitrine")}
         </button>
         {notice && (
           <span role="status" className="text-sm text-emerald-700">
@@ -530,6 +532,7 @@ function ImagePicker({
   inputRef: React.RefObject<HTMLInputElement | null>;
   onPick: (file: File) => void;
 }) {
+  const t = useWorkshopText();
   return (
     <div>
       <p className="text-sm font-semibold">{title}</p>
@@ -537,7 +540,7 @@ function ImagePicker({
         <img src={imageUrl} alt={title} className="mt-3 h-32 w-full object-cover" />
       ) : (
         <div className="mt-3 flex h-32 items-center justify-center bg-[#efe9de] text-sm text-[#74695d]">
-          Aucune image
+          {t("Aucune image")}
         </div>
       )}
       <input
@@ -556,9 +559,9 @@ function ImagePicker({
         className="mt-3 min-h-11 border border-[#b9ad9d] bg-white px-4 text-sm font-semibold"
         onClick={() => inputRef.current?.click()}
       >
-        {imageUrl ? "Remplacer" : "Ajouter"}
+        {imageUrl ? t("Remplacer") : t("Ajouter")}
       </button>
-      <p className="mt-2 text-xs text-[#74695d]">JPEG ou PNG, 8 Mo maximum.</p>
+      <p className="mt-2 text-xs text-[#74695d]">{t("JPEG ou PNG, 8 Mo maximum.")}</p>
     </div>
   );
 }
@@ -605,6 +608,8 @@ function PortfolioEditor({
   onChanged: (profile: Profile) => void;
   onDeleted: () => Promise<void>;
 }) {
+  const t = useWorkshopText();
+  const { locale } = useFineBinderyWorkspace();
   const saveItem = useServerFn(saveMyFineBinderyPortfolioItem);
   const uploadPhoto = useServerFn(uploadMyFineBinderyPortfolioPhoto);
   const removeItem = useServerFn(deleteMyFineBinderyPortfolioItem);
@@ -660,18 +665,18 @@ function PortfolioEditor({
     <article className={CARD}>
       <div className="grid gap-5 sm:grid-cols-2">
         <PortfolioPhoto
-          label="Avant"
+          label={t("Avant")}
           url={item.beforePhotoUrl}
           onPick={(file) => photo.mutate({ file, side: "before" })}
         />
         <PortfolioPhoto
-          label="Après"
+          label={t("Après")}
           url={item.afterPhotoUrl}
           onPick={(file) => photo.mutate({ file, side: "after" })}
         />
       </div>
       <div className="mt-5 grid gap-4 sm:grid-cols-[minmax(0,1fr)_8rem]">
-        <Field label="Titre" htmlFor={`portfolio-title-${item.id}`}>
+        <Field label={t("Titre")} htmlFor={`portfolio-title-${item.id}`}>
           <input
             id={`portfolio-title-${item.id}`}
             className={FIELD}
@@ -679,7 +684,7 @@ function PortfolioEditor({
             onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))}
           />
         </Field>
-        <Field label="Année" htmlFor={`portfolio-year-${item.id}`}>
+        <Field label={t("Année")} htmlFor={`portfolio-year-${item.id}`}>
           <input
             id={`portfolio-year-${item.id}`}
             inputMode="numeric"
@@ -690,7 +695,7 @@ function PortfolioEditor({
         </Field>
       </div>
       <div className="mt-4">
-        <Field label="Description" htmlFor={`portfolio-description-${item.id}`}>
+        <Field label={t("Description")} htmlFor={`portfolio-description-${item.id}`}>
           <textarea
             id={`portfolio-description-${item.id}`}
             rows={3}
@@ -703,15 +708,15 @@ function PortfolioEditor({
         </Field>
       </div>
       <ChoiceGroup
-        title="Techniques"
+        title={t("Techniques")}
         values={draft.techniques}
-        options={PUBLIC_TECHNIQUES}
+        options={PUBLIC_TECHNIQUES.map((option) => ({ key: option.key, label: techniqueName(option.key, locale) }))}
         onToggle={(value) => toggleValue("techniques", value)}
       />
       <ChoiceGroup
-        title="Matières"
+        title={t("Matières")}
         values={draft.materials}
-        options={PUBLIC_MATERIALS}
+        options={PUBLIC_MATERIALS.map((option) => ({ key: option.key, label: techniqueName(option.key, locale) }))}
         onToggle={(value) => toggleValue("materials", value)}
       />
       <div className="mt-5 border-t border-[#d8d0c4] pt-5">
@@ -729,8 +734,7 @@ function PortfolioEditor({
             }
           />
           <span>
-            Je confirme disposer de l’autorisation nécessaire pour publier ces images. Elles ne
-            révèlent aucune donnée personnelle, conversation, note, prix ou document privé.
+            {t("Je confirme disposer de l’autorisation nécessaire pour publier ces images. Elles ne révèlent aucune donnée personnelle, conversation, note, prix ou document privé.")}
           </span>
         </label>
         <label className="mt-2 flex min-h-11 items-center gap-3 text-sm font-semibold">
@@ -742,11 +746,11 @@ function PortfolioEditor({
               setDraft((current) => ({ ...current, publish: event.target.checked }))
             }
           />
-          Afficher cette réalisation sur ma page publique
+          {t("Afficher cette réalisation sur ma page publique")}
         </label>
       </div>
       {(mutation.isError || photo.isError || remove.isError) && (
-        <ErrorNote>Cette réalisation n’a pas pu être enregistrée.</ErrorNote>
+        <ErrorNote>{t("Cette réalisation n’a pas pu être enregistrée.")}</ErrorNote>
       )}
       <div className="mt-4 flex flex-wrap gap-3">
         <button
@@ -755,7 +759,7 @@ function PortfolioEditor({
           onClick={() => mutation.mutate()}
           disabled={mutation.isPending}
         >
-          Enregistrer
+          {t("Enregistrer")}
         </button>
         <button
           type="button"
@@ -763,7 +767,7 @@ function PortfolioEditor({
           onClick={() => remove.mutate()}
           disabled={remove.isPending}
         >
-          Supprimer
+          {t("Supprimer")}
         </button>
       </div>
     </article>
@@ -780,18 +784,19 @@ function PortfolioPhoto({
   onPick: (file: File) => void;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const t = useWorkshopText();
   return (
     <div>
       <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#74695d]">{label}</p>
       {url ? (
         <img
           src={url}
-          alt={`${label} intervention`}
+          alt={t("{label} intervention", { label })}
           className="mt-2 aspect-[4/3] w-full object-cover"
         />
       ) : (
         <div className="mt-2 flex aspect-[4/3] items-center justify-center bg-[#efe9de] text-sm text-[#74695d]">
-          Photo {label.toLowerCase()}
+          {t("Photo : {label}", { label: label.toLowerCase() })}
         </div>
       )}
       <input
@@ -810,7 +815,7 @@ function PortfolioPhoto({
         className="mt-2 min-h-11 border border-[#b9ad9d] bg-white px-3 text-sm font-semibold"
         onClick={() => input.current?.click()}
       >
-        {url ? "Remplacer" : "Ajouter la photo"}
+        {url ? t("Remplacer") : t("Ajouter la photo")}
       </button>
     </div>
   );

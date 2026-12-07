@@ -1,3 +1,5 @@
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
+
 /** Nombre de composantes d'un JPEG, lu dans son en-tête ; `null` si l'en-tête est illisible. */
 export function jpegComponents(bytes: Uint8Array): number | null {
   let at = 2;
@@ -13,7 +15,7 @@ export function jpegComponents(bytes: Uint8Array): number | null {
 /** Un JPEG CMJN ne peut pas entrer dans un document PDF/A : il faut le refuser avant de le ranger. */
 export const isCmykJpeg = (bytes: Uint8Array) => jpegComponents(bytes) === 4;
 
-export const IMAGE_CMYK_MESSAGE = "Cette image est en CMJN, un format réservé à l'impression. Enregistrez-la en RVB, puis ajoutez-la de nouveau.";
+export const IMAGE_CMYK_MESSAGE = wt("Cette image est en CMJN, un format réservé à l'impression. Enregistrez-la en RVB, puis ajoutez-la de nouveau.");
 
 /** Le refus CMJN dit quoi faire ; toute autre erreur garde le message de l'écran. */
 export const imageUploadProblem = (error: unknown, fallback: string) =>

@@ -1,4 +1,5 @@
 import { BINDER_SKILLS } from "./skills";
+import { wt } from "@/marketplace/i18n/workshopTextMarker";
 
 export {
   FINE_BINDERY_PREFERRED_LANGUAGE_KEY,
@@ -51,10 +52,10 @@ export interface PublicProfileReadinessInput {
 
 export function publicProfileMissing(input: PublicProfileReadinessInput): string[] {
   const missing: string[] = [];
-  if (!input.workshopName?.trim()) missing.push("nom de l’atelier");
-  if (!input.city?.trim()) missing.push("ville");
-  if (!input.bio?.trim()) missing.push("présentation");
-  if (input.skills.length === 0) missing.push("au moins une spécialité");
+  if (!input.workshopName?.trim()) missing.push(wt("nom de l’atelier"));
+  if (!input.city?.trim()) missing.push(wt("ville"));
+  if (!input.bio?.trim()) missing.push(wt("présentation"));
+  if (input.skills.length === 0) missing.push(wt("au moins une spécialité"));
   return missing;
 }
 
