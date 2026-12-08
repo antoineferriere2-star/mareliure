@@ -419,7 +419,10 @@ export const getPublicFineBinderyProfile = createServerFn({ method: "GET" })
     const { data: binder, error } = await sb.from("marketplace_binders").select(publicProfileColumns)
       .eq("personal_referral_slug", data.slug)
       .eq("public_profile_status", "published").eq("is_demo", false).maybeSingle();
-    if (error || !binder || !workshopCanWork(binder.status)) return null;
+    // Une panne de lecture n est pas une vitrine absente : la route répondrait 404 et un moteur
+    // désindexerait une vraie vitrine. Elle remonte en erreur (500, temporaire).
+    if (error) throw new Error("public_profile_unavailable");
+    if (!binder || !workshopCanWork(binder.status)) return null;
     if (!(await loadWorkshopSubscription(sb, binder.id)).canCreate) return null;
     const [skills, portfolio, logoUrl, workshopPhotoUrl] = await Promise.all([
       skillsFor(sb, binder.id), publicPortfolioFor(sb, binder.id),

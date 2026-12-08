@@ -69,7 +69,9 @@ export function Plate({
           src={photo.src}
           srcSet={photo.srcSet}
           sizes={sizes}
-          alt={alt}
+          // Sans texte alternatif, la légende textuelle en tient lieu : douze planches de
+          // /en/fine-binding sortaient en alt="", invisibles pour la recherche d images (8 décembre 2026).
+          alt={alt || (typeof caption === "string" ? caption : "")}
           loading={priority ? "eager" : "lazy"}
           decoding={priority ? "sync" : "async"}
           fetchPriority={priority ? "low" : undefined}

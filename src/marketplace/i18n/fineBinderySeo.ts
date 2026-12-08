@@ -14,7 +14,9 @@ export function fineBinderyLocalizedHead(locale: FineBinderyLocale, options: { t
       { property: "og:type", content: options.type ?? "website" }, { property: "og:site_name", content: "Fine Bindery" },
       { property: "og:title", content: options.title }, { property: "og:description", content: options.description },
       { property: "og:url", content: canonical }, { property: "og:locale", content: OG_LOCALE[locale] },
-      ...fineBinderyAlternates(options.pathWithoutLocale).filter((item) => item.locale !== locale && item.locale !== "x-default").map((item) => ({ property: "og:locale:alternate", content: OG_LOCALE[item.locale as FineBinderyLocale] })),
+      // Pas d og:locale:alternate : le HeadContent de TanStack déduplique les meta par property, seule
+      // la dernière langue sortait (es_ES, constaté le 8 décembre 2026) ; les hreflang portent les langues.
+      { name: "twitter:title", content: options.title }, { name: "twitter:description", content: options.description },
       ...(options.image ? [{ property: "og:image", content: options.image }] : []),
     ],
     links: [
