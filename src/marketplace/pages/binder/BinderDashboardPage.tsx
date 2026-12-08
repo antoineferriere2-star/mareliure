@@ -39,6 +39,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BinderEmptyState, BinderPageHeader, BinderRetryNote, BinderSectionTitle } from "./BinderPageUi";
 import { agendaTexts, dashboardCopy, longDate, translateMissing, type DashboardCopy } from "./dashboardCopy";
 import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
+import { RequestLinkCard } from "./RequestLinkCard";
 
 /** Les mêmes clés que la navigation et les écrans détaillés : une écriture ailleurs rafraîchit aussi cette page. */
 const CASES_KEY = ["marketplace", "binder", "cases"] as const;
@@ -130,6 +131,8 @@ export function BinderDashboardPage() {
       </section>
 
       {invoices.data && !invoices.data.some((invoice) => invoice.status !== "draft") && <FirstInvoiceGuide t={t} />}
+
+      <RequestLinkCard />
 
       <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start xl:gap-12">
         <section aria-labelledby="now-heading" aria-busy={loading} className="min-w-0 space-y-4">

@@ -110,4 +110,9 @@ export const ACCOUNT_PAGES_TEXT: readonly WorkshopTextEntry[] = [
   ["Ajouter", "Add", "Hinzufügen", "Aggiungi", "Añadir"],
   ["Votre atelier", "Your workshop", "Ihre Werkstatt", "Il vostro laboratorio", "Su taller"],
   ["À vérifier", "To check", "Zu prüfen", "Da verificare", "Por revisar"],
+  ["Votre lien de demande", "Your request link", "Ihr Anfragelink", "Il tuo link per le richieste", "Tu enlace de solicitud"],
+  ["Donnez ce lien à vos clients, sur votre site, vos réseaux ou vos e-mails : chaque demande déposée arrive dans « Projets ». Il fonctionne même si votre page vitrine n'est pas publiée.", "Share this link with your clients, on your website, social media or emails: every request submitted through it arrives in “Projects”. It works even if your showcase page is not published.", "Geben Sie diesen Link an Ihre Kunden weiter, auf Ihrer Website, in sozialen Netzwerken oder E-Mails: Jede darüber gestellte Anfrage erscheint unter „Projekte“. Er funktioniert auch, wenn Ihre Werkstattseite nicht veröffentlicht ist.", "Condividi questo link con i tuoi clienti, sul tuo sito, sui social o nelle e-mail: ogni richiesta inviata da lì arriva in «Progetti». Funziona anche se la tua vetrina non è pubblicata.", "Comparte este enlace con tus clientes, en tu web, tus redes o tus correos: cada solicitud enviada por él llega a «Proyectos». Funciona aunque tu escaparate no esté publicado."],
+  ["Copier le lien", "Copy link", "Link kopieren", "Copia il link", "Copiar el enlace"],
+  ["Lien copié", "Link copied", "Link kopiert", "Link copiato", "Enlace copiado"],
+  ["Atelier de test : il n'a pas de lien de demande public.", "Test workshop: it has no public request link.", "Testwerkstatt: Sie hat keinen öffentlichen Anfragelink.", "Laboratorio di prova: non ha un link pubblico per le richieste.", "Taller de prueba: no tiene enlace público de solicitud."],
 ];
