@@ -172,6 +172,31 @@ export const getMyFineBinderyProfile = createServerFn({ method: "GET" })
     return projectProfile(sb, await myBinder(sb, context.userId));
   });
 
+/**
+ * Le lien de demande de l'atelier (`/a/<slug>`), à donner à ses clients : chaque demande déposée
+ * par ce lien arrive dans « Demandes ». Il fonctionne sans page publiée ; il est réservé ici dès la
+ * première visite de l'accueil, au lieu d'attendre l'enregistrement du profil public.
+ * Un atelier de test, suspendu ou refusé n'a pas de lien : `/a/<slug>` ne le résout pas.
+ */
+export const ensureMyRequestLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ slug: string | null; reason: "blocked" | "test" | null }> => {
+    const sb = await admin();
+    const binder = await myBinder(sb, context.userId);
+    if (!workshopCanWork(binder.status)) return { slug: null, reason: "blocked" };
+    if (await isTestWorkshop(sb, binder.id)) return { slug: null, reason: "test" };
+    if (binder.personal_referral_slug) return { slug: binder.personal_referral_slug, reason: null };
+    const slug = await reserveStableSlug(sb, binder);
+    const { error } = await sb.from("marketplace_binders")
+      .update({ personal_referral_slug: slug })
+      .eq("id", binder.id)
+      .is("personal_referral_slug", null);
+    if (error) fail(error.code === "23505" ? 409 : 500, wt("L'opération n'a pas pu aboutir. Réessayez."));
+    // Une réservation concurrente (autre onglet, profil public) a pu gagner : on relit.
+    const { data } = await sb.from("marketplace_binders").select("personal_referral_slug").eq("id", binder.id).single();
+    return { slug: data?.personal_referral_slug ?? slug, reason: null };
+  });
+
 export const saveMyFineBinderyProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => profileInput.parse(data))
