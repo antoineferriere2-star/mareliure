@@ -131,10 +131,10 @@ export const mareliureOrganizationSchema = {
   url: `${MARELIURE_SITE_URL}/`,
   logo: {
     "@type": "ImageObject",
-    url: `${MARELIURE_SITE_URL}/mareliure-icon.svg`,
+    url: `${MARELIURE_SITE_URL}/icons/mareliure/icon-512.png`,
   },
   description:
-    "Service de reliure, restauration et création de livres, confié à des artisans relieurs indépendants installés en France.",
+    "Logiciel de devis et factures pour les relieurs et les ateliers de restauration de livres : devis, factures, avoirs et règlements suivis au même endroit.",
   areaServed: { "@type": "Country", name: "France" },
 } as const;
 
@@ -174,10 +174,10 @@ export const fineBinderyOrganizationSchema = {
   url: `${FINE_BINDERY_SITE_URL}/`,
   logo: {
     "@type": "ImageObject",
-    url: `${FINE_BINDERY_SITE_URL}/mareliure-icon.svg`,
+    url: `${FINE_BINDERY_SITE_URL}/icons/finebindery/icon-512.png`,
   },
   description:
-    "The European network for bookbinding and book conservation, opening with independent ateliers in France.",
+    "Quote and invoice software for bookbinders and book conservation workshops: quotes, invoices, credit notes and payments tracked in one place.",
 } as const;
 
 export const fineBinderyWebsiteSchema = {

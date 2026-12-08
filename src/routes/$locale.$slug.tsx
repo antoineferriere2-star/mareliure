@@ -8,7 +8,13 @@ import { DISCIPLINES } from "@/marketplace/pages/fineBindery/disciplines";
 
 export const Route = createFileRoute("/$locale/$slug")({
   beforeLoad: ({ params }) => { if (!isFineBinderyLocale(params.locale) || ["professionals", "project", ...DISCIPLINES.map((d) => d.slug as string)].includes(params.slug)) throw notFound(); },
-  loader: ({ params }) => getPublicFineBinderyProfile({ data: { slug: params.slug } }),
+  // Vitrine absente : vraie 404 (elle répondait 200 + noindex, une « soft 404 » pour Google).
+  loader: async ({ params }) => {
+    if (params.slug.length < 3 || params.slug.length > 64) throw notFound();
+    const profile = await getPublicFineBinderyProfile({ data: { slug: params.slug } });
+    if (!profile) throw notFound();
+    return profile;
+  },
   head: ({ loaderData, params }) => {
     if (!isFineBinderyLocale(params.locale)) return {};
     if (!loaderData) return { meta: [{ title: `${fineBinderyHeadCopy(params.locale).profileNotFound} — Fine Bindery` }, { name: "robots", content: "noindex, nofollow" }] };
@@ -16,7 +22,13 @@ export const Route = createFileRoute("/$locale/$slug")({
     return { ...fineBinderyLocalizedHead(params.locale, { title: copy.seo.profileTitle(loaderData.workshopName), description: copy.seo.profileDescription(loaderData.workshopName, loaderData.city), pathWithoutLocale: params.slug, type: "profile", image: loaderData.workshopPhotoUrl ?? loaderData.logoUrl }), scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "ProfessionalService", name: loaderData.workshopName, url: `https://finebindery.com/${params.locale}/${params.slug}`, description: loaderData.bio, founder: loaderData.professionalName, address: { "@type": "PostalAddress", addressLocality: loaderData.city, postalCode: loaderData.postalCode ?? undefined, addressCountry: loaderData.countryCode }, knowsLanguage: loaderData.languages, sameAs: [loaderData.websiteUrl, loaderData.instagramUrl].filter(Boolean) }) }] };
   },
   component: LocalizedWorkshop,
+  notFoundComponent: LocalizedWorkshopNotFound,
 });
+
+function LocalizedWorkshopNotFound() {
+  const { locale } = Route.useParams();
+  return isFineBinderyLocale(locale) ? <FineBinderyWorkshopNotFound locale={locale} /> : null;
+}
 
 function LocalizedWorkshop() {
   const { locale } = Route.useParams(); const profile = Route.useLoaderData();

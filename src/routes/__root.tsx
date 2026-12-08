@@ -116,9 +116,9 @@ const FINE_BINDERY_OG_IMAGE = "https://finebindery.com/og/finebindery-1200x630.p
 
 const FINE_BINDERY_BRAND = {
   lang: "en",
-  title: "Fine Bindery — Exceptional French Bookbinding",
+  title: "Fine Bindery — quote and invoice software for bookbinders",
   description:
-    "The European network for bookbinding and book conservation. Discover independent ateliers, present your project and work with the right one — opening in France.",
+    "Fine Bindery is the quote and invoice software for bookbinders and conservation workshops: quotes, invoices, credit notes and payments tracked in one place. You are paid directly by your clients.",
   author: "Fine Bindery",
   icons: brandIcons("finebindery"),
   themeClass: "brand-mareliure" as string | undefined,
@@ -233,7 +233,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               { property: "og:image", content: MARELIURE_OG_IMAGE },
               { property: "og:image:width", content: "1200" },
               { property: "og:image:height", content: "630" },
-              { property: "og:image:alt", content: "Ma Reliure — reliure, restauration et création de livres par des artisans indépendants" },
+              { property: "og:image:alt", content: "Ma Reliure — logiciel de devis et factures pour relieurs" },
               { name: "twitter:image", content: MARELIURE_OG_IMAGE },
             ]
           : []),
@@ -245,7 +245,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
               { property: "og:image", content: FINE_BINDERY_OG_IMAGE },
               { property: "og:image:width", content: "1200" },
               { property: "og:image:height", content: "630" },
-              { property: "og:image:alt", content: "Fine Bindery — the European network for bookbinding and book conservation" },
+              { property: "og:image:alt", content: "Fine Bindery — quote and invoice software for bookbinders" },
               { name: "twitter:image", content: FINE_BINDERY_OG_IMAGE },
             ]
           : []),

@@ -6,6 +6,7 @@ import { isMaReliure } from "./brand";
 import { canonicalRedirectUrl } from "./marketplace/brand/wwwRedirect";
 import { maintenanceResponse } from "./maintenance";
 import { bufferMissionHtml } from "./lib/bufferMissionHtml";
+import { withPrivateSpaceRobots } from "./lib/privateSpaceRobots";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -61,7 +62,9 @@ export default {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       // Page de Mission rendue en entier, rendu relancé si React plante en flux (bufferMissionHtml.ts).
-      return await bufferMissionHtml(request, await normalizeCatastrophicSsrResponse(response), () => handler.fetch(new Request(request), env, ctx));
+      const rendered = await bufferMissionHtml(request, await normalizeCatastrophicSsrResponse(response), () => handler.fetch(new Request(request), env, ctx));
+      // Espaces connectés : jamais indexés (privateSpaceRobots.ts).
+      return withPrivateSpaceRobots(new URL(request.url).pathname, rendered);
     } catch (error) {
       console.error(error);
       return new Response(renderErrorPage(), {

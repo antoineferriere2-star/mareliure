@@ -67,10 +67,14 @@ export function canonicalRedirectUrl(requestUrl: string): string | null {
   if (apex === APEX_HOST_BY_BRAND.MA_RELIURE && url.pathname.replace(/\/+$/, "") === `/m/${BOOKBINDING_PUBLIC_TOKEN}` && !url.searchParams.get("ref")) {
     return `https://${APEX_HOST_BY_BRAND.MA_RELIURE}/`;
   }
-  const legacy = LEGACY_PAGE_REDIRECTS[url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname];
-  const owner = legacy?.owner ?? publicPageOwner(url.pathname);
+  // Barre oblique finale : /tarifs/ et /en/ répondaient par une 307 du routeur (audit du
+  // 8 décembre 2026), redirection temporaire que les moteurs ne consolident pas. Une seule 301
+  // vers l'adresse sans barre, celle des sitemaps et des canonicals.
+  const path = url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") || "/" : url.pathname;
+  const legacy = LEGACY_PAGE_REDIRECTS[path];
+  const owner = legacy?.owner ?? publicPageOwner(path);
   const targetHost = owner ? APEX_HOST_BY_BRAND[owner] : apex;
-  const targetPath = legacy?.path ?? (targetHost === APEX_HOST_BY_BRAND.FINE_BINDERY && url.pathname === "/" ? "/en" : url.pathname);
+  const targetPath = legacy?.path ?? (targetHost === APEX_HOST_BY_BRAND.FINE_BINDERY && path === "/" ? "/en" : path);
   if (host === targetHost && url.protocol === "https:" && targetPath === url.pathname) return null;
   url.protocol = "https:";
   url.hostname = targetHost;

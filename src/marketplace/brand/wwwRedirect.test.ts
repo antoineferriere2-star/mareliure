@@ -94,6 +94,15 @@ describe("canonicalRedirectUrl", () => {
     expect(canonicalRedirectUrl("http://example.com/")).toBeNull();
   });
 
+  it("retire la barre oblique finale en une seule 301 (audit du 8 décembre 2026)", () => {
+    expect(canonicalRedirectUrl("https://mareliure.fr/tarifs/")).toBe("https://mareliure.fr/tarifs");
+    expect(canonicalRedirectUrl("https://finebindery.com/en/")).toBe("https://finebindery.com/en");
+    expect(canonicalRedirectUrl("https://finebindery.com/en/fine-binding//?x=1")).toBe("https://finebindery.com/en/fine-binding?x=1");
+    expect(canonicalRedirectUrl("http://www.mareliure.fr/demonstration/")).toBe("https://mareliure.fr/demonstration");
+    expect(canonicalRedirectUrl("https://mareliure.fr/")).toBeNull();
+    expect(canonicalRedirectUrl("http://localhost:3000/tarifs/")).toBeNull();
+  });
+
   it("ne jette pas sur une URL malformée", () => {
     expect(canonicalRedirectUrl("not a url")).toBeNull();
   });

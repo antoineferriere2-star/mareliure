@@ -9,9 +9,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { FineBinderyLandingPage } from "@/marketplace/pages/fineBindery/FineBinderyLanding";
 import { EDITORIAL_FONT_PRELOAD } from "@/marketplace/pages/landing/content";
 
-const TITLE = "Fine Bindery — Exceptional French Bookbinding";
+const TITLE = "Fine Bindery — quote and invoice software for bookbinders";
 const DESCRIPTION =
-  "The European network for bookbinding and book conservation. Discover independent ateliers, present your project and work with the right one — opening in France.";
+  "Fine Bindery is the quote and invoice software for bookbinders and conservation workshops: quotes, invoices, credit notes and payments tracked in one place. You are paid directly by your clients.";
 
 export const Route = createFileRoute("/fine-bindery")({
   head: () => ({
