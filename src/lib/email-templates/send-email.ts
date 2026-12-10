@@ -77,6 +77,8 @@ export interface SendTemplateEmailOptions {
   /** Dedupes retries of the same logical send; defaults to a random UUID (no dedupe). */
   idempotencyKey?: string;
   replyTo?: string;
+  /** Marketplace only (Resend) — pièces jointes, contenu en base64. */
+  attachments?: { filename: string; content: string }[];
   /** Marketplace only — decides the display name (and, once verified, the domain) of the sender. Ignored for Métré Build sends. */
   brand?: MarketplaceBrand;
 }
@@ -133,6 +135,7 @@ export async function sendTemplateEmail(
         replyTo: options.replyTo ?? MARELIURE_CONTACT_EMAIL,
         idempotencyKey,
         tag: templateName,
+        attachments: options.attachments,
       },
       {
         apiKey,
@@ -143,6 +146,8 @@ export async function sendTemplateEmail(
     return { sent: true };
   }
 
+  // Un envoi amputé de sa pièce jointe serait pire qu'un échec.
+  if (options.attachments?.length) throw new Error("Attachments are only supported with Resend");
   const apiKey = process.env.LOVABLE_API_KEY;
   if (!apiKey) {
     throw new Error("LOVABLE_API_KEY is not configured");

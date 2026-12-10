@@ -94,6 +94,7 @@ export type BinderQuotesErrorCode =
   | "seller_changed"
   | "photo_library_full"
   | "workshop_suspended"
+  | "email_failed"
   | "failed";
 
 const STATUS_BY_CODE: Record<BinderQuotesErrorCode, number> = {
@@ -108,6 +109,7 @@ const STATUS_BY_CODE: Record<BinderQuotesErrorCode, number> = {
   seller_changed: 409,
   photo_library_full: 409,
   workshop_suspended: 403,
+  email_failed: 502,
   failed: 500,
 };
 

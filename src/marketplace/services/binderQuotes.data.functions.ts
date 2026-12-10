@@ -69,6 +69,9 @@ import { circuitRefusal } from "@/marketplace/cases/commercialOrigin";
 import { loadWorkshopSubscription } from "./workshopSubscription.server";
 import { WORKSHOP_SUSPENDED_MESSAGE } from "@/marketplace/binders/workshopStatus";
 
+import { sendDocumentEmail } from "./documentEmail.server";
+import { getRequestHost } from "@tanstack/react-start/server";
+import { resolveMarketplaceBrandForRequest } from "@/marketplace/brand/resolveRequestBrand.server";
 import { wt } from "@/marketplace/i18n/workshopTextMarker";
 const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   no_binder: wt("Aucun atelier n'est associé à ce compte."),
@@ -82,6 +85,7 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   seller_changed: "seller_changed",
   photo_library_full: OPERATION_PHOTO_LIBRARY_FULL_MESSAGE,
   workshop_suspended: WORKSHOP_SUSPENDED_MESSAGE,
+  email_failed: wt("L'e-mail n'est pas parti. Vérifiez l'adresse du client puis réessayez."),
   failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
 };
 
@@ -563,6 +567,29 @@ export const getMyInvoicePdf = createServerFn({ method: "GET" })
       return { filename: `facture-${safeFileName(invoice.number)}.pdf`, base64 };
     }),
   );
+
+const documentEmailInput = z
+  .object({
+    kind: z.enum(["quote", "invoice"]),
+    id: z.string().uuid(),
+    to: z.string().trim().email().max(254),
+    message: z.string().trim().max(1000),
+    locale: z.enum(["fr", "en", "de", "it", "es"]),
+  })
+  .strict();
+
+/**
+ * Envoyer le document au client. Un devis change de statut : refusé à un atelier suspendu.
+ * Une facture déjà émise peut toujours partir (suspendu = il facture encore le travail fait).
+ */
+export const sendMyDocumentByEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data: unknown) => documentEmailInput.parse(data))
+  .handler(({ context, data }) => {
+    const brand = resolveMarketplaceBrandForRequest(getRequestHost(), process.env.MARKETPLACE_BRAND_OVERRIDE);
+    const work = (binderId: string, sb: Awaited<ReturnType<typeof admin>>) => sendDocumentEmail(sb, binderId, data, brand);
+    return data.kind === "quote" ? runWrite(context.userId, work) : run(context.userId, work);
+  });
 
 export const getMyCreditNotePdf = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

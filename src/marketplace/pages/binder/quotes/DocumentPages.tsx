@@ -52,6 +52,7 @@ import {
   QuoteStatusBadge,
   SECONDARY_BUTTON,
 } from "./quoteUi";
+import { SendDocumentPanel } from "./SendDocumentPanel";
 import { INVOICES_KEY, QUOTES_KEY } from "./quoteQueryKeys";
 import {
   acceptOwnQuote,
@@ -485,6 +486,10 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
       )}
 
       <DocumentBody doc={doc} />
+
+      {(current === "draft" || current === "sent" || current === "accepted") && (
+        <SendDocumentPanel kind="quote" id={doc.id} clientEmail={doc.client.email} onSent={refresh} />
+      )}
 
       {allowedTransitions(current).length > 0 && (
         <section aria-labelledby="doc-status" className={CARD}>
@@ -995,6 +1000,12 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
       )}
       {doc.status !== "draft" && (
         <>
+          <SendDocumentPanel
+            kind="invoice"
+            id={doc.id}
+            clientEmail={doc.client.email}
+            onSent={() => undefined}
+          />
           <ExternalSettlementPanel invoiceId={invoiceId} />
           <OnlineInvoicePaymentPanel doc={doc} />
         </>
