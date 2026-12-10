@@ -22,6 +22,8 @@ export interface ResendMessage {
   idempotencyKey?: string;
   /** Le gabarit, pour retrouver un envoi dans le tableau de bord Resend. */
   tag?: string;
+  /** Pièces jointes, contenu en base64. */
+  attachments?: { filename: string; content: string }[];
 }
 
 export class ResendEmailError extends Error {
@@ -65,6 +67,7 @@ export async function sendResendEmail(
     html: message.html,
     text: message.text,
     ...(message.replyTo ? { reply_to: message.replyTo } : {}),
+    ...(message.attachments?.length ? { attachments: message.attachments } : {}),
     ...(message.tag && TAG_VALUE.test(message.tag)
       ? { tags: [{ name: "template", value: message.tag }] }
       : {}),

@@ -1,0 +1,80 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const send = vi.fn();
+const setStatus = vi.fn();
+let doc: Record<string, unknown>;
+
+vi.mock("@/lib/email-templates/send-email", () => ({ sendTemplateEmail: (...args: unknown[]) => send(...args) }));
+vi.mock("@/marketplace/quotes/documentPdf", () => ({ renderDocumentPdf: async () => ({ base64: "UERG" }) }));
+vi.mock("./issuedDocumentPdf.server", () => ({ issuedPdfBase64: async () => "RkFDVFVSRQ==" }));
+vi.mock("./binderQuotes.server", () => ({
+  BinderQuotesError: class extends Error {
+    constructor(readonly code: string, readonly missing: string[] = []) { super(code); }
+  },
+  getQuote: async () => doc,
+  getInvoice: async () => doc,
+  setQuoteStatus: (...args: unknown[]) => setStatus(...args),
+}));
+
+import { sendDocumentEmail, type DocumentEmailInput } from "./documentEmail.server";
+
+const input: DocumentEmailInput = { kind: "quote", id: "q1", to: "client@example.test", message: "À bientôt", locale: "fr" };
+const run = (patch: Partial<DocumentEmailInput> = {}) => sendDocumentEmail({} as never, "b1", { ...input, ...patch }, "MA_RELIURE");
+
+beforeEach(() => {
+  send.mockReset().mockResolvedValue({ sent: true });
+  setStatus.mockReset();
+  doc = { status: "draft", number: "D-2026/001", currency: "EUR", totalTtcCents: 24000, client: { name: "Camille" }, issuer: { email: "atelier@example.test", workshopName: "Atelier Exemple" } };
+});
+
+describe("envoyer un devis ou une facture au client", () => {
+  it("joint le PDF, répond à l'atelier et passe le brouillon à « Envoyé »", async () => {
+    await expect(run()).resolves.toEqual({ sentTo: "client@example.test" });
+    const [template, to, options] = send.mock.calls[0];
+    expect(template).toBe("workshop-document");
+    expect(to).toBe("client@example.test");
+    expect(options.replyTo).toBe("atelier@example.test");
+    expect(options.attachments).toEqual([{ filename: "devis-D-2026-001.pdf", content: "UERG" }]);
+    expect(setStatus).toHaveBeenCalledWith({}, "b1", "q1", "sent");
+  });
+
+  it("ne change pas le statut d'un devis déjà accepté", async () => {
+    doc.status = "accepted";
+    await run();
+    expect(setStatus).not.toHaveBeenCalled();
+  });
+
+  it("sans e-mail d'atelier, rien ne part : le client n'aurait personne à qui répondre", async () => {
+    doc.issuer = { email: null };
+    await expect(run()).rejects.toMatchObject({ code: "profile_incomplete" });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it.each(["refused", "expired", "invoiced"])("refuse un devis au statut %s", async (status) => {
+    doc.status = status;
+    await expect(run()).rejects.toMatchObject({ code: "conflict" });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("une facture part avec son PDF archivé, jamais en brouillon", async () => {
+    doc.status = "draft";
+    await expect(run({ kind: "invoice" })).rejects.toMatchObject({ code: "conflict" });
+    doc.status = "issued";
+    await run({ kind: "invoice" });
+    expect(send.mock.calls[0][2].attachments[0]).toEqual({ filename: "facture-D-2026-001.pdf", content: "RkFDVFVSRQ==" });
+    expect(setStatus).not.toHaveBeenCalled();
+  });
+
+  it("si l'envoi échoue, le devis reste en brouillon", async () => {
+    send.mockRejectedValue(new Error("resend"));
+    await expect(run()).rejects.toMatchObject({ code: "email_failed" });
+    expect(setStatus).not.toHaveBeenCalled();
+  });
+
+  it("la même saisie le même jour porte la même clé, un autre destinataire en porte une autre", async () => {
+    await run(); await run(); await run({ to: "autre@example.test" });
+    const keys = send.mock.calls.map((call) => call[2].idempotencyKey);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[0]);
+  });
+});
