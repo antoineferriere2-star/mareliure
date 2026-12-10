@@ -16,6 +16,7 @@ import {
   PUBLIC_TECHNIQUE_KEYS,
   publicProfileMissing,
 } from "@/marketplace/binders/fineBinderyProfile";
+import { MIN_BIO_LENGTH } from "@/marketplace/binders/profileSteps";
 import { loadWorkshopSubscription } from "./workshopSubscription.server";
 import { isValidReferralSlug, slugify } from "@/marketplace/binders/referral";
 import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
@@ -39,11 +40,13 @@ const profileInput = z.object({
   professionalPhone: optionalText(50),
   websiteUrl: z.string().trim().url().max(500).nullable(),
   instagramUrl: z.string().trim().url().max(500).nullable(),
-  bio: z.string().trim().min(20).max(3000),
+  // Un brouillon se remplit en plusieurs fois : la présentation et les spécialités peuvent
+  // rester vides tant que la page n'est pas publiée (voir saveMyFineBinderyProfile).
+  bio: z.string().trim().max(3000).refine((value) => value === "" || value.length >= MIN_BIO_LENGTH),
   training: optionalText(3000),
   philosophy: optionalText(3000),
   languages: z.array(z.enum(PUBLIC_LANGUAGE_CODES as [string, ...string[]])).min(1).max(5),
-  skills: z.array(z.enum(PUBLIC_SPECIALTY_KEYS as [string, ...string[]])).min(1).max(10),
+  skills: z.array(z.enum(PUBLIC_SPECIALTY_KEYS as [string, ...string[]])).max(10),
   techniqueKeys: z.array(z.enum(PUBLIC_TECHNIQUE_KEYS as [string, ...string[]])).max(8),
   materialKeys: z.array(z.enum(PUBLIC_MATERIAL_KEYS as [string, ...string[]])).max(3),
 }).strict();
@@ -203,6 +206,10 @@ export const saveMyFineBinderyProfile = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const sb = await admin();
     const binder = await myBinder(sb, context.userId);
+    // Une page en ligne reste complète : l'enregistrer à moitié vide la ferait disparaître.
+    if (binder.public_profile_status === "published" && !canPublishPublicProfile(data)) {
+      fail(409, wt("Votre page est en ligne : la présentation et au moins une spécialité sont obligatoires."));
+    }
     const slug = await reserveStableSlug(sb, binder);
     const { error } = await sb.from("marketplace_binders").update({
       workshop_name: data.workshopName,
@@ -214,7 +221,7 @@ export const saveMyFineBinderyProfile = createServerFn({ method: "POST" })
       professional_phone: data.professionalPhone,
       website_url: data.websiteUrl,
       instagram_url: data.instagramUrl,
-      bio: data.bio,
+      bio: data.bio || null,
       training: data.training,
       public_philosophy: data.philosophy,
       spoken_languages: [...new Set(data.languages)],
