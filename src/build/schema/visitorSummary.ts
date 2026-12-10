@@ -40,6 +40,14 @@ export interface DisplayPhotoReference {
   caption?: string;
 }
 
+/** A price computed for the visitor at submission, already formatted in their language. Built by the deployment; the view only lays it out. */
+export interface VisitorEstimate {
+  title: string;
+  lines: SummaryItem[];
+  total: SummaryItem;
+  note: string;
+}
+
 export const VISITOR_SUMMARY_VERSION = 1;
 
 export interface VisitorProjectSummary {
@@ -56,6 +64,8 @@ export interface VisitorProjectSummary {
   /** proposal.confirmationText, verbatim, or null when the workspace never configured one — the view layer supplies the localized generic fallback, never this module. */
   confirmationText: string | null;
   submittedAt: string;
+  /** Only present when the deployment computed a price at submission. Frozen then: a later price change never rewrites it. */
+  estimate?: VisitorEstimate;
   /** Only present when the Mission's Playbook enabled the visual-preview capability at submit time — absent (not null) for every Mission that predates or never opted into this feature, so old snapshots stay byte-for-byte compatible. Frozen at submission; never recomputed from a later Playbook edit. */
   visualPreview?: DeckPreviewSnapshot;
 }

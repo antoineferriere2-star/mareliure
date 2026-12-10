@@ -13,6 +13,7 @@ import { bpsToPercentInput, parsePercentToBps } from "@/marketplace/quotes/quote
 import { Skeleton } from "@/components/ui/skeleton";
 import { CARD, ErrorNote, FIELD, Field, PRIMARY_BUTTON } from "./quoteUi";
 import { PricingCatalogEditor } from "./catalog/PricingCatalogEditor";
+import { IntakeEstimateCard } from "./IntakeEstimateCard";
 import { OperationPhotoLibrary } from "./catalog/OperationPhotoLibrary";
 import { isValidSiren, isValidSiret } from "@/marketplace/invoices/siren";
 import { CATALOG_KEY, PRICING_CATALOG_KEY, PROFILE_QUERY_KEY, profileToInput } from "./quoteQueryKeys";
@@ -55,7 +56,7 @@ export function TarifsPage() {
           <button key={key} role="tab" aria-selected={section === key} type="button" onClick={() => setSection(key)} className={`-mb-px min-h-12 shrink-0 border-b-2 text-sm font-semibold ${section === key ? "border-[#7a2230] text-[#241a12]" : "border-transparent text-[#74695d]"}`}>{t(HEADINGS[key].tab)}</button>
         ))}
       </div>
-      {section === "documents" ? <ProfileForm profile={profile.data} /> : section === "services" ? <PricingCatalogEditor items={pricingCatalog.data} services={catalog.data.services} /> : <OperationPhotoLibrary items={pricingCatalog.data} services={catalog.data.services} />}
+      {section === "documents" ? <ProfileForm profile={profile.data} /> : section === "services" ? <div className="space-y-6"><IntakeEstimateCard items={pricingCatalog.data} /><PricingCatalogEditor items={pricingCatalog.data} services={catalog.data.services} /></div> : <OperationPhotoLibrary items={pricingCatalog.data} services={catalog.data.services} />}
     </div>
   );
 }

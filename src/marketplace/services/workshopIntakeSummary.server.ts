@@ -23,8 +23,13 @@ export async function workshopSubmissionProjection(sb: Supa, missionId: string, 
   const labels = { fr:"Devis atelier",en:"Workshop quote",de:"Werkstattangebot",it:"Preventivo del laboratorio",es:"Presupuesto del taller" };
   const pending = { fr:"Votre demande est enregistrée. L’atelier indiqué doit être confirmé avant transmission. Aucun devis, paiement ou transport n’est engagé.",en:"Your request is recorded. The intended workshop must be confirmed before forwarding. No quote, payment or transport is committed.",de:"Ihre Anfrage ist gespeichert. Die gewünschte Werkstatt muss vor der Weiterleitung bestätigt werden. Es bestehen noch keine Zusagen zu Angebot, Zahlung oder Transport.",it:"La richiesta è registrata. Il laboratorio indicato deve essere confermato prima della trasmissione. Nessun preventivo, pagamento o trasporto è impegnato.",es:"Su solicitud está registrada. El taller indicado debe confirmarse antes del envío. No hay compromiso de presupuesto, pago ni transporte." };
   const priceLabel = publicCopy(summary.locale,"Prix Ma Reliure");
-  const items = summary.itemsToConfirm.map(item => item.label === priceLabel || item.label === "Prix Ma Reliure" ? {label:labels[locale],value:t.budget} : item);
+  const isPriceItem = (label: string) => label === priceLabel || label === "Prix Ma Reliure";
+  // Un récapitulatif qui porte déjà un prix calculé ne dit plus que le prix reste à fixer.
+  const items = summary.estimate
+    ? summary.itemsToConfirm.filter(item => !isPriceItem(item.label) && item.label !== labels[locale])
+    : summary.itemsToConfirm.map(item => isPriceItem(item.label) ? {label:labels[locale],value:t.budget} : item);
   return {
+    binderId: binder?.binderId,
     summary: {...summary,businessName:binder?.displayName ?? "Oppe",confirmationText:binder ? t.next : pending[locale],itemsToConfirm:items},
     brief: brief ? {...brief,constraints:brief.constraints.map(line => line.label === "Prix Ma Reliure" ? {...line,label:labels.fr,value:workshopIntakeCopy.fr.budget} : line)} : undefined,
   };

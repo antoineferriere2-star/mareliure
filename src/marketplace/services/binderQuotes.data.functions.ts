@@ -70,6 +70,7 @@ import { loadWorkshopSubscription } from "./workshopSubscription.server";
 import { WORKSHOP_SUSPENDED_MESSAGE } from "@/marketplace/binders/workshopStatus";
 
 import { sendDocumentEmail } from "./documentEmail.server";
+import { getIntakeEstimateSetting, setIntakeEstimateSetting } from "./intakeEstimate.server";
 import { getRequestHost } from "@tanstack/react-start/server";
 import { resolveMarketplaceBrandForRequest } from "@/marketplace/brand/resolveRequestBrand.server";
 import { wt } from "@/marketplace/i18n/workshopTextMarker";
@@ -144,6 +145,19 @@ export const saveMyBillingProfile = createServerFn({ method: "POST" })
   .validator((data: unknown) => billingProfileInput.parse(data))
   .handler(({ context, data }) =>
     runWrite(context.userId, (binderId, sb) => saveBillingProfile(sb, binderId, data)),
+  );
+
+export const getMyIntakeEstimateSetting = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(({ context }) =>
+    run(context.userId, (binderId, sb) => getIntakeEstimateSetting(sb, binderId)),
+  );
+
+export const setMyIntakeEstimateSetting = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data: unknown) => z.object({ enabled: z.boolean() }).strict().parse(data))
+  .handler(({ context, data }) =>
+    runWrite(context.userId, (binderId, sb) => setIntakeEstimateSetting(sb, binderId, data.enabled)),
   );
 
 const documentLogoInput = z

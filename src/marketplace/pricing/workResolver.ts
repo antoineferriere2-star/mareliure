@@ -39,7 +39,7 @@ const V = CASE_ANSWER_VALUES;
  * aucune — personnaliser un livre déjà relié, par exemple, n'est que de la
  * dorure et du décor.
  */
-function resolveStructure(profile: CaseProfile): string | null {
+export function resolveStructure(profile: CaseProfile): string | null {
   const intent = profile.intent;
 
   if (intent === V.intent.restore) {

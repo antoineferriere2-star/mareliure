@@ -106,6 +106,24 @@ export function VisitorProjectSummaryView({
           )}
         </Section>
 
+        {summary.estimate && (
+          <Section title={summary.estimate.title}>
+            <dl className="text-sm text-stone-700">
+              {summary.estimate.lines.map((line) => (
+                <div key={line.label} className="flex justify-between gap-4 py-1.5">
+                  <dt>{line.label}</dt>
+                  <dd className="shrink-0 tabular-nums">{line.value}</dd>
+                </div>
+              ))}
+              <div className="mt-2 flex justify-between gap-4 border-t border-stone-300 pt-3 text-base font-semibold text-stone-950">
+                <dt>{summary.estimate.total.label}</dt>
+                <dd className="text-right tabular-nums">{summary.estimate.total.value}</dd>
+              </div>
+            </dl>
+            <p className="mt-3 text-sm leading-6 text-stone-500">{summary.estimate.note}</p>
+          </Section>
+        )}
+
         {/* Bloc 3 — Still to confirm */}
         {summary.itemsToConfirm.length > 0 && (
           <Section title={copy("Still to confirm")}>
