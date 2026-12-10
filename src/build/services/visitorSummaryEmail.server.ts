@@ -57,6 +57,7 @@ export async function sendVisitorSummaryEmail(params: {
         calculatedItems: params.summary.calculatedItems,
         budgetAndTimingItems: params.summary.budgetAndTimingItems,
         itemsToConfirm: params.summary.itemsToConfirm,
+        ...(params.summary.estimate ? { estimate: params.summary.estimate } : {}),
         nextStep: params.summary.confirmationText ?? undefined,
         summaryUrl: params.summaryUrl ?? undefined,
       },

@@ -1172,6 +1172,7 @@ export type Database = {
           early_payment_discount_terms: string | null
           email: string | null
           iban: string | null
+          intake_estimate_enabled: boolean
           invoice_notes: string | null
           invoice_prefix: string
           invoice_prefix_pending: string | null
@@ -1216,6 +1217,7 @@ export type Database = {
           early_payment_discount_terms?: string | null
           email?: string | null
           iban?: string | null
+          intake_estimate_enabled?: boolean
           invoice_notes?: string | null
           invoice_prefix?: string
           invoice_prefix_pending?: string | null
@@ -1260,6 +1262,7 @@ export type Database = {
           early_payment_discount_terms?: string | null
           email?: string | null
           iban?: string | null
+          intake_estimate_enabled?: boolean
           invoice_notes?: string | null
           invoice_prefix?: string
           invoice_prefix_pending?: string | null

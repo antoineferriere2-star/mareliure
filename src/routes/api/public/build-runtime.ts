@@ -540,6 +540,11 @@ export async function handleSubmitSession(
     const projected = await workshopSubmissionProjection(supabase, mission.id, finalAnswersTyped, visitorSummary, brief);
     visitorSummary = projected.summary;
     brief = projected.brief!;
+    // Le prix n'est calculé qu'ici, à l'envoi : les relectures reprennent le snapshot.
+    if (projected.binderId) {
+      const { attachIntakeEstimate } = await import("@/marketplace/services/intakeEstimate.server");
+      ({ summary: visitorSummary, brief } = await attachIntakeEstimate(supabase, projected.binderId, finalAnswersTyped, visitorSummary, brief));
+    }
   }
   const visitorEmail =
     typeof finalAnswersTyped.email === "string" ? finalAnswersTyped.email.trim() || null : null;

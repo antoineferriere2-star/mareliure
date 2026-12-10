@@ -35,6 +35,7 @@ interface VisitorSummaryEmailProps {
   calculatedItems?: SummaryItem[];
   budgetAndTimingItems?: SummaryItem[];
   itemsToConfirm?: SummaryItem[];
+  estimate?: { title: string; lines: SummaryItem[]; total: SummaryItem; note: string };
   nextStep?: string;
   summaryUrl?: string;
   /** Where the visitor follows the project, when the brand offers such a space. */
@@ -129,6 +130,7 @@ const VisitorSummaryEmail = ({
   calculatedItems = [],
   budgetAndTimingItems = [],
   itemsToConfirm = [],
+  estimate,
   nextStep,
   summaryUrl,
   trackUrl,
@@ -151,6 +153,15 @@ const VisitorSummaryEmail = ({
             {summary && <Text style={cardText}>{summary}</Text>}
             {projectItems.map(itemLine)}
           </Section>
+
+          {estimate && (
+            <Section style={card}>
+              <Text style={cardLabel}>{estimate.title}</Text>
+              {estimate.lines.map(itemLine)}
+              {itemLine(estimate.total, estimate.lines.length)}
+              <Text style={cardText}>{estimate.note}</Text>
+            </Section>
+          )}
 
           {itemsToConfirm.length > 0 && (
             <Section style={card}>
