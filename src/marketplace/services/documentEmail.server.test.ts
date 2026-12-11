@@ -6,6 +6,8 @@ let doc: Record<string, unknown>;
 
 vi.mock("@/lib/email-templates/send-email", () => ({ sendTemplateEmail: (...args: unknown[]) => send(...args) }));
 vi.mock("@/marketplace/quotes/documentPdf", () => ({ renderDocumentPdf: async () => ({ base64: "UERG" }) }));
+const reserve = vi.fn();
+vi.mock("./documentEmailQuota.server", () => ({ reserveDocumentEmail: (...args: unknown[]) => reserve(...args) }));
 vi.mock("./issuedDocumentPdf.server", () => ({ issuedPdfBase64: async () => "RkFDVFVSRQ==" }));
 vi.mock("./binderQuotes.server", () => ({
   BinderQuotesError: class extends Error {
@@ -24,6 +26,7 @@ const run = (patch: Partial<DocumentEmailInput> = {}) => sendDocumentEmail({} as
 beforeEach(() => {
   send.mockReset().mockResolvedValue({ sent: true });
   setStatus.mockReset();
+  reserve.mockReset().mockResolvedValue(undefined);
   doc = { status: "draft", number: "D-2026/001", currency: "EUR", totalTtcCents: 24000, client: { name: "Camille" }, issuer: { email: "atelier@example.test", workshopName: "Atelier Exemple" } };
 });
 
@@ -63,6 +66,31 @@ describe("envoyer un devis ou une facture au client", () => {
     await run({ kind: "invoice" });
     expect(send.mock.calls[0][2].attachments[0]).toEqual({ filename: "facture-D-2026-001.pdf", content: "RkFDVFVSRQ==" });
     expect(setStatus).not.toHaveBeenCalled();
+  });
+
+  it("au-delà du plafond, rien ne part et le devis reste en brouillon", async () => {
+    reserve.mockRejectedValue(new Error("email_limit"));
+    await expect(run()).rejects.toThrow("email_limit");
+    expect(send).not.toHaveBeenCalled();
+    expect(setStatus).not.toHaveBeenCalled();
+  });
+
+  it("relance une facture échue avec le reste dû", async () => {
+    Object.assign(doc, {
+      kind: "invoice", status: "issued",
+      payment: { status: "partial", amountPaidCents: 4000, depositPaidCents: 0 },
+      invoiceCompliance: { dueDate: "2020-01-15" },
+    });
+    await run({ kind: "invoice", reminder: true });
+    const data = send.mock.calls[0][2].templateData;
+    expect(data.reminder.date).toBe("15 janvier 2020");
+    expect(data.reminder.remaining.replace(/\s/g, " ")).toBe("200,00 €");
+  });
+
+  it("refuse de relancer un document qui ne s'y prête pas", async () => {
+    Object.assign(doc, { kind: "quote", status: "draft" });
+    await expect(run({ reminder: true })).rejects.toMatchObject({ code: "conflict" });
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("si l'envoi échoue, le devis reste en brouillon", async () => {

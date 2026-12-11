@@ -31,6 +31,7 @@ const messages: Record<BinderQuotesErrorCode, string> = {
   photo_library_full: "Mes photos contient déjà 6 photos pour cette opération.",
   workshop_suspended: WORKSHOP_SUSPENDED_MESSAGE,
   email_failed: "L'opération n'a pas pu aboutir. Réessayez.",
+  email_limit: ("L'opération n'a pas pu aboutir. Réessayez."),
   failed: "L'opération n'a pas pu aboutir. Réessayez.",
 };
 

@@ -266,4 +266,9 @@ export const DOCUMENTS_TEXT: readonly WorkshopTextEntry[] = [
   ["Dont en retard", "Of which overdue", "Davon überfällig", "Di cui in ritardo", "De ello, vencido"],
   ["Factures : {n}", "Invoices: {n}", "Rechnungen: {n}", "Fatture: {n}", "Facturas: {n}"],
   ["En retard", "Overdue", "Überfällig", "In ritardo", "Vencida"],
+  ["Relancer le client", "Send a reminder", "Kunden erinnern", "Sollecita il cliente", "Recordar al cliente"],
+  ["Ce devis a plus d'une semaine et attend toujours une réponse.", "This quote is more than a week old and still awaits a reply.", "Dieses Angebot ist über eine Woche alt und noch unbeantwortet.", "Questo preventivo ha più di una settimana ed è ancora in attesa di risposta.", "Este presupuesto tiene más de una semana y sigue sin respuesta."],
+  ["L'échéance de cette facture est passée.", "This invoice is past its due date.", "Diese Rechnung ist überfällig.", "Questa fattura è scaduta.", "Esta factura está vencida."],
+  ["Rédiger l'e-mail comme une relance", "Word the e-mail as a reminder", "E-Mail als Erinnerung formulieren", "Scrivi l'e-mail come sollecito", "Redactar el correo como recordatorio"],
+  ["Envoyer la relance", "Send the reminder", "Erinnerung senden", "Invia il sollecito", "Enviar el recordatorio"],
 ];
