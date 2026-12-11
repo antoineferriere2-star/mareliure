@@ -15,6 +15,7 @@ import { todayInParis } from "@/marketplace/quotes/quoteStatus";
 import { wt } from "@/marketplace/i18n/workshopTextMarker";
 import { BinderQuotesError, getInvoice, getQuote, setQuoteStatus } from "./binderQuotes.server";
 import { issuedPdfBase64 } from "./issuedDocumentPdf.server";
+import { reserveDocumentEmail } from "./documentEmailQuota.server";
 
 export type EmailLocale = "fr" | "en" | "de" | "it" | "es";
 
@@ -56,6 +57,7 @@ export async function sendDocumentEmail(
       ? { filename: fileName("devis", doc.number), content: (await renderDocumentPdf(doc)).base64 }
       : { filename: fileName("facture", doc.number), content: await issuedPdfBase64(sb, binderId, doc as Parameters<typeof issuedPdfBase64>[2]) };
 
+  await reserveDocumentEmail(sb, binderId);
   try {
     await sendTemplateEmail("workshop-document", input.to, {
       brand,
