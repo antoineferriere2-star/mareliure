@@ -61,21 +61,28 @@ export function sitemapFor(host: string | null): { baseUrl: string; entries: Sit
     : { baseUrl: MARKETPLACE_BRAND_CONFIGS.MA_RELIURE.seo.canonicalOrigin, entries: MARELIURE_ENTRIES };
 }
 
+/** Ajoute les pages atelier publiées au plan du site de la marque. */
+export function withWorkshopEntries(baseUrl: string, entries: SitemapEntry[], profiles: readonly { slug: string }[]): SitemapEntry[] {
+  const page = (path: string): SitemapEntry => ({ path, changefreq: "weekly", priority: "0.8" });
+  if (baseUrl !== MARKETPLACE_BRAND_CONFIGS.FINE_BINDERY.seo.canonicalOrigin) {
+    return [...entries, ...profiles.map((profile) => page(`/ateliers/${profile.slug}`))];
+  }
+  // Annuaire vide : ses pages sont en noindex (fineBinderyDirectoryHead),
+  // elles ne figurent donc pas au plan du site tant qu'aucun atelier n'est publié.
+  const listed = profiles.length === 0 ? entries.filter((entry) => !entry.path.endsWith("/professionals")) : entries;
+  return [...listed, ...profiles.flatMap((profile) => ["en", "fr", "de", "it", "es"].map((locale) => page(`/${locale}/${profile.slug}`)))];
+}
+
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async ({ request }) => {
         const { baseUrl, entries } = sitemapFor(request.headers.get("host"));
         let resolvedEntries = entries;
-        if (baseUrl === MARKETPLACE_BRAND_CONFIGS.FINE_BINDERY.seo.canonicalOrigin) {
+        if (isMaReliure) {
           try {
             const { listPublicFineBinderyProfiles } = await import("@/marketplace/services/fineBinderyProfile.data.functions");
-            const profiles = await listPublicFineBinderyProfiles();
-            const profileEntries = profiles.flatMap((profile) => ["en", "fr", "de", "it", "es"].map((locale) => ({ path: `/${locale}/${profile.slug}`, changefreq: "weekly" as const, priority: "0.8" })));
-            // Annuaire vide : ses pages sont en noindex (fineBinderyDirectoryHead),
-            // elles ne figurent donc pas au plan du site tant qu'aucun atelier n'est publié.
-            const listed = profiles.length === 0 ? entries.filter((entry) => !entry.path.endsWith("/professionals")) : entries;
-            resolvedEntries = [...listed, ...profileEntries];
+            resolvedEntries = withWorkshopEntries(baseUrl, entries, await listPublicFineBinderyProfiles());
           } catch {
             // The static multilingual pages remain valid if the public
             // directory is temporarily unavailable. The sitemap never emits

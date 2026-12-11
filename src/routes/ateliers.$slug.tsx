@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { maReliureWorkshopHead } from "@/marketplace/binders/maReliureWorkshopHead";
 import { getPublicFineBinderyProfile } from "@/marketplace/services/fineBinderyProfile.data.functions";
 import { FineBinderyWorkshopPage } from "@/marketplace/pages/fineBindery/PublicWorkshopPages";
 export const Route = createFileRoute("/ateliers/$slug")({
@@ -9,16 +10,10 @@ export const Route = createFileRoute("/ateliers/$slug")({
     if (!profile) throw notFound();
     return profile;
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: loaderData
-          ? `${loaderData.workshopName} — Ma Reliure`
-          : "Vitrine indisponible — Ma Reliure",
-      },
-      ...(!loaderData ? [{ name: "robots", content: "noindex, nofollow" }] : []),
-    ],
-  }),
+  head: ({ loaderData }) =>
+    loaderData
+      ? maReliureWorkshopHead(loaderData)
+      : { meta: [{ title: "Vitrine indisponible — Ma Reliure" }, { name: "robots", content: "noindex, nofollow" }] },
   component: Workshop,
   notFoundComponent: WorkshopNotFound,
 });
