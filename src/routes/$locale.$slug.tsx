@@ -5,6 +5,7 @@ import { fineBinderyHeadCopy } from "@/marketplace/i18n/fineBinderyHeadCopy";
 import { fineBinderyLocalizedHead } from "@/marketplace/i18n/fineBinderySeo";
 import { isFineBinderyLocale } from "@/marketplace/i18n/fineBinderyLocale";
 import { DISCIPLINES } from "@/marketplace/pages/fineBindery/disciplines";
+import { jsonLdScript } from "@/lib/structured-data";
 
 export const Route = createFileRoute("/$locale/$slug")({
   beforeLoad: ({ params }) => { if (!isFineBinderyLocale(params.locale) || ["professionals", "project", ...DISCIPLINES.map((d) => d.slug as string)].includes(params.slug)) throw notFound(); },
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/$locale/$slug")({
     if (!isFineBinderyLocale(params.locale)) return {};
     if (!loaderData) return { meta: [{ title: `${fineBinderyHeadCopy(params.locale).profileNotFound} — Fine Bindery` }, { name: "robots", content: "noindex, nofollow" }] };
     const copy = fineBinderyHeadCopy(params.locale);
-    return { ...fineBinderyLocalizedHead(params.locale, { title: copy.seo.profileTitle(loaderData.workshopName), description: copy.seo.profileDescription(loaderData.workshopName, loaderData.city), pathWithoutLocale: params.slug, type: "profile", image: loaderData.workshopPhotoUrl ?? loaderData.logoUrl }), scripts: [{ type: "application/ld+json", children: JSON.stringify({ "@context": "https://schema.org", "@type": "ProfessionalService", name: loaderData.workshopName, url: `https://finebindery.com/${params.locale}/${params.slug}`, description: loaderData.bio, founder: loaderData.professionalName, address: { "@type": "PostalAddress", addressLocality: loaderData.city, postalCode: loaderData.postalCode ?? undefined, addressCountry: loaderData.countryCode }, knowsLanguage: loaderData.languages, sameAs: [loaderData.websiteUrl, loaderData.instagramUrl].filter(Boolean) }) }] };
+    return { ...fineBinderyLocalizedHead(params.locale, { title: copy.seo.profileTitle(loaderData.workshopName), description: copy.seo.profileDescription(loaderData.workshopName, loaderData.city), pathWithoutLocale: params.slug, type: "profile", image: loaderData.workshopPhotoUrl ?? loaderData.logoUrl }), scripts: [jsonLdScript({ "@context": "https://schema.org", "@type": "ProfessionalService", name: loaderData.workshopName, url: `https://finebindery.com/${params.locale}/${params.slug}`, description: loaderData.bio, founder: loaderData.professionalName, address: { "@type": "PostalAddress", addressLocality: loaderData.city, postalCode: loaderData.postalCode ?? undefined, addressCountry: loaderData.countryCode }, knowsLanguage: loaderData.languages, sameAs: [loaderData.websiteUrl, loaderData.instagramUrl].filter(Boolean) })] };
   },
   component: LocalizedWorkshop,
   notFoundComponent: LocalizedWorkshopNotFound,
