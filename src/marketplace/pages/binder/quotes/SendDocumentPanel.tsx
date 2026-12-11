@@ -47,7 +47,7 @@ export function SendDocumentPanel({
       {reminder && (
         <p className="mt-1 text-sm font-medium">
           {kind === "quote"
-            ? t("Ce devis est resté sans réponse depuis plus d'une semaine.")
+            ? t("Ce devis a plus d'une semaine et attend toujours une réponse.")
             : t("L'échéance de cette facture est passée.")}
         </p>
       )}
