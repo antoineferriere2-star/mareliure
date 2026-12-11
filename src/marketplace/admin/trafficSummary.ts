@@ -12,7 +12,7 @@
  */
 import { BOOKBINDING_PUBLIC_TOKEN, FERRIERE_PUBLIC_TOKEN, FINE_BINDERY_PUBLIC_TOKEN } from "@/build/constants";
 import type { MarketplaceBrand } from "@/marketplace/brand/brandConfig";
-import { publicPageOwner } from "@/marketplace/brand/brandPages";
+import { LEGACY_PAGE_REDIRECTS, publicPageOwner } from "@/marketplace/brand/brandPages";
 
 export interface PageViewRow {
   path: string;
@@ -47,7 +47,8 @@ export function viewBrand(rawPath: string): MarketplaceBrand | null {
   if (path === `/m/${FERRIERE_PUBLIC_TOKEN}`) return "MA_RELIURE";
   // La racine n'est servie que par Ma Reliure : finebindery.com/ redirige vers /en avant tout affichage.
   if (path === "/") return "MA_RELIURE";
-  const owner = publicPageOwner(path);
+  // Une page retirée depuis garde ses visites passées : elles restent à sa marque.
+  const owner = publicPageOwner(path) ?? LEGACY_PAGE_REDIRECTS[path]?.owner;
   return owner === "MA_RELIURE" ? "MA_RELIURE" : owner === "FINE_BINDERY" ? "FINE_BINDERY" : null;
 }
 
