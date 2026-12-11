@@ -53,6 +53,8 @@ import {
   SECONDARY_BUTTON,
 } from "./quoteUi";
 import { SendDocumentPanel } from "./SendDocumentPanel";
+import { reminderFor } from "@/marketplace/quotes/documentReminder";
+import { todayInParis } from "@/marketplace/quotes/quoteStatus";
 import { INVOICES_KEY, QUOTES_KEY } from "./quoteQueryKeys";
 import {
   acceptOwnQuote,
@@ -488,7 +490,7 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
       <DocumentBody doc={doc} />
 
       {(current === "draft" || current === "sent" || current === "accepted") && (
-        <SendDocumentPanel kind="quote" id={doc.id} clientEmail={doc.client.email} onSent={refresh} />
+        <SendDocumentPanel kind="quote" id={doc.id} clientEmail={doc.client.email} reminder={reminderFor(doc, todayInParis()) !== null} onSent={refresh} />
       )}
 
       {allowedTransitions(current).length > 0 && (
@@ -1004,6 +1006,7 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
             kind="invoice"
             id={doc.id}
             clientEmail={doc.client.email}
+            reminder={reminderFor(doc, todayInParis()) !== null}
             onSent={() => undefined}
           />
           <ExternalSettlementPanel invoiceId={invoiceId} />

@@ -75,6 +75,24 @@ describe("envoyer un devis ou une facture au client", () => {
     expect(setStatus).not.toHaveBeenCalled();
   });
 
+  it("relance une facture échue avec le reste dû", async () => {
+    Object.assign(doc, {
+      kind: "invoice", status: "issued",
+      payment: { status: "partial", amountPaidCents: 4000, depositPaidCents: 0 },
+      invoiceCompliance: { dueDate: "2020-01-15" },
+    });
+    await run({ kind: "invoice", reminder: true });
+    const data = send.mock.calls[0][2].templateData;
+    expect(data.reminder.date).toBe("15 janvier 2020");
+    expect(data.reminder.remaining.replace(/\s/g, " ")).toBe("200,00 €");
+  });
+
+  it("refuse de relancer un document qui ne s'y prête pas", async () => {
+    Object.assign(doc, { kind: "quote", status: "draft" });
+    await expect(run({ reminder: true })).rejects.toMatchObject({ code: "conflict" });
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("si l'envoi échoue, le devis reste en brouillon", async () => {
     send.mockRejectedValue(new Error("resend"));
     await expect(run()).rejects.toMatchObject({ code: "email_failed" });
