@@ -16,7 +16,7 @@ import {
   PUBLIC_TECHNIQUE_KEYS,
   publicProfileMissing,
 } from "@/marketplace/binders/fineBinderyProfile";
-import { MIN_BIO_LENGTH } from "@/marketplace/binders/profileSteps";
+import { isHttpAddress, MIN_BIO_LENGTH } from "@/marketplace/binders/profileSteps";
 import { loadWorkshopSubscription } from "./workshopSubscription.server";
 import { isValidReferralSlug, slugify } from "@/marketplace/binders/referral";
 import { workshopCanWork } from "@/marketplace/binders/workshopStatus";
@@ -30,6 +30,7 @@ const SIGNED_URL_TTL_SECONDS = 3600;
 const publicProfileColumns = "id, display_name, workshop_name, city, postal_code, bio, training, avatar_path, status, personal_referral_slug, country_code, professional_email, professional_phone, website_url, instagram_url, workshop_photo_path, public_philosophy, spoken_languages, public_technique_keys, public_material_keys, public_profile_status, public_profile_published_at" as const;
 
 const optionalText = (length: number) => z.string().trim().max(length).nullable();
+const optionalAddress = z.string().trim().url().max(500).refine(isHttpAddress).nullable();
 const profileInput = z.object({
   workshopName: z.string().trim().min(2).max(200),
   professionalName: z.string().trim().min(2).max(200),
@@ -38,8 +39,8 @@ const profileInput = z.object({
   countryCode: z.string().regex(/^[A-Z]{2}$/),
   professionalEmail: z.string().trim().email().max(320).nullable(),
   professionalPhone: optionalText(50),
-  websiteUrl: z.string().trim().url().max(500).nullable(),
-  instagramUrl: z.string().trim().url().max(500).nullable(),
+  websiteUrl: optionalAddress,
+  instagramUrl: optionalAddress,
   // Un brouillon se remplit en plusieurs fois : la présentation et les spécialités peuvent
   // rester vides tant que la page n'est pas publiée (voir saveMyFineBinderyProfile).
   bio: z.string().trim().max(3000).refine((value) => value === "" || value.length >= MIN_BIO_LENGTH),

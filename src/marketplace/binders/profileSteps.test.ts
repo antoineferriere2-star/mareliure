@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstIncompleteStep, normalizeWebAddress, profileSaveValues, stepMissing } from "./profileSteps";
+import { firstIncompleteStep, isHttpAddress, normalizeWebAddress, profileSaveValues, stepMissing } from "./profileSteps";
 
 const complete = {
   workshopName: "Atelier du Quai",
@@ -40,6 +40,12 @@ describe("page atelier en trois étapes", () => {
     expect(normalizeWebAddress("www.atelier.fr")).toBe("https://www.atelier.fr");
     expect(normalizeWebAddress("http://atelier.fr")).toBe("http://atelier.fr");
     expect(normalizeWebAddress("  ")).toBeNull();
+  });
+
+  it("n'accepte pour la page publique que des liens http", () => {
+    expect(isHttpAddress("https://www.atelier.fr")).toBe(true);
+    expect(isHttpAddress("javascript:alert(1)")).toBe(false);
+    expect(isHttpAddress("data:text/html,bonjour")).toBe(false);
   });
 
   it("enregistre la première étape sans attendre la présentation", () => {

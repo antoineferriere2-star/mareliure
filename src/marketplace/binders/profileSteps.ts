@@ -29,6 +29,11 @@ export function normalizeWebAddress(value: string | null): string | null {
   return /^https?:\/\//i.test(text) ? text : `https://${text}`;
 }
 
+/** Un lien affiché sur la page publique mène à un site : jamais `javascript:`, `data:` ou autre. */
+export function isHttpAddress(value: string): boolean {
+  return /^https?:\/\//i.test(value);
+}
+
 function isWebAddress(value: string | null): boolean {
   const url = normalizeWebAddress(value);
   if (!url) return true;
