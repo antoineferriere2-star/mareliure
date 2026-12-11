@@ -1532,7 +1532,7 @@ export async function listInvoices(sb: Supa, binderId: string): Promise<Document
   const { data, error } = await sb
     .from("marketplace_binder_invoices")
     .select(
-      "id, invoice_number, status, issue_date, due_date, client_name, book_title, total_ttc_cents, currency, payment_status",
+      "id, invoice_number, status, issue_date, due_date, client_name, book_title, total_ttc_cents, currency, payment_status, amount_paid_cents, deposit_paid_cents",
     )
     .eq("binder_id", binderId)
     .order("created_at", { ascending: false });
@@ -1555,6 +1555,10 @@ export async function listInvoices(sb: Supa, binderId: string): Promise<Document
     clientName: row.client_name,
     bookTitle: row.book_title,
     totalTtcCents: row.total_ttc_cents,
+    remainingCents: Math.max(
+      0,
+      row.total_ttc_cents - Math.max(row.amount_paid_cents ?? 0, row.deposit_paid_cents ?? 0) - (credited.get(row.id) ?? 0),
+    ),
     currency: row.currency,
   }));
 }

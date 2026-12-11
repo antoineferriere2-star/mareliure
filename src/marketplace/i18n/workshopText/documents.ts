@@ -262,4 +262,8 @@ export const DOCUMENTS_TEXT: readonly WorkshopTextEntry[] = [
   ["{count} prix viennent encore de la grille Ma Reliure. Vérifiez-les avant d'activer.", "{count} prices still come from the standard price list. Check them before turning this on.", "{count} Preise stammen noch aus der Standardpreisliste. Prüfen Sie sie, bevor Sie dies aktivieren.", "{count} prezzi provengono ancora dal listino standard. Li controlli prima di attivare.", "{count} precios proceden todavía de la tarifa estándar. Revíselos antes de activar."],
   ["Enregistrez d'abord votre régime de TVA dans « Devis & documents ».", "First save your VAT status under “Quotes & documents”.", "Speichern Sie zuerst Ihren MwSt.-Status unter „Angebote & Dokumente“.", "Salvi prima il suo regime IVA in «Preventivi e documenti».", "Guarde primero su régimen de IVA en «Presupuestos y documentos»."],
   ["Le réglage n'a pas été enregistré. Réessayez.", "The setting was not saved. Try again.", "Die Einstellung wurde nicht gespeichert. Versuchen Sie es erneut.", "L'impostazione non è stata salvata. Riprovi.", "El ajuste no se ha guardado. Inténtelo de nuevo."],
+  ["À encaisser", "To be collected", "Offene Beträge", "Da incassare", "Por cobrar"],
+  ["Dont en retard", "Of which overdue", "Davon überfällig", "Di cui in ritardo", "De ello, vencido"],
+  ["Factures : {n}", "Invoices: {n}", "Rechnungen: {n}", "Fatture: {n}", "Facturas: {n}"],
+  ["En retard", "Overdue", "Überfällig", "In ritardo", "Vencida"],
 ];
