@@ -139,6 +139,8 @@ function PublicProfileEditor({
 
   const save = useMutation({
     mutationFn: async (_then: ProfileStep | null) => persist(),
+    // Un refus de publication précédent ne doit pas rester affiché après un nouvel enregistrement.
+    onMutate: () => publication.reset(),
     onSuccess: (_next, then) => {
       if (then) goTo(then);
       else setNotice(t("Modifications enregistrées"));
