@@ -63,6 +63,7 @@ import { Route as AuthenticatedPortalRouteRouteImport } from './routes/_authenti
 import { Route as ASlugRouteImport } from './routes/a.$slug'
 import { Route as AteliersSlugRouteImport } from './routes/ateliers.$slug'
 import { Route as DemoDeckProjectRouteImport } from './routes/demo.deck-project'
+import { Route as DevisTokenRouteImport } from './routes/devis.$token'
 import { Route as InvitationAtelierTokenRouteImport } from './routes/invitation-atelier.$token'
 import { Route as MPublicTokenRouteImport } from './routes/m.$publicToken'
 import { Route as ProjectSummaryAccessTokenRouteImport } from './routes/project-summary.$accessToken'
@@ -424,6 +425,11 @@ const AteliersSlugRoute = AteliersSlugRouteImport.update({
 const DemoDeckProjectRoute = DemoDeckProjectRouteImport.update({
   id: '/demo/deck-project',
   path: '/demo/deck-project',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevisTokenRoute = DevisTokenRouteImport.update({
+  id: '/devis/$token',
+  path: '/devis/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InvitationAtelierTokenRoute = InvitationAtelierTokenRouteImport.update({
@@ -970,6 +976,7 @@ export interface FileRoutesByFullPath {
   '/a/$slug': typeof ASlugRoute
   '/ateliers/$slug': typeof AteliersSlugRoute
   '/demo/deck-project': typeof DemoDeckProjectRoute
+  '/devis/$token': typeof DevisTokenRoute
   '/invitation-atelier/$token': typeof InvitationAtelierTokenRoute
   '/m/$publicToken': typeof MPublicTokenRoute
   '/project-summary/$accessToken': typeof ProjectSummaryAccessTokenRoute
@@ -1103,6 +1110,7 @@ export interface FileRoutesByTo {
   '/a/$slug': typeof ASlugRoute
   '/ateliers/$slug': typeof AteliersSlugRoute
   '/demo/deck-project': typeof DemoDeckProjectRoute
+  '/devis/$token': typeof DevisTokenRoute
   '/invitation-atelier/$token': typeof InvitationAtelierTokenRoute
   '/m/$publicToken': typeof MPublicTokenRoute
   '/project-summary/$accessToken': typeof ProjectSummaryAccessTokenRoute
@@ -1243,6 +1251,7 @@ export interface FileRoutesById {
   '/a/$slug': typeof ASlugRoute
   '/ateliers/$slug': typeof AteliersSlugRoute
   '/demo/deck-project': typeof DemoDeckProjectRoute
+  '/devis/$token': typeof DevisTokenRoute
   '/invitation-atelier/$token': typeof InvitationAtelierTokenRoute
   '/m/$publicToken': typeof MPublicTokenRoute
   '/project-summary/$accessToken': typeof ProjectSummaryAccessTokenRoute
@@ -1384,6 +1393,7 @@ export interface FileRouteTypes {
     | '/a/$slug'
     | '/ateliers/$slug'
     | '/demo/deck-project'
+    | '/devis/$token'
     | '/invitation-atelier/$token'
     | '/m/$publicToken'
     | '/project-summary/$accessToken'
@@ -1517,6 +1527,7 @@ export interface FileRouteTypes {
     | '/a/$slug'
     | '/ateliers/$slug'
     | '/demo/deck-project'
+    | '/devis/$token'
     | '/invitation-atelier/$token'
     | '/m/$publicToken'
     | '/project-summary/$accessToken'
@@ -1656,6 +1667,7 @@ export interface FileRouteTypes {
     | '/a/$slug'
     | '/ateliers/$slug'
     | '/demo/deck-project'
+    | '/devis/$token'
     | '/invitation-atelier/$token'
     | '/m/$publicToken'
     | '/project-summary/$accessToken'
@@ -1790,6 +1802,7 @@ export interface RootRouteChildren {
   ASlugRoute: typeof ASlugRoute
   AteliersSlugRoute: typeof AteliersSlugRoute
   DemoDeckProjectRoute: typeof DemoDeckProjectRoute
+  DevisTokenRoute: typeof DevisTokenRoute
   InvitationAtelierTokenRoute: typeof InvitationAtelierTokenRoute
   MPublicTokenRoute: typeof MPublicTokenRoute
   ProjectSummaryAccessTokenRoute: typeof ProjectSummaryAccessTokenRoute
@@ -2193,6 +2206,13 @@ declare module '@tanstack/react-router' {
       path: '/demo/deck-project'
       fullPath: '/demo/deck-project'
       preLoaderRoute: typeof DemoDeckProjectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/devis/$token': {
+      id: '/devis/$token'
+      path: '/devis/$token'
+      fullPath: '/devis/$token'
+      preLoaderRoute: typeof DevisTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invitation-atelier/$token': {
@@ -3113,6 +3133,7 @@ const rootRouteChildren: RootRouteChildren = {
   ASlugRoute: ASlugRoute,
   AteliersSlugRoute: AteliersSlugRoute,
   DemoDeckProjectRoute: DemoDeckProjectRoute,
+  DevisTokenRoute: DevisTokenRoute,
   InvitationAtelierTokenRoute: InvitationAtelierTokenRoute,
   MPublicTokenRoute: MPublicTokenRoute,
   ProjectSummaryAccessTokenRoute: ProjectSummaryAccessTokenRoute,

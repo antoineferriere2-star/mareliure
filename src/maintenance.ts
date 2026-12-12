@@ -19,7 +19,7 @@ import { FERRIERE_PUBLIC_TOKEN } from "@/build/constants";
 const OPEN_PREFIXES = [
   // Espaces connectés et parcours engagés.
   "/admin", "/atelier", "/mes-livres", "/portal", "/build", "/marketplace", "/activer-mon-atelier",
-  "/auth", "/invitation-atelier", "/reglement-atelier", "/project-summary",
+  "/auth", "/invitation-atelier", "/reglement-atelier", "/project-summary", "/devis",
   // Fonctions serveur, API, webhooks, fichiers.
   "/api/", "/_serverFn", "/_server", "/assets/", "/icons/",
   // Robots et plan du site restent lisibles ; pages légales pour qui paie un devis.

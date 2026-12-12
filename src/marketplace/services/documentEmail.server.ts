@@ -16,6 +16,7 @@ import { todayInParis } from "@/marketplace/quotes/quoteStatus";
 import { wt } from "@/marketplace/i18n/workshopTextMarker";
 import { BinderQuotesError, getInvoice, getQuote, setQuoteStatus } from "./binderQuotes.server";
 import { issuedPdfBase64 } from "./issuedDocumentPdf.server";
+import { createQuoteLink } from "./quoteResponse.server";
 import { reserveDocumentEmail } from "./documentEmailQuota.server";
 
 export type EmailLocale = "fr" | "en" | "de" | "it" | "es";
@@ -67,6 +68,11 @@ export async function sendDocumentEmail(
       : { filename: fileName("facture", doc.number), content: await issuedPdfBase64(sb, binderId, doc as Parameters<typeof issuedPdfBase64>[2]) };
 
   await reserveDocumentEmail(sb, binderId);
+  // Un devis qui attend encore une réponse porte le lien pour la donner ; sans lien possible, il part comme avant.
+  const respondUrl =
+    input.kind === "quote" && (doc.status === "draft" || doc.status === "sent")
+      ? await createQuoteLink(sb, binderId, input.id, brand, input.locale)
+      : null;
   try {
     await sendTemplateEmail("workshop-document", input.to, {
       brand,
@@ -83,6 +89,7 @@ export async function sendDocumentEmail(
         ...(reminder?.kind === "invoice" ? { reminder: { date: day(reminder.dueDate), remaining: money(reminder.remainingCents) } } : {}),
         ...(reminder?.kind === "quote" ? { reminder: { date: day(reminder.validUntil) } } : {}),
         message: input.message,
+        ...(respondUrl ? { respondUrl } : {}),
         brandName: MARKETPLACE_BRAND_CONFIGS[brand].contactIdentity.senderName,
       },
     });
