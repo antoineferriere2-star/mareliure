@@ -96,11 +96,17 @@ export function definedTermSetSchema(name: string, url: string, terms: readonly 
   };
 }
 
-/** Convenience: a JSON-LD script entry for a TanStack route `head()`. */
+/**
+ * A JSON-LD script entry for a TanStack route `head()`.
+ *
+ * The router writes `children` into the page as raw HTML: a value containing `</script>` would
+ * close the tag and run whatever follows. Workshop pages put text typed by the workshop in here, so
+ * every `<` is written as its JSON escape — same data for the reader, never markup.
+ */
 export function jsonLdScript(schema: unknown) {
   return {
     type: "application/ld+json",
-    children: JSON.stringify(schema),
+    children: JSON.stringify(schema).replace(/</g, "\\u003c"),
   };
 }
 
