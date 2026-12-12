@@ -87,6 +87,7 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   photo_library_full: OPERATION_PHOTO_LIBRARY_FULL_MESSAGE,
   workshop_suspended: WORKSHOP_SUSPENDED_MESSAGE,
   email_failed: wt("L'e-mail n'est pas parti. Vérifiez l'adresse du client puis réessayez."),
+  email_limit: wt("Vous avez atteint la limite d'envois par e-mail pour aujourd'hui. Téléchargez le PDF, ou réessayez demain."),
   failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
 };
 

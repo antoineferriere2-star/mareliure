@@ -7,7 +7,7 @@ import { Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { sendMyDocumentByEmail } from "@/marketplace/services/binderQuotes.data.functions";
-import { useWorkshopText } from "@/marketplace/i18n/workshopText";
+import { hasWorkshopText, useWorkshopText } from "@/marketplace/i18n/workshopText";
 import { parseServerError } from "@/marketplace/quotes/quoteFormat";
 import { CARD, ErrorNote, FIELD, Field, PRIMARY_BUTTON } from "./quoteUi";
 
@@ -120,7 +120,13 @@ export function SendDocumentPanel({
           </Link>
         </p>
       ) : (
-        failure && <ErrorNote>{t("L'e-mail n'est pas parti. Vérifiez l'adresse du client puis réessayez.")}</ErrorNote>
+        failure && (
+          <ErrorNote>
+            {mutation.error instanceof Error && hasWorkshopText(mutation.error.message)
+              ? t(mutation.error.message)
+              : t("L'e-mail n'est pas parti. Vérifiez l'adresse du client puis réessayez.")}
+          </ErrorNote>
+        )
       )}
     </section>
   );
