@@ -589,6 +589,7 @@ const documentEmailInput = z
     to: z.string().trim().email().max(254),
     message: z.string().trim().max(1000),
     locale: z.enum(["fr", "en", "de", "it", "es"]),
+    reminder: z.boolean().optional(),
   })
   .strict();
 

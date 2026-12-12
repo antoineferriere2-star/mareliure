@@ -15,19 +15,25 @@ export function SendDocumentPanel({
   kind,
   id,
   clientEmail,
+  reminder = false,
   onSent,
 }: {
   kind: "quote" | "invoice";
   id: string;
   clientEmail: string | null;
+  /** Le document se prête à une relance (sans réponse ou échu). */
+  reminder?: boolean;
   onSent: () => unknown;
 }) {
   const t = useWorkshopText();
   const send = useServerFn(sendMyDocumentByEmail);
   const [to, setTo] = useState(clientEmail ?? "");
   const [message, setMessage] = useState("");
+  const [asReminder, setAsReminder] = useState(true);
+  const isReminder = reminder && asReminder;
   const mutation = useMutation({
-    mutationFn: () => send({ data: { kind, id, to: to.trim(), message: message.trim(), locale: t.locale } }),
+    mutationFn: () =>
+      send({ data: { kind, id, to: to.trim(), message: message.trim(), locale: t.locale, ...(isReminder ? { reminder: true } : {}) } }),
     onSuccess: () => onSent(),
   });
   const failure = mutation.error ? parseServerError(mutation.error) : null;
@@ -36,8 +42,15 @@ export function SendDocumentPanel({
   return (
     <section aria-labelledby={`${fieldId}-title`} className={CARD}>
       <h2 id={`${fieldId}-title`} className="font-serif text-lg">
-        {t("Envoyer au client")}
+        {reminder ? t("Relancer le client") : t("Envoyer au client")}
       </h2>
+      {reminder && (
+        <p className="mt-1 text-sm font-medium">
+          {kind === "quote"
+            ? t("Ce devis a plus d'une semaine et attend toujours une réponse.")
+            : t("L'échéance de cette facture est passée.")}
+        </p>
+      )}
       <p className="mt-1 text-sm text-muted-foreground">
         {kind === "quote"
           ? t("Le devis part en PDF. La réponse de votre client arrive sur l'e-mail de votre atelier.")
@@ -77,8 +90,21 @@ export function SendDocumentPanel({
             }}
           />
         </Field>
+        {reminder && (
+          <label className="flex min-h-11 items-center gap-3 text-sm">
+            <input
+              type="checkbox"
+              checked={asReminder}
+              onChange={(event) => {
+                setAsReminder(event.target.checked);
+                mutation.reset();
+              }}
+            />
+            {t("Rédiger l'e-mail comme une relance")}
+          </label>
+        )}
         <button type="submit" className={PRIMARY_BUTTON} disabled={mutation.isPending || mutation.isSuccess}>
-          {mutation.isPending ? t("Envoi…") : kind === "quote" ? t("Envoyer le devis") : t("Envoyer la facture")}
+          {mutation.isPending ? t("Envoi…") : isReminder ? t("Envoyer la relance") : kind === "quote" ? t("Envoyer le devis") : t("Envoyer la facture")}
         </button>
       </form>
       {mutation.isSuccess && (
