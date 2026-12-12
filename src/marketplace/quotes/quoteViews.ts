@@ -443,6 +443,8 @@ export interface DocumentSummary {
   validUntil: string | null;
   /** Factures seulement : l'échéance de paiement, quand elle est renseignée. */
   dueDate?: string | null;
+  /** Factures seulement : le reste dû, paiements et avoirs déduits. */
+  remainingCents?: number;
   clientName: string;
   bookTitle: string | null;
   totalTtcCents: number;

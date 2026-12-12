@@ -13,6 +13,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorNote, PAYMENT_LABELS, PRIMARY_BUTTON, QuoteStatusBadge } from "./quoteUi";
 import { INVOICES_KEY, QUOTES_KEY } from "./quoteQueryKeys";
 import { LedgerPanel } from "./LedgerPanel";
+import { receivablesOf } from "@/marketplace/quotes/receivables";
+import { todayInParis } from "@/marketplace/quotes/quoteStatus";
+import { awaitsPayment, isPaymentOverdue } from "@/marketplace/binders/todayAgenda";
 import { BinderEmptyState, BinderPageHeader } from "../BinderPageUi";
 
 import { useWorkshopText } from "@/marketplace/i18n/workshopText";
@@ -28,6 +31,7 @@ export function QuotesListPage({ initialTab = "quotes" }: { initialTab?: "quotes
   const [tab, setTab] = useState<"quotes" | "invoices">(initialTab);
   const [query, setQuery] = useState("");
   const [quoteFilter, setQuoteFilter] = useState<"all" | "draft" | "sent" | "accepted" | "refused" | "invoiced">("all");
+  const [invoiceFilter, setInvoiceFilter] = useState<"all" | "due" | "overdue">("all");
   const [actionError, setActionError] = useState(false);
   const copy = useMutation({
     mutationFn: (id: string) => duplicate({ data: { id } }),
@@ -41,14 +45,19 @@ export function QuotesListPage({ initialTab = "quotes" }: { initialTab?: "quotes
   const quotes = useQuery({ queryKey: QUOTES_KEY, queryFn: () => fetchQuotes() });
   const invoices = useQuery({ queryKey: INVOICES_KEY, queryFn: () => fetchInvoices() });
   const active = tab === "quotes" ? quotes : invoices;
-  const filtered = Boolean(query.trim()) || (tab === "quotes" && quoteFilter !== "all");
+  const filtered = Boolean(query.trim()) || (tab === "quotes" ? quoteFilter !== "all" : invoiceFilter !== "all");
+  const today = todayInParis();
+  const receivables = receivablesOf(invoices.data ?? [], today);
   const rows = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("fr-FR");
     return ((active.data ?? []) as DocumentSummary[]).filter((row) => {
       const matchesSearch = !needle || `${row.number} ${row.clientName} ${row.bookTitle ?? ""}`.toLocaleLowerCase("fr-FR").includes(needle);
-      return matchesSearch && (tab !== "quotes" || quoteFilter === "all" || row.status === quoteFilter);
+      if (tab === "quotes") return matchesSearch && (quoteFilter === "all" || row.status === quoteFilter);
+      if (invoiceFilter === "due") return matchesSearch && awaitsPayment(row);
+      if (invoiceFilter === "overdue") return matchesSearch && isPaymentOverdue(row, today);
+      return matchesSearch;
     });
-  }, [active.data, query, quoteFilter, tab]);
+  }, [active.data, query, quoteFilter, invoiceFilter, tab, today]);
 
   return (
     <div className="space-y-6">
@@ -83,6 +92,28 @@ export function QuotesListPage({ initialTab = "quotes" }: { initialTab?: "quotes
           ))}
         </div>}
       </div>
+      {tab === "invoices" && receivables.dueCount > 0 && (
+        <section aria-label={t("À encaisser")} className="grid gap-3 sm:grid-cols-2">
+          {(
+            [
+              ["due", wt("À encaisser"), receivables.dueCents, receivables.dueCount],
+              ["overdue", wt("Dont en retard"), receivables.overdueCents, receivables.overdueCount],
+            ] as const
+          ).map(([key, label, cents, count]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={invoiceFilter === key}
+              onClick={() => setInvoiceFilter((current) => (current === key ? "all" : key))}
+              className={`border bg-[#fffdf8] px-4 py-3 text-left ${invoiceFilter === key ? "border-foreground" : "border-[#cfc5b6]"}`}
+            >
+              <span className="block text-xs font-medium text-muted-foreground">{t(label)}</span>
+              <span className="block font-serif text-2xl tabular-nums">{euros(cents)}</span>
+              <span className="block text-xs text-muted-foreground">{t("Factures : {n}", { n: count })}</span>
+            </button>
+          ))}
+        </section>
+      )}
       {actionError && <ErrorNote>{t("Cette action n'a pas abouti. Réessayez.")}</ErrorNote>}
 
       {active.isPending ? (
@@ -139,8 +170,14 @@ function RowBody({ row }: { row: DocumentSummary }) {
       {row.kind === "quote" ? (
         <QuoteStatusBadge status={row.status as QuoteStatus} validUntil={row.validUntil} />
       ) : (
-        <span className="rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-semibold">
-          {row.status === "draft" ? t("Brouillon") : t(PAYMENT_LABELS[row.status as keyof typeof PAYMENT_LABELS] ?? "Émise")}
+        <span
+          className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${isPaymentOverdue(row, todayInParis()) ? "border-amber-300 bg-amber-50 text-amber-950" : "border-border bg-muted"}`}
+        >
+          {row.status === "draft"
+            ? t("Brouillon")
+            : isPaymentOverdue(row, todayInParis())
+              ? t("En retard")
+              : t(PAYMENT_LABELS[row.status as keyof typeof PAYMENT_LABELS] ?? "Émise")}
         </span>
       )}
       <p className="w-28 text-right font-serif text-lg tabular-nums">{euros(row.totalTtcCents)}</p>
