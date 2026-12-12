@@ -8,6 +8,8 @@ vi.mock("@/lib/email-templates/send-email", () => ({ sendTemplateEmail: (...args
 vi.mock("@/marketplace/quotes/documentPdf", () => ({ renderDocumentPdf: async () => ({ base64: "UERG" }) }));
 const reserve = vi.fn();
 vi.mock("./documentEmailQuota.server", () => ({ reserveDocumentEmail: (...args: unknown[]) => reserve(...args) }));
+const link = vi.fn();
+vi.mock("./quoteResponse.server", () => ({ createQuoteLink: (...args: unknown[]) => link(...args) }));
 vi.mock("./issuedDocumentPdf.server", () => ({ issuedPdfBase64: async () => "RkFDVFVSRQ==" }));
 vi.mock("./binderQuotes.server", () => ({
   BinderQuotesError: class extends Error {
@@ -27,6 +29,7 @@ beforeEach(() => {
   send.mockReset().mockResolvedValue({ sent: true });
   setStatus.mockReset();
   reserve.mockReset().mockResolvedValue(undefined);
+  link.mockReset().mockResolvedValue("https://mareliure.fr/devis/abc?l=fr");
   doc = { status: "draft", number: "D-2026/001", currency: "EUR", totalTtcCents: 24000, client: { name: "Camille" }, issuer: { email: "atelier@example.test", workshopName: "Atelier Exemple" } };
 });
 
@@ -39,6 +42,27 @@ describe("envoyer un devis ou une facture au client", () => {
     expect(options.replyTo).toBe("atelier@example.test");
     expect(options.attachments).toEqual([{ filename: "devis-D-2026-001.pdf", content: "UERG" }]);
     expect(setStatus).toHaveBeenCalledWith({}, "b1", "q1", "sent");
+  });
+
+  it("joint le lien de réponse à un devis qui attend encore une réponse", async () => {
+    await run();
+    expect(link).toHaveBeenCalledWith({}, "b1", "q1", "MA_RELIURE", "fr");
+    expect(send.mock.calls[0][2].templateData.respondUrl).toBe("https://mareliure.fr/devis/abc?l=fr");
+  });
+
+  it("n'ajoute aucun lien à un devis déjà accepté ni à une facture", async () => {
+    doc.status = "accepted";
+    await run();
+    doc.status = "issued";
+    await run({ kind: "invoice" });
+    expect(link).not.toHaveBeenCalled();
+    for (const call of send.mock.calls) expect(call[2].templateData.respondUrl).toBeUndefined();
+  });
+
+  it("si la base ne sait pas garder de lien, le devis part comme avant", async () => {
+    link.mockResolvedValue(null);
+    await expect(run()).resolves.toEqual({ sentTo: "client@example.test" });
+    expect(send.mock.calls[0][2].templateData).not.toHaveProperty("respondUrl");
   });
 
   it("ne change pas le statut d'un devis déjà accepté", async () => {

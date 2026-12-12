@@ -25,7 +25,7 @@ describe("pause des sites publics", () => {
   it("restent ouverts : espaces connectés, connexion, API, webhooks, fichiers, pages légales", () => {
     for (const path of [
       "/admin", "/admin/leads/aebb2c92", "/atelier", "/atelier/leads/x", "/mes-livres", "/portal/x", "/auth",
-      "/activer-mon-atelier", "/invitation-atelier/tok", "/reglement-atelier/tok", "/project-summary/tok",
+      "/activer-mon-atelier", "/invitation-atelier/tok", "/reglement-atelier/tok", "/devis/tok", "/project-summary/tok",
       "/api/marketplace/stripe-webhook", "/api/marketplace/sendcloud-webhook", "/api/public/payments/webhook",
       "/_serverFn/abc", "/assets/index-1.js", "/icons/mareliure/favicon.svg", "/favicon.ico",
       "/robots.txt", "/sitemap.xml", "/conditions-generales-de-vente", "/mentions-legales", "/terms-of-sale", "/privacy-policy",
