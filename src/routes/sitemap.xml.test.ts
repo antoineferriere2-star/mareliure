@@ -13,7 +13,7 @@ vi.mock("@/brand", () => ({
   },
 }));
 
-const { sitemapFor } = await import("./sitemap[.]xml");
+const { sitemapFor, withWorkshopEntries } = await import("./sitemap[.]xml");
 
 beforeEach(() => {
   brand.isMaReliure = true;
@@ -67,6 +67,24 @@ describe("sitemapFor", () => {
   it("respecte MARKETPLACE_BRAND_OVERRIDE, comme le reste de la résolution de marque", () => {
     vi.stubEnv("MARKETPLACE_BRAND_OVERRIDE", "FINE_BINDERY");
     expect(sitemapFor("localhost:8080").baseUrl).toBe("https://finebindery.com");
+  });
+});
+
+describe("les pages atelier au plan du site", () => {
+  const profiles = [{ slug: "atelier-martin" }];
+
+  it("figurent sur mareliure.fr à leur adresse /ateliers", () => {
+    const { baseUrl, entries } = sitemapFor("mareliure.fr");
+    const paths = withWorkshopEntries(baseUrl, entries, profiles).map((e) => e.path);
+    expect(paths).toContain("/ateliers/atelier-martin");
+    expect(paths).toHaveLength(entries.length + 1);
+  });
+
+  it("figurent sur finebindery.com dans les cinq langues", () => {
+    const { baseUrl, entries } = sitemapFor("finebindery.com");
+    const paths = withWorkshopEntries(baseUrl, entries, profiles).map((e) => e.path);
+    expect(paths).toEqual(expect.arrayContaining(["/en/atelier-martin", "/fr/atelier-martin", "/es/atelier-martin"]));
+    expect(paths).not.toContain("/ateliers/atelier-martin");
   });
 });
 
