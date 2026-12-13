@@ -300,6 +300,14 @@ export const getMyQuote = createServerFn({ method: "GET" })
     run(context.userId, (binderId, sb) => getQuote(sb, binderId, data.id)),
   );
 
+/** La réponse que le client a donnée en ligne, s'il en a donné une. */
+export const getMyQuoteResponse = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .validator((data: unknown) => id.parse(data))
+  .handler(({ context, data }) =>
+    run(context.userId, async (binderId, sb) => (await import("./quoteResponse.server")).quoteResponseOf(sb, binderId, data.id)),
+  );
+
 export const createMyQuote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => quoteInput.parse(data))

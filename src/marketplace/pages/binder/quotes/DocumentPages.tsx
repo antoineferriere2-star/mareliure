@@ -17,6 +17,7 @@ import {
   getMyCreditNotePdf,
   getMyInvoicePdf,
   getMyQuote,
+  getMyQuoteResponse,
   getMyQuotePdf,
   issueMyInvoice,
   setMyQuoteStatus,
@@ -320,6 +321,7 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
     queryFn: () => fetchContract({ data: { id: quoteId } }),
   });
   const fetchQuote = useServerFn(getMyQuote);
+  const fetchResponse = useServerFn(getMyQuoteResponse);
   const fetchPdf = useServerFn(getMyQuotePdf);
   const setStatus = useServerFn(setMyQuoteStatus);
   const convert = useServerFn(convertMyQuoteToInvoice);
@@ -333,6 +335,12 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
   const quote = useQuery({
     queryKey: [...QUOTES_KEY, quoteId] as const,
     queryFn: () => fetchQuote({ data: { id: quoteId } }),
+  });
+
+  const onlineResponse = useQuery({
+    queryKey: ["quote-online-response", quoteId] as const,
+    queryFn: () => fetchResponse({ data: { id: quoteId } }),
+    enabled: quote.data?.status === "accepted" || quote.data?.status === "refused" || quote.data?.status === "invoiced",
   });
 
   const refresh = () =>
@@ -479,6 +487,14 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
         <ErrorNote>
           {t("Cette action n'a pas été enregistrée. Le devis ou ses conditions ont pu changer : rechargez la page avant de poursuivre. Un accord accepté ne peut pas être remplacé par un refus.")}
         </ErrorNote>
+      )}
+
+      {onlineResponse.data && (
+        <p role="status" className="text-sm font-semibold">
+          {onlineResponse.data.decision === "accepted"
+            ? t("Accepté en ligne par {name} le {date}.", { name: onlineResponse.data.signerName, date: formatDateLong(onlineResponse.data.respondedAt.slice(0, 10), t.locale) })
+            : t("Refusé en ligne par {name} le {date}.", { name: onlineResponse.data.signerName, date: formatDateLong(onlineResponse.data.respondedAt.slice(0, 10), t.locale) })}
+        </p>
       )}
 
       {(current === "accepted" || current === "invoiced") && (

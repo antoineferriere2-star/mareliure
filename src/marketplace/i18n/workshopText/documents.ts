@@ -271,4 +271,6 @@ export const DOCUMENTS_TEXT: readonly WorkshopTextEntry[] = [
   ["L'échéance de cette facture est passée.", "This invoice is past its due date.", "Diese Rechnung ist überfällig.", "Questa fattura è scaduta.", "Esta factura está vencida."],
   ["Rédiger l'e-mail comme une relance", "Word the e-mail as a reminder", "E-Mail als Erinnerung formulieren", "Scrivi l'e-mail come sollecito", "Redactar el correo como recordatorio"],
   ["Envoyer la relance", "Send the reminder", "Erinnerung senden", "Invia il sollecito", "Enviar el recordatorio"],
+  ["Accepté en ligne par {name} le {date}.", "Accepted online by {name} on {date}.", "Online angenommen von {name} am {date}.", "Accettato online da {name} il {date}.", "Aceptado en línea por {name} el {date}."],
+  ["Refusé en ligne par {name} le {date}.", "Declined online by {name} on {date}.", "Online abgelehnt von {name} am {date}.", "Rifiutato online da {name} il {date}.", "Rechazado en línea por {name} el {date}."],
 ];

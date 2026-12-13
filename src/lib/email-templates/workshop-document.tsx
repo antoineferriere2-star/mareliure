@@ -2,7 +2,7 @@
 // est celui de l'atelier : la marque s'efface, et la réponse du client arrive à
 // l'atelier (replyTo posé par documentEmail.server.ts), jamais à Ma Reliure.
 import * as React from "react";
-import { Body, Container, Head, Html, Preview, Text } from "@react-email/components";
+import { Body, Button, Container, Head, Html, Preview, Text } from "@react-email/components";
 import type { TemplateEntry } from "./registry";
 
 type Locale = "fr" | "en" | "de" | "it" | "es";
@@ -18,6 +18,8 @@ interface WorkshopDocumentEmailProps {
   brandName?: string;
   /** Présent : c'est une relance. `remaining` : le reste dû d'une facture. */
   reminder?: { date: string; remaining?: string };
+  /** Devis seulement : la page où le client lit le devis et l'accepte ou le refuse. */
+  respondUrl?: string;
 }
 
 const COPY: Record<Locale, {
@@ -128,6 +130,14 @@ function copyFor(locale: unknown) {
   return COPY[locale as Locale] ?? COPY.fr;
 }
 
+const RESPOND: Record<Locale, { cta: string; text: (workshop: string) => string }> = {
+  fr: { cta: "Consulter le devis et répondre", text: (w) => `Vous pouvez lire le devis, l'accepter ou le refuser en ligne : votre réponse est transmise à ${w}. Une question ? Répondez simplement à cet e-mail.` },
+  en: { cta: "View the quote and reply", text: (w) => `You can read the quote, then accept or decline it online: your answer is passed on to ${w}. A question? Simply reply to this e-mail.` },
+  de: { cta: "Angebot ansehen und antworten", text: (w) => `Sie können das Angebot online lesen, annehmen oder ablehnen: Ihre Antwort geht an ${w}. Eine Frage? Antworten Sie einfach auf diese E-Mail.` },
+  it: { cta: "Vedi il preventivo e rispondi", text: (w) => `Potete leggere il preventivo, accettarlo o rifiutarlo online: la vostra risposta viene trasmessa a ${w}. Una domanda? Rispondete semplicemente a questa e-mail.` },
+  es: { cta: "Ver el presupuesto y responder", text: (w) => `Puede leer el presupuesto y aceptarlo o rechazarlo en línea: su respuesta se transmite a ${w}. ¿Una pregunta? Responda simplemente a este correo.` },
+};
+
 const paragraph = { fontSize: "15px", lineHeight: "24px", color: "#2b211a" } as const;
 
 function WorkshopDocumentEmail({
@@ -140,6 +150,7 @@ function WorkshopDocumentEmail({
   message = "",
   brandName = "Ma Reliure",
   reminder,
+  respondUrl,
 }: WorkshopDocumentEmailProps) {
   const copy = copyFor(locale);
   return (
@@ -157,7 +168,16 @@ function WorkshopDocumentEmail({
                 : copy.reminderBody.invoice(workshopName, number, total, reminder.date, reminder.remaining ?? total)}
           </Text>
           {message ? <Text style={{ ...paragraph, whiteSpace: "pre-line" }}>{message}</Text> : null}
-          <Text style={paragraph}>{copy.reply[kind](workshopName)}</Text>
+          {respondUrl && kind === "quote" ? (
+            <>
+              <Text style={paragraph}>{(RESPOND[locale as Locale] ?? RESPOND.fr).text(workshopName)}</Text>
+              <Button href={respondUrl} style={{ backgroundColor: "#7a2230", color: "#ffffff", padding: "12px 20px", borderRadius: "6px", fontSize: "15px", textDecoration: "none" }}>
+                {(RESPOND[locale as Locale] ?? RESPOND.fr).cta}
+              </Button>
+            </>
+          ) : (
+            <Text style={paragraph}>{copy.reply[kind](workshopName)}</Text>
+          )}
           <Text style={paragraph}>{workshopName}</Text>
           <Text style={{ fontSize: "12px", color: "#857a6e" }}>{copy.sentWith(brandName)}</Text>
         </Container>
