@@ -34,6 +34,7 @@ function PublicQuotePage() {
   const respond = useServerFn(respondToPublicQuote);
   const [name, setName] = useState("");
   const [refusing, setRefusing] = useState(false);
+  const [read, setRead] = useState(false);
   const key = ["public-quote", token] as const;
   const quote = useQuery({ queryKey: key, queryFn: () => load({ data: { token } }), retry: false });
   const pdf = useMutation({ mutationFn: () => pdfFn({ data: { token } }), onSuccess: ({ filename, base64 }) => downloadPdf(filename, base64) });
@@ -100,9 +101,12 @@ function PublicQuotePage() {
                   <input className="mt-1 block min-h-11 w-full rounded border border-[#cfc5b6] bg-white px-3" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={200} />
                 </label>
                 <p className="text-sm text-[#5d5146]">{copy.nameHelp}</p>
-                <p className="text-sm">{copy.consent(view.number, money(view.totalTtcCents))}</p>
+                <label className="flex items-start gap-3 text-sm">
+                  <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={read} onChange={(event) => setRead(event.target.checked)} />
+                  <span>{copy.consent(view.number, money(view.totalTtcCents))}</span>
+                </label>
                 <div className="flex flex-wrap gap-3">
-                  <button type="button" className="min-h-11 rounded bg-[#241a12] px-5 text-white disabled:opacity-50" disabled={!nameOk || answer.isPending} onClick={() => answer.mutate("accepted")}>
+                  <button type="button" className="min-h-11 rounded bg-[#241a12] px-5 text-white disabled:opacity-50" disabled={!nameOk || !read || answer.isPending} onClick={() => answer.mutate("accepted")}>
                     {answer.isPending ? copy.sending : copy.accept}
                   </button>
                   {refusing ? (
