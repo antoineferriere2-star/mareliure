@@ -581,7 +581,10 @@ function WorkshopRequest({
     return <FineBinderyIntakeCta locale={locale} slug={profile.slug} label={label} onInk={onInk} />;
   // Le lien personnel existant conserve l'origine client propre de l'atelier.
   return (
-    <a className="mr-link mr-tap underline" href={"/a/" + profile.slug}>
+    <a
+      className={onInk ? "mr-tap text-mr-paper underline underline-offset-4 hover:text-white" : "mr-link mr-tap underline"}
+      href={"/a/" + profile.slug}
+    >
       {label}
     </a>
   );
