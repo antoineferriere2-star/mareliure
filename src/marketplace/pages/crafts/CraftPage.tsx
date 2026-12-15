@@ -12,8 +12,6 @@ import { CRAFTS } from "@/marketplace/pages/landing/content";
 import { WORK_ITEMS } from "@/marketplace/pricing/catalog";
 import {
   FERRIERE_EDITORIAL_CRAFT_KEYS,
-  FERRIERE_SERVICE_PHOTO_CREDIT,
-  FERRIERE_SERVICE_PHOTO_SOURCE,
   ferriereServicePhoto,
 } from "@/marketplace/pages/pricing/ferriereServiceIllustrations";
 import { PRICE_FACTOR_DETAILS } from "@/marketplace/pages/pricing/priceFactors";
@@ -74,7 +72,6 @@ export function CraftPage({ slug }: { slug: CraftSlug }) {
               number={1}
               alt=""
               caption={heroItem.label}
-              credit={FERRIERE_SERVICE_PHOTO_CREDIT}
             />
           </div>
         </section>
@@ -102,11 +99,6 @@ export function CraftPage({ slug }: { slug: CraftSlug }) {
                 </li>
               ))}
             </ul>
-            <p className="mr-meta mt-10">
-              Réalisations et photographies :{" "}
-              <a className="mr-link" href={FERRIERE_SERVICE_PHOTO_SOURCE}>{FERRIERE_SERVICE_PHOTO_CREDIT}</a>, reproduites avec son
-              autorisation. Elles montrent le travail d’un atelier ; elles ne sont pas des projets passés par Ma Reliure.
-            </p>
           </div>
         </section>
 

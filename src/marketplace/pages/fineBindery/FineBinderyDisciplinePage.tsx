@@ -13,8 +13,6 @@ import { ENGINE_LOCALE, fineBinderyDirectoryPath, fineBinderyHomePath, type Fine
 import { useFineBinderyDocumentLocale } from "@/marketplace/i18n/FineBinderyLanguageSwitch";
 import {
   FERRIERE_FINE_BINDERY_OFFER_KEYS,
-  FERRIERE_SERVICE_PHOTO_CREDIT,
-  FERRIERE_SERVICE_PHOTO_SOURCE,
   ferriereServicePhoto,
 } from "@/marketplace/pages/pricing/ferriereServiceIllustrations";
 import { FineBinderyFooter, FineBinderyHeader, FineBinderyIntakeCta } from "./FineBinderyChrome";
@@ -55,7 +53,7 @@ export function FineBinderyDisciplinePage({ locale, slug }: { locale: FineBinder
           </div>
         </div>
         <Plate className="lg:col-span-5" photo={ferriereServicePhoto(heroKey)} sizes="(min-width: 1024px) 480px, 100vw" priority mat="ink" number={1} numberLabel={PLATE_LABEL[locale]}
-          alt="" caption={serviceName(heroKey, locale)} credit={FERRIERE_SERVICE_PHOTO_CREDIT} />
+          alt="" caption={serviceName(heroKey, locale)} />
       </div>
     </div></section>
 
@@ -64,7 +62,6 @@ export function FineBinderyDisciplinePage({ locale, slug }: { locale: FineBinder
       <ul className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">{services.map((key, index) =>
         <li key={key}><Plate photo={ferriereServicePhoto(key)} sizes="(min-width: 1024px) 290px, (min-width: 640px) 50vw, 100vw" tight alt="" number={index + 2} numberLabel={PLATE_LABEL[locale]} caption={serviceName(key, locale)} /></li>)}
       </ul>
-      <p className="mr-meta mt-10">{copy.home.photoCredit} · <a className="mr-link" href={FERRIERE_SERVICE_PHOTO_SOURCE}>{FERRIERE_SERVICE_PHOTO_CREDIT}</a></p>
     </div></section>
 
     <section><div className={`${SHELL} py-section-sm sm:py-section`}>

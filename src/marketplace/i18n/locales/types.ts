@@ -13,7 +13,7 @@ export interface FineBinderyHomeCopy {
 
 /** Lu par les pages de savoir-faire, pas par l'accueil. */
 export interface FineBinderyDisciplineCopy {
-  offersEyebrow: string; offersTitle: string; photoCredit: string; offers: Array<{ title: string; body: string }>;
+  offersEyebrow: string; offersTitle: string; offers: Array<{ title: string; body: string }>;
   discover: string;
   journeyEyebrow: string; journeyTitle: string; journeySteps: string[];
   shippingEyebrow: string; shippingTitle: string; shippingLead: string;
