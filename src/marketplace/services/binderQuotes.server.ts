@@ -48,6 +48,7 @@ import {
   quoteView,
   type CreditNoteDocumentView,
   type DocumentSummary,
+  type DepositInvoiceDbRow,
   type DocumentView,
   type InvoiceDbRow,
   type ItemDbRow,
@@ -96,6 +97,7 @@ export type BinderQuotesErrorCode =
   | "workshop_suspended"
   | "email_failed"
   | "email_limit"
+  | "deposit_invoice_pending"
   | "failed";
 
 const STATUS_BY_CODE: Record<BinderQuotesErrorCode, number> = {
@@ -112,6 +114,7 @@ const STATUS_BY_CODE: Record<BinderQuotesErrorCode, number> = {
   workshop_suspended: 403,
   email_failed: 502,
   email_limit: 429,
+  deposit_invoice_pending: 409,
   failed: 500,
 };
 
@@ -737,18 +740,22 @@ export async function getQuote(sb: Supa, binderId: string, quoteId: string): Pro
       .eq("quote_id", quoteId)
       .eq("binder_id", binderId)
       .order("position"),
+    // Un devis peut avoir une facture d'acompte et une facture de solde.
     sb
       .from("marketplace_binder_invoices")
-      .select("id, invoice_number")
+      .select("id, invoice_number, invoice_kind")
       .eq("quote_id", quoteId)
-      .eq("binder_id", binderId)
-      .maybeSingle(),
+      .eq("binder_id", binderId),
     loadQuotePhotos(sb, binderId, quoteId),
   ]);
   if (items.error) throw new BinderQuotesError("failed");
+  if (invoice.error) throw new BinderQuotesError("failed");
+  const invoices = invoice.data ?? [];
+  const final = invoices.find((i) => (i.invoice_kind ?? "standard") === "standard") ?? null;
+  const deposit = invoices.find((i) => i.invoice_kind === "deposit") ?? null;
   return signIssuerLogo(
     sb,
-    quoteView(row, asItemRows(items.data ?? []), invoice.data ?? null, photos),
+    quoteView(row, asItemRows(items.data ?? []), final, photos, deposit),
   );
 }
 
@@ -1140,12 +1147,8 @@ export async function setQuoteStatus(
  * l'atelier (adresse, SIRET, TVA ou mention de franchise) ; elle reprend le devis
  * tel qu'il est, avec l'identité de l'émetteur À CETTE DATE.
  */
-export async function convertQuoteToInvoice(
-  sb: Supa,
-  binderId: string,
-  quoteId: string,
-  today: string,
-): Promise<DocumentView> {
+/** Données communes d'un brouillon de facture (solde ou acompte) tirées du devis accepté et du profil. */
+async function invoiceDraftFromQuote(sb: Supa, binderId: string, quoteId: string, today: string) {
   const quote = await loadQuoteRow(sb, binderId, quoteId);
   if (!quote) throw new BinderQuotesError("not_found");
   if (quote.status !== "accepted") throw new BinderQuotesError("conflict");
@@ -1163,31 +1166,89 @@ export async function convertQuoteToInvoice(
     .eq("quote_id", quoteId)
     .eq("binder_id", binderId);
   if (naturesError) throw new BinderQuotesError("failed");
+  return asJson({
+    issue_date: today,
+    service_date: null,
+    due_date: due.toISOString().slice(0, 10),
+    operation_nature: invoiceNatureOf((natures ?? []).map((row) => row.operation_nature as LineNature | null)),
+    client_type: null,
+    issuer: issuerOf(profile),
+    vat_mention: vatMention,
+    payment_terms: profile.paymentTerms,
+    early_payment_discount_terms: profile.earlyPaymentDiscountTerms,
+    late_penalty_terms: profile.latePenaltyTerms,
+    notes: profile.invoiceNotes,
+  });
+}
+
+/**
+ * Facture de solde. Si une facture d'acompte a été émise pour ce devis, la base la déduit : la facture
+ * enregistre alors ce qui reste dû (voir migration 20261216100000).
+ */
+export async function convertQuoteToInvoice(
+  sb: Supa,
+  binderId: string,
+  quoteId: string,
+  today: string,
+): Promise<DocumentView> {
+  const draft = await invoiceDraftFromQuote(sb, binderId, quoteId, today);
   const { data, error } = await sb.rpc("marketplace_binder_create_invoice_draft", {
     p_binder_id: binderId,
     p_quote_id: quoteId,
-    p_draft: asJson({
-      issue_date: today,
-      service_date: null,
-      due_date: due.toISOString().slice(0, 10),
-      operation_nature: invoiceNatureOf((natures ?? []).map((row) => row.operation_nature as LineNature | null)),
-      client_type: null,
-      issuer: issuerOf(profile),
-      vat_mention: vatMention,
-      payment_terms: profile.paymentTerms,
-      early_payment_discount_terms: profile.earlyPaymentDiscountTerms,
-      late_penalty_terms: profile.latePenaltyTerms,
-      notes: profile.invoiceNotes,
-    }),
+    p_draft: draft,
   });
   if (error || !data) {
     const message = String(error?.message ?? "");
     if (message.includes("quote_not_found")) throw new BinderQuotesError("not_found");
+    if (message.includes("deposit_invoice_pending")) throw new BinderQuotesError("deposit_invoice_pending");
     if (message.includes("quote_not_accepted") || message.includes("quote_already_invoiced"))
       throw new BinderQuotesError("conflict");
     throw new BinderQuotesError("failed");
   }
   return getInvoice(sb, binderId, data as string);
+}
+
+/** Facture d'acompte : le montant est l'acompte du devis accepté, ventilé par taux de TVA par la base. */
+export async function createDepositInvoice(
+  sb: Supa,
+  binderId: string,
+  quoteId: string,
+  today: string,
+): Promise<DocumentView> {
+  const draft = await invoiceDraftFromQuote(sb, binderId, quoteId, today);
+  const { data, error } = await sb.rpc("marketplace_binder_create_deposit_invoice_draft", {
+    p_binder_id: binderId,
+    p_quote_id: quoteId,
+    p_draft: draft,
+  });
+  if (error || !data) {
+    const message = String(error?.message ?? "");
+    if (message.includes("quote_not_found")) throw new BinderQuotesError("not_found");
+    if (message.includes("quote_not_accepted") || message.includes("quote_has_no_deposit") || message.includes("final_invoice_exists"))
+      throw new BinderQuotesError("conflict");
+    throw new BinderQuotesError("failed");
+  }
+  return getInvoice(sb, binderId, data as string);
+}
+
+/** Supprime un brouillon de facture d'acompte (jamais une facture émise). Renvoie l'id du devis. */
+export async function discardDepositInvoiceDraft(sb: Supa, binderId: string, invoiceId: string): Promise<string> {
+  const { data: row, error } = await sb
+    .from("marketplace_binder_invoices")
+    .select("quote_id, invoice_kind, status")
+    .eq("id", invoiceId)
+    .eq("binder_id", binderId)
+    .maybeSingle();
+  if (error) throw new BinderQuotesError("failed");
+  if (!row) throw new BinderQuotesError("not_found");
+  if (row.invoice_kind !== "deposit" || row.status !== "draft") throw new BinderQuotesError("conflict");
+  const { data, error: rpcError } = await sb.rpc("marketplace_binder_discard_deposit_invoice_draft", {
+    p_binder_id: binderId,
+    p_invoice_id: invoiceId,
+  });
+  if (rpcError) throw new BinderQuotesError("failed");
+  if (!data) throw new BinderQuotesError("conflict");
+  return row.quote_id;
 }
 
 const draftPayload = (
@@ -1379,13 +1440,35 @@ export async function getInvoice(
     notes.reduce((total, note) => total + note.total_ttc_cents, 0) >= row.total_ttc_cents
       ? (notes[notes.length - 1] ?? null)
       : null;
+  let depositInvoice: DepositInvoiceDbRow | null = null;
+  if (row.deposit_invoice_id) {
+    const deposit = await sb
+      .from("marketplace_binder_invoices")
+      .select("id, invoice_number, issue_date, total_ht_cents, total_vat_cents, total_ttc_cents, vat_breakdown")
+      .eq("id", row.deposit_invoice_id)
+      .eq("binder_id", binderId)
+      .maybeSingle();
+    if (deposit.error || !deposit.data) throw new BinderQuotesError("failed");
+    depositInvoice = deposit.data as unknown as DepositInvoiceDbRow;
+  }
   const view = invoiceView(
     asInvoiceRow(row),
     asItemRows(items.data ?? []),
     quote.data ?? null,
     photos,
     full,
+    depositInvoice,
   );
+  if (view.invoiceKind === "deposit") {
+    const final = await sb
+      .from("marketplace_binder_invoices")
+      .select("id, invoice_number")
+      .eq("deposit_invoice_id", invoiceId)
+      .eq("binder_id", binderId)
+      .maybeSingle();
+    if (final.error) throw new BinderQuotesError("failed");
+    view.depositDeductedBy = final.data ? { invoiceId: final.data.id, number: final.data.invoice_number } : null;
+  }
   if (view.payment && onlinePayment.data) {
     view.payment.declaredExternal = false;
     view.payment.processedByStripe = true;
@@ -1525,6 +1608,9 @@ export async function createFullCreditNote(
     const message = String(error?.message ?? "");
     if (message.includes("invoice_not_found")) throw new BinderQuotesError("not_found");
     if (message.includes("invoice_not_issued")) throw new BinderQuotesError("conflict");
+    // Facture d'acompte déjà déduite d'une facture de solde : l'avoir se fait d'abord sur le solde.
+    if (message.includes("deposit_invoice_deducted") || message.includes("deposit_credit_must_be_full"))
+      throw new BinderQuotesError("conflict");
     throw new BinderQuotesError("failed");
   }
   return getInvoice(sb, binderId, invoiceId);
@@ -1534,7 +1620,7 @@ export async function listInvoices(sb: Supa, binderId: string): Promise<Document
   const { data, error } = await sb
     .from("marketplace_binder_invoices")
     .select(
-      "id, invoice_number, status, issue_date, due_date, client_name, book_title, total_ttc_cents, currency, payment_status, amount_paid_cents, deposit_paid_cents",
+      "id, invoice_number, invoice_kind, status, issue_date, due_date, client_name, book_title, total_ttc_cents, currency, payment_status, amount_paid_cents, deposit_paid_cents",
     )
     .eq("binder_id", binderId)
     .order("created_at", { ascending: false });
@@ -1562,5 +1648,6 @@ export async function listInvoices(sb: Supa, binderId: string): Promise<Document
       row.total_ttc_cents - Math.max(row.amount_paid_cents ?? 0, row.deposit_paid_cents ?? 0) - (credited.get(row.id) ?? 0),
     ),
     currency: row.currency,
+    ...(row.invoice_kind === "deposit" ? { invoiceKind: "deposit" as const } : {}),
   }));
 }

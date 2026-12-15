@@ -10,6 +10,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   convertMyQuoteToInvoice,
+  createMyDepositInvoice,
+  discardMyDepositInvoiceDraft,
   createMyFullCreditNote,
   createMyPartialCreditNote,
   duplicateMyQuote,
@@ -38,7 +40,7 @@ import {
   openPdf,
   parseServerError,
 } from "@/marketplace/quotes/quoteFormat";
-import type { DocumentView } from "@/marketplace/quotes/quoteViews";
+import { grossTotalsOf, type DocumentView } from "@/marketplace/quotes/quoteViews";
 import type { InvoiceDraftInput } from "@/marketplace/invoices/invoiceCompliance";
 import { countryOptions, isCountryCode, normalizeCountry } from "@/marketplace/invoices/countries";
 import { isValidSiren } from "@/marketplace/invoices/siren";
@@ -91,6 +93,7 @@ function Loading() {
 function DocumentBody({ doc }: { doc: DocumentView }) {
   const t = useWorkshopText();
   const showVat = doc.vatRegime === "VAT_LIABLE";
+  const gross = doc.kind === "invoice" ? grossTotalsOf(doc) : null;
   const dims = formatDimensions({
     heightMm: doc.book.heightMm,
     widthMm: doc.book.widthMm,
@@ -228,10 +231,10 @@ function DocumentBody({ doc }: { doc: DocumentView }) {
           )}
           <div className="flex justify-between">
             <dt className="text-muted-foreground">{t("Total HT")}</dt>
-            <dd className="tabular-nums">{euros(doc.totalHtCents)}</dd>
+            <dd className="tabular-nums">{euros(gross?.totalHtCents ?? doc.totalHtCents)}</dd>
           </div>
           {showVat &&
-            doc.vatBreakdown
+            (gross?.vatBreakdown ?? doc.vatBreakdown)
               .filter((g) => g.baseHtCents > 0)
               .map((g) => (
                 <div key={g.vatRateBps} className="flex justify-between">
@@ -241,11 +244,31 @@ function DocumentBody({ doc }: { doc: DocumentView }) {
                   <dd className="tabular-nums">{euros(g.vatCents)}</dd>
                 </div>
               ))}
-          <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
-            <dt>{showVat ? t("Total TTC") : t("Total à payer")}</dt>
-            <dd className="tabular-nums">{euros(doc.totalTtcCents)}</dd>
-          </div>
-          {doc.depositCents > 0 && (
+          {gross && doc.depositDeduction ? (
+            <>
+              <div className="flex justify-between">
+                <dt className="text-muted-foreground">{showVat ? t("Total TTC") : t("Total")}</dt>
+                <dd className="tabular-nums">{euros(gross.totalTtcCents)}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">
+                  {t("Acompte facturé {number} du {date}", { number: doc.depositDeduction.number, date: formatDateLong(doc.depositDeduction.issueDate, t.locale) })}
+                </dt>
+                <dd className="whitespace-nowrap tabular-nums">− {euros(doc.depositDeduction.totalTtcCents)}</dd>
+              </div>
+              <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
+                <dt>{t("Net à payer")}</dt>
+                <dd className="tabular-nums">{euros(doc.totalTtcCents)}</dd>
+              </div>
+            </>
+          ) : (
+            <div className="flex justify-between border-t border-border pt-2 text-base font-semibold">
+              <dt>{showVat ? t("Total TTC") : t("Total à payer")}</dt>
+              <dd className="tabular-nums">{euros(doc.totalTtcCents)}</dd>
+            </div>
+          )}
+          {/* L'acompte demandé est une condition du devis ; sur une facture, il a sa facture d'acompte. */}
+          {doc.kind === "quote" && doc.depositCents > 0 && (
             <>
               <div className="flex justify-between">
                 <dt className="text-muted-foreground">{t("Acompte demandé")}</dt>
@@ -325,12 +348,14 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
   const fetchPdf = useServerFn(getMyQuotePdf);
   const setStatus = useServerFn(setMyQuoteStatus);
   const convert = useServerFn(convertMyQuoteToInvoice);
+  const createDeposit = useServerFn(createMyDepositInvoice);
   const duplicate = useServerFn(duplicateMyQuote);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [missing, setMissing] = useState<string[]>([]);
   const [actionError, setActionError] = useState(false);
   const [agreementRequired, setAgreementRequired] = useState(false);
+  const [depositPending, setDepositPending] = useState(false);
 
   const quote = useQuery({
     queryKey: [...QUOTES_KEY, quoteId] as const,
@@ -376,11 +401,30 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
     mutationFn: () => convert({ data: { id: quoteId } }),
     onMutate: () => {
       setActionError(false);
+      setDepositPending(false);
       setMissing([]);
     },
     onSuccess: async (invoice) => {
       await refresh();
       // Le relieur voit tout de suite la facture qu'il vient de créer.
+      void navigate({ to: "/atelier/factures/$invoiceId", params: { invoiceId: invoice.id } });
+    },
+    onError: (error) => {
+      const parsed = parseServerError(error);
+      if (parsed.code === "profile_incomplete") setMissing(parsed.missing);
+      else if (parsed.code === "deposit_invoice_pending") setDepositPending(true);
+      else setActionError(true);
+    },
+  });
+  const toDeposit = useMutation({
+    mutationFn: () => createDeposit({ data: { id: quoteId } }),
+    onMutate: () => {
+      setActionError(false);
+      setDepositPending(false);
+      setMissing([]);
+    },
+    onSuccess: async (invoice) => {
+      await refresh();
       void navigate({ to: "/atelier/factures/$invoiceId", params: { invoiceId: invoice.id } });
     },
     onError: (error) => {
@@ -402,7 +446,10 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
   if (quote.error || !quote.data) return <ErrorNote>{t("Devis introuvable.")}</ErrorNote>;
   const doc = quote.data;
   const current = doc.status as QuoteStatus;
-  const busy = status.isPending || toInvoice.isPending;
+  const busy = status.isPending || toInvoice.isPending || toDeposit.isPending;
+  // Facture d'acompte possible : devis accepté qui prévoit un acompte, sans facture d'acompte ni de solde.
+  const canInvoiceDeposit =
+    canConvertToInvoice(current) && doc.depositCents > 0 && !doc.linkedDepositInvoiceId && !doc.linkedInvoiceId;
 
   return (
     <div className="space-y-5">
@@ -421,14 +468,30 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
       </header>
 
       <div className="flex flex-wrap items-center gap-2">
-        {canConvertToInvoice(current) && (
+        {canInvoiceDeposit && (
           <button
             type="button"
             className={PRIMARY_BUTTON}
             disabled={busy}
+            onClick={() => toDeposit.mutate()}
+          >
+            {toDeposit.isPending
+              ? t("Préparation de la facture d'acompte…")
+              : t("Facturer l'acompte ({amount})", { amount: euros(doc.depositCents) })}
+          </button>
+        )}
+        {canConvertToInvoice(current) && (
+          <button
+            type="button"
+            className={canInvoiceDeposit ? SECONDARY_BUTTON : PRIMARY_BUTTON}
+            disabled={busy}
             onClick={() => toInvoice.mutate()}
           >
-            {toInvoice.isPending ? t("Préparation de la facture…") : t("Préparer la facture")}
+            {toInvoice.isPending
+              ? t("Préparation de la facture…")
+              : doc.linkedDepositInvoiceId
+                ? t("Préparer la facture de solde")
+                : t("Préparer la facture")}
           </button>
         )}
         {isEditable(current) && (
@@ -451,6 +514,24 @@ export function QuoteDetailPage({ quoteId }: { quoteId: string }) {
         <PdfActions fetchPdf={fetchPdf} id={doc.id} />
       </div>
 
+      {doc.linkedDepositInvoiceId && (
+        <p className="rounded-md border border-border bg-card px-4 py-3 text-sm">
+          {t("Facture d'acompte :")}{" "}
+          <Link
+            to="/atelier/factures/$invoiceId"
+            params={{ invoiceId: doc.linkedDepositInvoiceId }}
+            className="font-medium underline"
+          >
+            {doc.linkedDepositInvoiceNumber ?? t("brouillon à émettre")}
+          </Link>
+          {doc.linkedDepositInvoiceNumber && !doc.linkedInvoiceId ? t(". Elle sera déduite de la facture de solde.") : "."}
+        </p>
+      )}
+      {depositPending && (
+        <ErrorNote>
+          {t("Une facture d'acompte est en brouillon pour ce devis. Émettez-la ou supprimez-la avant de créer la facture de solde.")}
+        </ErrorNote>
+      )}
       {doc.linkedInvoiceId && (
         <p className="rounded-md border border-border bg-card px-4 py-3 text-sm">
           {t("Ce devis a été facturé :")}{" "}
@@ -924,6 +1005,8 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
   const fetchCreditPdf = useServerFn(getMyCreditNotePdf);
   const createCreditNote = useServerFn(createMyFullCreditNote);
   const createPartial = useServerFn(createMyPartialCreditNote);
+  const discardDeposit = useServerFn(discardMyDepositInvoiceDraft);
+  const navigate = useNavigate();
   const [partialAmounts, setPartialAmounts] = useState<Record<number, string>>({});
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const queryClient = useQueryClient();
@@ -965,9 +1048,20 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
       await queryClient.invalidateQueries({ queryKey: INVOICES_KEY });
     },
   });
+  const discard = useMutation({
+    mutationFn: () => discardDeposit({ data: { id: invoiceId } }),
+    onSuccess: async ({ quoteId }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: INVOICES_KEY }),
+        queryClient.invalidateQueries({ queryKey: QUOTES_KEY }),
+      ]);
+      void navigate({ to: "/atelier/devis/$quoteId", params: { quoteId } });
+    },
+  });
   if (invoice.isPending) return <Loading />;
   if (invoice.error || !invoice.data) return <ErrorNote>{t("Facture introuvable.")}</ErrorNote>;
   const doc = invoice.data;
+  const isDeposit = doc.invoiceKind === "deposit";
 
   return (
     <div className="space-y-5">
@@ -977,13 +1071,19 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl">
-            {doc.status === "draft" ? t("Facture en préparation") : t("Facture {number}", { number: doc.number })}
+            {isDeposit
+              ? doc.status === "draft"
+                ? t("Facture d'acompte en préparation")
+                : t("Facture d'acompte {number}", { number: doc.number })
+              : doc.status === "draft"
+                ? t("Facture en préparation")
+                : t("Facture {number}", { number: doc.number })}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {formatDateLong(doc.issueDate, t.locale)}
             {doc.linkedQuoteId && (
               <>
-                {t(" · facture issue du devis ")}
+                {isDeposit ? t(" · acompte sur le devis ") : t(" · facture issue du devis ")}
                 <Link
                   to="/atelier/devis/$quoteId"
                   params={{ quoteId: doc.linkedQuoteId }}
@@ -1005,7 +1105,31 @@ export function InvoiceDetailPage({ invoiceId }: { invoiceId: string }) {
       </header>
       <div className="flex flex-wrap items-center gap-2">
         {doc.status !== "draft" && <PdfActions fetchPdf={fetchPdf} id={doc.id} />}
+        {isDeposit && doc.status === "draft" && (
+          <button
+            type="button"
+            className={SECONDARY_BUTTON}
+            disabled={discard.isPending}
+            onClick={() => discard.mutate()}
+          >
+            {t("Supprimer ce brouillon")}
+          </button>
+        )}
       </div>
+      {discard.isError && <ErrorNote>{t("Ce brouillon n'a pas pu être supprimé. Rechargez la page.")}</ErrorNote>}
+      {isDeposit && doc.depositDeductedBy && (
+        <p className="rounded-md border border-border bg-card px-4 py-3 text-sm">
+          {t("Cet acompte est déduit de la facture de solde")}{" "}
+          <Link
+            to="/atelier/factures/$invoiceId"
+            params={{ invoiceId: doc.depositDeductedBy.invoiceId }}
+            className="font-medium underline"
+          >
+            {doc.depositDeductedBy.number ?? t("en préparation")}
+          </Link>
+          .
+        </p>
+      )}
       {doc.status === "draft" && doc.linkedQuoteId && (
         <AgreementIdentityPanel quoteId={doc.linkedQuoteId} />
       )}

@@ -164,6 +164,7 @@ function RowBody({ row }: { row: DocumentSummary }) {
           {row.bookTitle ? <span className="font-normal text-muted-foreground"> · {row.bookTitle}</span> : null}
         </p>
         <p className="text-xs text-muted-foreground">
+          {row.invoiceKind === "deposit" ? `${t("Acompte")} · ` : ""}
           {row.number} · {formatDateLong(row.issueDate, t.locale)}
         </p>
       </div>

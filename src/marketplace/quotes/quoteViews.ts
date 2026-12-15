@@ -105,6 +105,18 @@ export interface DocumentView {
   linkedQuoteNumber: string | null;
   linkedInvoiceId: string | null;
   linkedInvoiceNumber: string | null;
+  /** Devis seulement : sa facture d'acompte, s'il en a une. */
+  linkedDepositInvoiceId?: string | null;
+  linkedDepositInvoiceNumber?: string | null;
+  /** Facture seulement : « deposit » pour une facture d'acompte. */
+  invoiceKind?: InvoiceKind;
+  /**
+   * Facture de solde : la facture d'acompte qu'elle déduit. Les totaux ci-dessus sont alors NETS de cet
+   * acompte (ce qui reste dû) ; le total de la prestation = totaux + acompte.
+   */
+  depositDeduction?: DepositDeduction | null;
+  /** Facture d'acompte : la facture de solde qui la déduit (un avoir sur l'acompte n'est alors plus possible). */
+  depositDeductedBy?: { invoiceId: string; number: string | null } | null;
   /**
    * Devis seulement : l'ouvrage auquel il se rattache, s'il y en a un. Une référence — les
    * blocs `client` et `book` ci-dessus restent le snapshot du document.
@@ -198,8 +210,72 @@ export interface QuoteDbRow extends CommonRow {
   work_id?: string | null;
 }
 
+export type InvoiceKind = "standard" | "deposit";
+
+export interface DepositDeduction {
+  invoiceId: string;
+  number: string;
+  issueDate: string;
+  totalHtCents: number;
+  totalVatCents: number;
+  totalTtcCents: number;
+  vatBreakdown: VatGroup[];
+}
+
+/** Ligne minimale d'une facture d'acompte, pour la déduire d'une facture de solde. */
+export interface DepositInvoiceDbRow {
+  id: string;
+  invoice_number: string | null;
+  issue_date: string;
+  total_ht_cents: number;
+  total_vat_cents: number;
+  total_ttc_cents: number;
+  vat_breakdown: VatGroup[];
+}
+
+/**
+ * Facture de solde : les totaux de la prestation complète, c'est-à-dire ses totaux nets plus la facture
+ * d'acompte déduite. Null quand la facture ne déduit aucun acompte.
+ */
+export function grossTotalsOf(
+  doc: Pick<DocumentView, "totalHtCents" | "totalVatCents" | "totalTtcCents" | "vatBreakdown" | "depositDeduction">,
+): { totalHtCents: number; totalVatCents: number; totalTtcCents: number; vatBreakdown: VatGroup[] } | null {
+  const deposit = doc.depositDeduction;
+  if (!deposit) return null;
+  const byRate = new Map<number, VatGroup>();
+  for (const group of [...doc.vatBreakdown, ...deposit.vatBreakdown]) {
+    const current = byRate.get(group.vatRateBps);
+    byRate.set(group.vatRateBps, {
+      vatRateBps: group.vatRateBps,
+      baseHtCents: (current?.baseHtCents ?? 0) + group.baseHtCents,
+      vatCents: (current?.vatCents ?? 0) + group.vatCents,
+    });
+  }
+  return {
+    totalHtCents: doc.totalHtCents + deposit.totalHtCents,
+    totalVatCents: doc.totalVatCents + deposit.totalVatCents,
+    totalTtcCents: doc.totalTtcCents + deposit.totalTtcCents,
+    vatBreakdown: [...byRate.values()].sort((a, b) => a.vatRateBps - b.vatRateBps),
+  };
+}
+
+export function depositDeductionOf(row: DepositInvoiceDbRow | null): DepositDeduction | null {
+  if (!row || !row.invoice_number) return null;
+  return {
+    invoiceId: row.id,
+    number: row.invoice_number,
+    issueDate: row.issue_date,
+    totalHtCents: row.total_ht_cents,
+    totalVatCents: row.total_vat_cents,
+    totalTtcCents: row.total_ttc_cents,
+    vatBreakdown: row.vat_breakdown ?? [],
+  };
+}
+
 export interface InvoiceDbRow extends CommonRow {
   quote_id: string;
+  invoice_kind?: InvoiceKind;
+  deposit_invoice_id?: string | null;
   invoice_number: string | null;
   status: "draft" | "issued" | "credited";
   service_date: string | null;
@@ -352,6 +428,7 @@ export function quoteView(
   items: ItemDbRow[],
   invoice: { id: string; invoice_number: string | null } | null,
   photos: PhotoDbRow[] = [],
+  depositInvoice: { id: string; invoice_number: string | null } | null = null,
 ): DocumentView {
   return {
     kind: "quote",
@@ -365,6 +442,8 @@ export function quoteView(
     linkedQuoteNumber: null,
     linkedInvoiceId: invoice?.id ?? null,
     linkedInvoiceNumber: invoice?.invoice_number ?? null,
+    linkedDepositInvoiceId: depositInvoice?.id ?? null,
+    linkedDepositInvoiceNumber: depositInvoice?.invoice_number ?? null,
     ...(row.work_id ? { workId: row.work_id } : {}),
     payment: null,
     invoiceCompliance: null,
@@ -378,9 +457,12 @@ export function invoiceView(
   quote: { id: string; quote_number: string } | null,
   photos: PhotoDbRow[] = [],
   creditNote: { id: string; credit_note_number: string; issue_date: string } | null = null,
+  depositInvoice: DepositInvoiceDbRow | null = null,
 ): DocumentView {
   return {
     kind: "invoice",
+    invoiceKind: row.invoice_kind ?? "standard",
+    depositDeduction: row.deposit_invoice_id ? depositDeductionOf(depositInvoice) : null,
     id: row.id,
     number: row.invoice_number ?? "Brouillon",
     status: row.status,
@@ -445,6 +527,8 @@ export interface DocumentSummary {
   dueDate?: string | null;
   /** Factures seulement : le reste dû, paiements et avoirs déduits. */
   remainingCents?: number;
+  /** Factures seulement : « deposit » pour une facture d'acompte. */
+  invoiceKind?: InvoiceKind;
   clientName: string;
   bookTitle: string | null;
   totalTtcCents: number;

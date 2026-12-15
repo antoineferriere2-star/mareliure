@@ -15,7 +15,9 @@ import {
   BinderQuotesError,
   clearDocumentLogo,
   convertQuoteToInvoice,
+  createDepositInvoice,
   createQuote,
+  discardDepositInvoiceDraft,
   deleteQuoteItemPhoto,
   duplicateQuote,
   getCreditNote,
@@ -50,6 +52,7 @@ import {
 import { QUOTE_OPERATION_PHOTOS_BUCKET } from "@/marketplace/quotes/quotePhotos";
 import { QUOTE_ITEM_ROW_KEYS, QUOTE_ROW_KEYS } from "@/marketplace/quotes/quoteBuild";
 import { renderDocumentPdf } from "@/marketplace/quotes/documentPdf";
+import { grossTotalsOf } from "@/marketplace/quotes/quoteViews";
 import type { BillingProfileInput, QuoteInput } from "@/marketplace/quotes/quoteInput";
 
 type Row = Record<string, any>;
@@ -229,9 +232,15 @@ function makeDb() {
       if (!q) return { data: null, error: { message: "quote_not_found" } };
       if (q.status !== "accepted") return { data: null, error: { message: "quote_not_accepted" } };
       const existing = rows("marketplace_binder_invoices").find(
-        (r) => r.quote_id === q.id && r.binder_id === q.binder_id,
+        (r) => r.quote_id === q.id && r.binder_id === q.binder_id && (r.invoice_kind ?? "standard") === "standard",
       );
       if (existing) return { data: existing.id, error: null };
+      // Comme la migration 20261216100000 : la facture d'acompte émise est déduite, un brouillon bloque.
+      const deposit = rows("marketplace_binder_invoices").find(
+        (r) => r.quote_id === q.id && r.binder_id === q.binder_id && r.invoice_kind === "deposit",
+      );
+      if (deposit?.status === "draft") return { data: null, error: { message: "deposit_invoice_pending" } };
+      const ded = deposit?.status === "issued" ? deposit : null;
       const id = uid();
       const { id: _i, quote_number: _n, status: _s, valid_until: _v, ...copy } = q;
       rows("marketplace_binder_invoices").push({
@@ -240,6 +249,18 @@ function makeDb() {
         id,
         quote_id: q.id,
         binder_id: q.binder_id,
+        invoice_kind: "standard",
+        deposit_invoice_id: ded?.id ?? null,
+        total_ht_cents: q.total_ht_cents - (ded?.total_ht_cents ?? 0),
+        total_vat_cents: q.total_vat_cents - (ded?.total_vat_cents ?? 0),
+        total_ttc_cents: q.total_ttc_cents - (ded?.total_ttc_cents ?? 0),
+        vat_breakdown: (q.vat_breakdown ?? []).map((g: Row) => {
+          const d = (ded?.vat_breakdown ?? []).find((x: Row) => x.vatRateBps === g.vatRateBps);
+          return { vatRateBps: g.vatRateBps, baseHtCents: g.baseHtCents - (d?.baseHtCents ?? 0), vatCents: g.vatCents - (d?.vatCents ?? 0) };
+        }),
+        deposit_type: "NONE",
+        deposit_value: 0,
+        deposit_cents: 0,
         invoice_number: null,
         status: "draft",
         issued_at: null,
@@ -254,6 +275,67 @@ function makeDb() {
           rows("marketplace_binder_invoice_items").push({ ...i, id: uid(), invoice_id: id }),
         );
       return { data: id, error: null };
+    }
+    if (name === "marketplace_binder_create_deposit_invoice_draft") {
+      const q = rows("marketplace_binder_quotes").find(
+        (r) => r.id === args.p_quote_id && r.binder_id === args.p_binder_id,
+      );
+      if (!q) return { data: null, error: { message: "quote_not_found" } };
+      const invoices = rows("marketplace_binder_invoices").filter((r) => r.quote_id === q.id);
+      const existing = invoices.find((r) => r.invoice_kind === "deposit");
+      if (existing) return { data: existing.id, error: null };
+      if (q.status !== "accepted") return { data: null, error: { message: "quote_not_accepted" } };
+      if (!(q.deposit_cents > 0)) return { data: null, error: { message: "quote_has_no_deposit" } };
+      if (invoices.some((r) => (r.invoice_kind ?? "standard") === "standard"))
+        return { data: null, error: { message: "final_invoice_exists" } };
+      // Un seul taux dans ces devis de test : la ventilation par taux est éprouvée en base (PGlite).
+      const rate = q.vat_breakdown?.[0]?.vatRateBps ?? 0;
+      const ht = Math.round((q.deposit_cents * 10000) / (10000 + rate));
+      const id = uid();
+      const { id: _i, quote_number: _n, status: _s, valid_until: _v, ...copy } = q;
+      rows("marketplace_binder_invoices").push({
+        ...copy,
+        ...args.p_draft,
+        id,
+        quote_id: q.id,
+        binder_id: q.binder_id,
+        invoice_kind: "deposit",
+        deposit_invoice_id: null,
+        subtotal_cents: ht,
+        discount_type: "NONE",
+        discount_value: 0,
+        discount_cents: 0,
+        total_ht_cents: ht,
+        total_vat_cents: q.deposit_cents - ht,
+        total_ttc_cents: q.deposit_cents,
+        vat_breakdown: [{ vatRateBps: rate, baseHtCents: ht, vatCents: q.deposit_cents - ht }],
+        deposit_type: "NONE",
+        deposit_value: 0,
+        deposit_cents: 0,
+        invoice_number: null,
+        status: "draft",
+        issued_at: null,
+        payment_status: "unpaid",
+        amount_paid_cents: 0,
+        deposit_paid_cents: 0,
+        legal_mentions: [],
+      });
+      rows("marketplace_binder_invoice_items").push({
+        id: uid(), invoice_id: id, binder_id: q.binder_id, position: 1, line_key: `acompte-${rate}`,
+        block_key: "acompte", block_label: "Acompte", block_book_count: 1, service_id: null,
+        label: `Acompte sur le devis n° ${q.quote_number}`, description: null, unit: null, quantity: 1,
+        unit_price_cents: ht, vat_rate_bps: rate, total_ht_cents: ht, operation_nature: "service",
+      });
+      return { data: id, error: null };
+    }
+    if (name === "marketplace_binder_discard_deposit_invoice_draft") {
+      const invoice = rows("marketplace_binder_invoices").find(
+        (r) => r.id === args.p_invoice_id && r.binder_id === args.p_binder_id && r.invoice_kind === "deposit" && r.status === "draft",
+      );
+      if (!invoice) return { data: false, error: null };
+      tables.marketplace_binder_invoices = rows("marketplace_binder_invoices").filter((r) => r !== invoice);
+      tables.marketplace_binder_invoice_items = rows("marketplace_binder_invoice_items").filter((r) => r.invoice_id !== invoice.id);
+      return { data: true, error: null };
     }
     if (name === "marketplace_binder_update_invoice_draft") {
       const invoice = rows("marketplace_binder_invoices").find(
@@ -279,7 +361,8 @@ function makeDb() {
       invoice.issued_at = "2026-09-19T10:00:00Z";
       invoice.legal_mentions = args.p_legal_mentions;
       const quote = rows("marketplace_binder_quotes").find((r) => r.id === invoice.quote_id);
-      if (quote) quote.status = "invoiced";
+      // Une facture d'acompte laisse le devis « accepté » : la facture de solde reste à faire.
+      if (quote && invoice.invoice_kind !== "deposit") quote.status = "invoiced";
       return { data: invoice.id, error: null };
     }
     throw new Error(`unexpected rpc ${name}`);
@@ -1219,7 +1302,8 @@ describe("devis accepté → facture", () => {
     expect([invoice.totalHtCents, invoice.totalVatCents, invoice.totalTtcCents]).toEqual([
       43000, 8600, 51600,
     ]);
-    expect([invoice.depositCents, invoice.balanceCents]).toEqual([15480, 36120]);
+    // L'acompte demandé reste une condition du devis : la facture ne le recopie plus (migration 20261216100000).
+    expect([invoice.depositCents, invoice.balanceCents]).toEqual([0, 51600]);
     // La date demandée par l'écran est ignorée : une facture porte la date du serveur au jour de l'émission.
     expect(invoice.issueDate).toBe(TODAY);
   });
@@ -2095,5 +2179,122 @@ describe("avoir PDF immuable et isolé", () => {
       expect(printed).not.toContain(text);
     expect(await codeOf(getCreditNote(world.sb, BINDER_B, credit.id))).toBe("not_found");
     expect(await codeOf(getCreditNote(world.sb, BINDER_A, "absent"))).toBe("not_found");
+  });
+});
+
+describe("facture d'acompte puis facture de solde", () => {
+  async function acceptedQuote(over: Partial<QuoteInput> = {}) {
+    await saveBillingProfile(world.sb, BINDER_A, profileInput());
+    const quote = await createQuote(world.sb, BINDER_A, quoteInput(over), TODAY);
+    await setQuoteStatus(world.sb, BINDER_A, quote.id, "accepted");
+    return quote;
+  }
+
+  async function issueDraft(draft: Awaited<ReturnType<typeof getInvoice>>) {
+    await updateInvoiceDraft(world.sb, BINDER_A, draft.id, {
+      issueDate: TODAY,
+      serviceDate: TODAY,
+      dueDate: "2026-10-19",
+      operationNature: "services",
+      clientType: "individual",
+      clientName: draft.client.name,
+      clientLegalName: null,
+      clientEmail: draft.client.email,
+      clientPhone: draft.client.phone,
+      clientAddressLine1: draft.client.addressLine1,
+      clientPostalCode: draft.client.postalCode,
+      clientCity: draft.client.city,
+      clientCountry: draft.client.country,
+      clientBillingAddressLine1: draft.client.addressLine1,
+      clientBillingPostalCode: draft.client.postalCode,
+      clientBillingCity: draft.client.city,
+      clientBillingCountry: draft.client.country,
+      clientSiren: null,
+      clientVatNumber: null,
+      clientPurchaseOrderNumber: null,
+      clientPublicServiceCode: null,
+      clientPublicCommitmentNumber: null,
+      deliveryAddressLine1: null,
+      deliveryPostalCode: null,
+      deliveryCity: null,
+      deliveryCountry: null,
+      paymentTerms: "Paiement à réception",
+      earlyPaymentDiscountTerms: null,
+      latePenaltyTerms: null,
+      notes: null,
+    });
+    return issueInvoice(world.sb, BINDER_A, draft.id);
+  }
+
+  it("l'acompte du devis devient une facture d'acompte ; le devis reste à facturer", async () => {
+    const quote = await acceptedQuote();
+    const draft = await createDepositInvoice(world.sb, BINDER_A, quote.id, TODAY);
+    expect(world.rpcCalls.some((c) => c.name === "marketplace_binder_create_deposit_invoice_draft")).toBe(true);
+    expect(draft.invoiceKind).toBe("deposit");
+    expect(draft.totalTtcCents).toBe(15480);
+    expect(draft.items.map((i) => i.label)).toEqual([`Acompte sur le devis n° ${quote.number}`]);
+    const issued = await issueDraft(draft);
+    expect(issued.number).toBe("F-2026-0001");
+    const after = await getQuote(world.sb, BINDER_A, quote.id);
+    expect(after.status).toBe("accepted");
+    expect(after.linkedDepositInvoiceNumber).toBe("F-2026-0001");
+    expect(after.linkedInvoiceId).toBeNull();
+  });
+
+  it("la facture de solde déduit l'acompte : elle enregistre ce qui reste dû, et se relit en total complet", async () => {
+    const quote = await acceptedQuote();
+    const deposit = await issueDraft(await createDepositInvoice(world.sb, BINDER_A, quote.id, TODAY));
+    const final = await convertQuoteToInvoice(world.sb, BINDER_A, quote.id, TODAY);
+    expect(final.invoiceKind).toBe("standard");
+    expect(final.depositDeduction).toMatchObject({ invoiceId: deposit.id, number: "F-2026-0001", totalTtcCents: 15480 });
+    expect(final.totalTtcCents).toBe(51600 - 15480);
+    expect(grossTotalsOf(final)).toMatchObject({ totalHtCents: 43000, totalVatCents: 8600, totalTtcCents: 51600 });
+    const issued = await issueDraft(final);
+    expect(issued.number).toBe("F-2026-0002");
+    expect((await getQuote(world.sb, BINDER_A, quote.id)).status).toBe("invoiced");
+    // Côté acompte : la facture de solde qui le déduit est nommée (un avoir sur l'acompte n'est plus possible).
+    expect((await getInvoice(world.sb, BINDER_A, deposit.id)).depositDeductedBy).toEqual({ invoiceId: issued.id, number: "F-2026-0002" });
+    const list = await listInvoices(world.sb, BINDER_A);
+    expect(list.find((r) => r.id === deposit.id)?.invoiceKind).toBe("deposit");
+    expect(list.find((r) => r.id === issued.id)?.invoiceKind).toBeUndefined();
+    expect(list.find((r) => r.id === issued.id)?.remainingCents).toBe(36120);
+  });
+
+  it("le PDF de la facture de solde montre le total complet, l'acompte déduit et le net à payer", async () => {
+    const quote = await acceptedQuote();
+    await issueDraft(await createDepositInvoice(world.sb, BINDER_A, quote.id, TODAY));
+    const final = await issueDraft(await convertQuoteToInvoice(world.sb, BINDER_A, quote.id, TODAY));
+    const text = (await renderDocumentPdf(final)).printed.join("\n");
+    expect(text).toContain("Acompte facturé F-2026-0001");
+    expect(text).toContain("Net à payer");
+    expect(text).not.toContain("Acompte demandé");
+  });
+
+  it("un brouillon d'acompte bloque la facture de solde jusqu'à son émission ou sa suppression", async () => {
+    const quote = await acceptedQuote();
+    const draft = await createDepositInvoice(world.sb, BINDER_A, quote.id, TODAY);
+    expect(await codeOf(convertQuoteToInvoice(world.sb, BINDER_A, quote.id, TODAY))).toBe("deposit_invoice_pending");
+    expect(await discardDepositInvoiceDraft(world.sb, BINDER_A, draft.id)).toBe(quote.id);
+    const final = await convertQuoteToInvoice(world.sb, BINDER_A, quote.id, TODAY);
+    expect(final.depositDeduction).toBeNull();
+    expect(final.totalTtcCents).toBe(51600);
+    // La facture de solde existe : plus de facture d'acompte pour ce devis.
+    expect(await codeOf(createDepositInvoice(world.sb, BINDER_A, quote.id, TODAY))).toBe("conflict");
+  });
+
+  it("une facture d'acompte émise ne se supprime pas, et un devis sans acompte n'en a pas", async () => {
+    const quote = await acceptedQuote();
+    const deposit = await issueDraft(await createDepositInvoice(world.sb, BINDER_A, quote.id, TODAY));
+    expect(await codeOf(discardDepositInvoiceDraft(world.sb, BINDER_A, deposit.id))).toBe("conflict");
+    const plain = await acceptedQuote({ deposit: { type: "NONE" } });
+    expect(await codeOf(createDepositInvoice(world.sb, BINDER_A, plain.id, TODAY))).toBe("conflict");
+  });
+
+  it("le devis lit ses deux factures sans confondre l'acompte et le solde", async () => {
+    const quote = await acceptedQuote();
+    const deposit = await issueDraft(await createDepositInvoice(world.sb, BINDER_A, quote.id, TODAY));
+    const final = await issueDraft(await convertQuoteToInvoice(world.sb, BINDER_A, quote.id, TODAY));
+    const view = await getQuote(world.sb, BINDER_A, quote.id);
+    expect([view.linkedDepositInvoiceId, view.linkedInvoiceId]).toEqual([deposit.id, final.id]);
   });
 });

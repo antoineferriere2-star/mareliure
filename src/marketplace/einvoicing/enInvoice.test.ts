@@ -149,6 +149,13 @@ describe("pièces refusées", () => {
     expect(blockers(invoice({ payment: { status: "deposit_paid", amountPaidCents: 6000, depositPaidCents: 6000 } }))).toEqual(["deposit_not_mapped"]);
   });
 
+  it("une facture d'acompte, et une facture de solde qui la déduit, tant que leur représentation n'est pas validée", () => {
+    expect(blockers(invoice({ invoiceKind: "deposit" }))).toEqual(["deposit_not_mapped"]);
+    const deduction = { invoiceId: "d", number: "F-2026-0001", issueDate: "2026-12-16", totalHtCents: 5000, totalVatCents: 1000, totalTtcCents: 6000, vatBreakdown: [] };
+    expect(blockers(invoice({ depositDeduction: deduction }))).toEqual(["deposit_not_mapped"]);
+    expect(blockers(invoice({ invoiceKind: "standard", depositDeduction: null }))).toEqual([]);
+  });
+
   it("un professionnel sans pénalités ni escompte", () => {
     expect(blockers(invoice({}, { latePenaltyTerms: null }))).toEqual(["missing_compliance"]);
   });

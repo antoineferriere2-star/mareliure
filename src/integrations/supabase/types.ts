@@ -1804,6 +1804,7 @@ export type Database = {
           delivery_country: string | null
           delivery_postal_code: string | null
           deposit_cents: number
+          deposit_invoice_id: string | null
           deposit_paid_cents: number
           deposit_type: string
           deposit_value: number
@@ -1821,6 +1822,7 @@ export type Database = {
           external_status: string | null
           height_mm: number | null
           id: string
+          invoice_kind: string
           invoice_number: string | null
           issue_date: string
           issued_at: string | null
@@ -1888,6 +1890,7 @@ export type Database = {
           delivery_country?: string | null
           delivery_postal_code?: string | null
           deposit_cents?: number
+          deposit_invoice_id?: string | null
           deposit_paid_cents?: number
           deposit_type?: string
           deposit_value?: number
@@ -1905,6 +1908,7 @@ export type Database = {
           external_status?: string | null
           height_mm?: number | null
           id?: string
+          invoice_kind?: string
           invoice_number?: string | null
           issue_date: string
           issued_at?: string | null
@@ -1972,6 +1976,7 @@ export type Database = {
           delivery_country?: string | null
           delivery_postal_code?: string | null
           deposit_cents?: number
+          deposit_invoice_id?: string | null
           deposit_paid_cents?: number
           deposit_type?: string
           deposit_value?: number
@@ -1989,6 +1994,7 @@ export type Database = {
           external_status?: string | null
           height_mm?: number | null
           id?: string
+          invoice_kind?: string
           invoice_number?: string | null
           issue_date?: string
           issued_at?: string | null
@@ -5284,6 +5290,10 @@ export type Database = {
         }
         Returns: string
       }
+      marketplace_binder_create_deposit_invoice_draft: {
+        Args: { p_binder_id: string; p_draft: Json; p_quote_id: string }
+        Returns: string
+      }
       marketplace_binder_create_invoice_draft: {
         Args: { p_binder_id: string; p_draft: Json; p_quote_id: string }
         Returns: string
@@ -5295,6 +5305,10 @@ export type Database = {
       marketplace_binder_create_work: {
         Args: { p_binder_id: string; p_work: Json }
         Returns: string
+      }
+      marketplace_binder_discard_deposit_invoice_draft: {
+        Args: { p_binder_id: string; p_invoice_id: string }
+        Returns: boolean
       }
       marketplace_binder_import_case: {
         Args: {

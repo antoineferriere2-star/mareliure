@@ -42,6 +42,7 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   workshop_suspended: WORKSHOP_SUSPENDED_MESSAGE,
   email_failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
   email_limit: wt("L'opération n'a pas pu aboutir. Réessayez."),
+  deposit_invoice_pending: wt("L'opération n'a pas pu aboutir. Réessayez."),
   failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
 };
 

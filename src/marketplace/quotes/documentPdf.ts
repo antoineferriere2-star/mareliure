@@ -6,7 +6,7 @@ import { PDFDocument, PDFHexString, PDFName, PDFString, rgb, type PDFImage, type
 import fontkit from "@pdf-lib/fontkit";
 import { countryName } from "@/marketplace/invoices/countries";
 import { formatDimensions } from "./quoteLines";
-import type { DocumentItemView, DocumentView, CreditNoteDocumentView } from "./quoteViews";
+import { grossTotalsOf, type DocumentItemView, type DocumentView, type CreditNoteDocumentView } from "./quoteViews";
 import { jpegComponents } from "./jpegColor";
 
 const printedCountry = (country: string | null | undefined) => (country && /^[A-Z]{2}$/.test(country) ? countryName(country) : country);
@@ -121,7 +121,8 @@ export async function renderDocumentPdf(document: DocumentView | CreditNoteDocum
   const printed: string[] = [];
   const isQuote = document.kind === "quote";
   const isCredit = document.kind === "credit_note";
-  const documentLabel = isCredit ? "AVOIR" : isQuote ? "DEVIS" : "FACTURE";
+  const isDepositInvoice = document.kind === "invoice" && document.invoiceKind === "deposit";
+  const documentLabel = isCredit ? "AVOIR" : isQuote ? "DEVIS" : isDepositInvoice ? "FACTURE D’ACOMPTE" : "FACTURE";
   const logo = await fetchImage(pdf, document.issuer.logoUrl);
   const imageCache = new Map<string, PDFImage | null>();
   let page: PDFPage;
@@ -216,7 +217,7 @@ export async function renderDocumentPdf(document: DocumentView | CreditNoteDocum
     const identity = [issuer.legalName && issuer.legalName !== name ? issuer.legalName : null, issuer.legalForm, issuer.shareCapital ? `Capital ${issuer.shareCapital}` : null, issuer.addressLine1, issuer.addressLine2, [issuer.postalCode, issuer.city].filter(Boolean).join(" ") || null, issuer.siren ? `SIREN ${issuer.siren}` : null, issuer.siret ? `SIRET ${issuer.siret}` : null, issuer.vatNumber ? `TVA ${issuer.vatNumber}` : null, issuer.phone, issuer.email, issuer.website].filter((value): value is string => Boolean(value));
     for (const line of identity.slice(0, 9)) { draw(line, leftX, 8.2, sans, MUTED); y -= 11; }
     y = PAGE_H - 54;
-    drawRight(documentLabel, PAGE_W - MARGIN, 25, serif, accent);
+    drawRight(documentLabel, PAGE_W - MARGIN, isDepositInvoice ? 20 : 25, serif, accent);
     y -= 28;
     drawRight(`N° ${document.number}`, PAGE_W - MARGIN, 10.5, sansBold);
     y -= 18;
@@ -225,7 +226,7 @@ export async function renderDocumentPdf(document: DocumentView | CreditNoteDocum
     if (isQuote && document.validUntil) { drawRight(`Valable jusqu'au ${formatDateFr(document.validUntil)}`, PAGE_W - MARGIN, 9); y -= 14; }
     if (!isQuote && document.invoiceCompliance?.serviceDate) { drawRight(`Prestation : ${formatDateFr(document.invoiceCompliance.serviceDate)}`, PAGE_W - MARGIN, 8.5, sans, MUTED); y -= 13; }
     if (!isQuote && !isCredit && document.invoiceCompliance?.dueDate) { drawRight(`Échéance : ${formatDateFr(document.invoiceCompliance.dueDate)}`, PAGE_W - MARGIN, 8.5, sans, MUTED); y -= 13; }
-    if (!isQuote && !isCredit && document.linkedQuoteNumber) drawRight(`Facture issue du devis ${document.linkedQuoteNumber}`, PAGE_W - MARGIN, 8.5, sans, MUTED);
+    if (!isQuote && !isCredit && document.linkedQuoteNumber) drawRight(isDepositInvoice ? `Acompte sur le devis ${document.linkedQuoteNumber}` : `Facture issue du devis ${document.linkedQuoteNumber}`, PAGE_W - MARGIN, 8.5, sans, MUTED);
     if (document.kind === "credit_note") {
       drawRight(`Facture ${document.originalInvoice.number}`, PAGE_W - MARGIN, 8.5, sans, MUTED);
       y -= 13;
@@ -343,15 +344,27 @@ export async function renderDocumentPdf(document: DocumentView | CreditNoteDocum
       drawRight(value, right - (strong ? 8 : 0), strong ? 11 : 9, strong ? sansBold : sans, strong ? rgb(1, 1, 1) : INK);
       y -= strong ? 34 : 17;
     };
+    // Facture de solde : la prestation complète, puis la facture d'acompte déduite, puis le net à payer.
+    const deposit = document.kind === "invoice" ? (document.depositDeduction ?? null) : null;
+    const gross = document.kind === "invoice" ? grossTotalsOf(document) : null;
     if (document.discountCents > 0) {
       row("Sous-total HT", formatMoneyPdf(document.subtotalCents));
       row(document.discountType === "PERCENT" ? `Remise (${rateLabel(document.discountValue)})` : "Remise", `- ${formatMoneyPdf(document.discountCents)}`);
     }
-    row("Total HT", formatMoneyPdf(document.totalHtCents));
+    row("Total HT", formatMoneyPdf(gross?.totalHtCents ?? document.totalHtCents));
     // TVA ventilée par taux, chacun avec sa base HT.
-    if (showVat) document.vatBreakdown.filter((group) => group.baseHtCents !== 0 || group.vatCents !== 0).forEach((group) => row(`TVA ${rateLabel(group.vatRateBps)} sur ${formatMoneyPdf(group.baseHtCents)}`, formatMoneyPdf(group.vatCents)));
-    row(isCredit ? "Total de l’avoir" : showVat ? "Total TTC" : "Total à payer", formatMoneyPdf(document.totalTtcCents), true);
-    if (!isCredit && document.depositCents > 0) {
+    if (showVat) (gross?.vatBreakdown ?? document.vatBreakdown).filter((group) => group.baseHtCents !== 0 || group.vatCents !== 0).forEach((group) => row(`TVA ${rateLabel(group.vatRateBps)} sur ${formatMoneyPdf(group.baseHtCents)}`, formatMoneyPdf(group.vatCents)));
+    if (gross && deposit) {
+      row(showVat ? "Total TTC" : "Total", formatMoneyPdf(gross.totalTtcCents));
+      // Le numéro suffit dans la colonne étroite des totaux ; la date figure sur la facture d'acompte.
+      row(`Acompte facturé ${deposit.number}`, `- ${formatMoneyPdf(deposit.totalTtcCents)}`);
+      if (showVat) deposit.vatBreakdown.filter((group) => group.vatCents !== 0).forEach((group) => row(`dont TVA ${rateLabel(group.vatRateBps)} déjà facturée`, formatMoneyPdf(group.vatCents)));
+      row("Net à payer", formatMoneyPdf(document.totalTtcCents), true);
+    } else {
+      row(isCredit ? "Total de l’avoir" : showVat ? "Total TTC" : "Total à payer", formatMoneyPdf(document.totalTtcCents), true);
+    }
+    // L'acompte demandé est une condition du devis. Sur une facture, il est porté par la facture d'acompte.
+    if (isQuote && document.depositCents > 0) {
       row(document.depositType === "PERCENT" ? `Acompte demandé (${rateLabel(document.depositValue)})` : "Acompte demandé", formatMoneyPdf(document.depositCents));
       row("Solde restant", formatMoneyPdf(document.balanceCents));
     }
