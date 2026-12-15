@@ -8,6 +8,7 @@
  */
 import type { Supa } from "@/build/services/adminAuth.server";
 import { sendTemplateEmail } from "@/lib/email-templates/send-email";
+import type { InvoiceVariant } from "@/lib/email-templates/workshop-document";
 import { MARKETPLACE_BRAND_CONFIGS, type MarketplaceBrand } from "@/marketplace/brand/brandConfig";
 import { renderDocumentPdf } from "@/marketplace/quotes/documentPdf";
 import { reminderFor } from "@/marketplace/quotes/documentReminder";
@@ -62,10 +63,17 @@ export async function sendDocumentEmail(
   const replyTo = doc.issuer.email?.trim();
   if (!replyTo) throw new BinderQuotesError("profile_incomplete", [wt("E-mail de l'atelier")]);
 
+  // Une facture d'acompte, ou la facture de solde qui la déduit, se nomme comme telle dans l'e-mail
+  // et dans le nom du PDF : le client doit voir d'un coup d'œil laquelle des deux il reçoit.
+  const invoiceKind: InvoiceVariant | null =
+    input.kind === "quote" ? null : doc.invoiceKind === "deposit" ? "deposit" : doc.depositDeduction ? "final" : "standard";
   const attachment =
     input.kind === "quote"
       ? { filename: fileName("devis", doc.number), content: (await renderDocumentPdf(doc)).base64 }
-      : { filename: fileName("facture", doc.number), content: await issuedPdfBase64(sb, binderId, doc as Parameters<typeof issuedPdfBase64>[2]) };
+      : {
+          filename: fileName(invoiceKind === "deposit" ? "facture-acompte" : invoiceKind === "final" ? "facture-solde" : "facture", doc.number),
+          content: await issuedPdfBase64(sb, binderId, doc as Parameters<typeof issuedPdfBase64>[2]),
+        };
 
   await reserveDocumentEmail(sb, binderId);
   // Un devis qui attend encore une réponse porte le lien pour la donner ; sans lien possible, il part comme avant.
@@ -89,6 +97,7 @@ export async function sendDocumentEmail(
         ...(reminder?.kind === "invoice" ? { reminder: { date: day(reminder.dueDate), remaining: money(reminder.remainingCents) } } : {}),
         ...(reminder?.kind === "quote" ? { reminder: { date: day(reminder.validUntil) } } : {}),
         message: input.message,
+        ...(invoiceKind ? { invoiceKind } : {}),
         ...(respondUrl ? { respondUrl } : {}),
         brandName: MARKETPLACE_BRAND_CONFIGS[brand].contactIdentity.senderName,
       },

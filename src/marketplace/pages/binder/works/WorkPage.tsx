@@ -47,7 +47,10 @@ export function DocumentRows({ documents, empty }: { documents: DocumentSummary[
             className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
           >
             <span className="min-w-0">
-              <span className="block truncate font-medium">{doc.number}</span>
+              <span className="block truncate font-medium">
+                {doc.invoiceKind === "deposit" ? `${t("Acompte")} · ` : ""}
+                {doc.number}
+              </span>
               <span className="block truncate text-sm text-muted-foreground">
                 {formatDateLong(doc.issueDate, t.locale)}
                 {doc.bookTitle ? ` · ${doc.bookTitle}` : ""}

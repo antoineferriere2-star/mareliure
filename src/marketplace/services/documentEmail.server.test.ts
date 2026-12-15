@@ -92,6 +92,25 @@ describe("envoyer un devis ou une facture au client", () => {
     expect(setStatus).not.toHaveBeenCalled();
   });
 
+  it("une facture d'acompte et une facture de solde se nomment comme telles", async () => {
+    Object.assign(doc, { kind: "invoice", status: "issued", invoiceKind: "deposit", depositDeduction: null });
+    await run({ kind: "invoice" });
+    expect(send.mock.calls[0][2].templateData.invoiceKind).toBe("deposit");
+    expect(send.mock.calls[0][2].attachments[0].filename).toBe("facture-acompte-D-2026-001.pdf");
+    Object.assign(doc, { invoiceKind: "standard", depositDeduction: { number: "F-1", totalTtcCents: 100 } });
+    await run({ kind: "invoice", message: "autre" });
+    expect(send.mock.calls[1][2].templateData.invoiceKind).toBe("final");
+    expect(send.mock.calls[1][2].attachments[0].filename).toBe("facture-solde-D-2026-001.pdf");
+    Object.assign(doc, { depositDeduction: null });
+    await run({ kind: "invoice", message: "encore" });
+    expect(send.mock.calls[2][2].templateData.invoiceKind).toBe("standard");
+  });
+
+  it("un devis ne porte aucun type de facture", async () => {
+    await run();
+    expect(send.mock.calls[0][2].templateData).not.toHaveProperty("invoiceKind");
+  });
+
   it("au-delà du plafond, rien ne part et le devis reste en brouillon", async () => {
     reserve.mockRejectedValue(new Error("email_limit"));
     await expect(run()).rejects.toThrow("email_limit");
