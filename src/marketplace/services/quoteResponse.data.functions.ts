@@ -10,8 +10,10 @@ import { fail } from "@/build/services/serverError";
 import { resolveMarketplaceBrandForRequest } from "@/marketplace/brand/resolveRequestBrand.server";
 import { notifyQuoteResponse } from "@/marketplace/notifications/quoteResponseNotice.server";
 import { renderDocumentPdf } from "@/marketplace/quotes/documentPdf";
+import { PUBLIC_QUOTE_LOCALES } from "@/marketplace/quotes/publicQuoteText";
 import { getQuote } from "./binderQuotes.server";
 import { loadPublicQuote, PublicQuoteError, respondToQuote } from "./quoteResponse.server";
+import { sendQuoteResponseReceipt } from "./quoteResponseReceipt.server";
 
 const STATUS_BY_CODE = { link_unavailable: 404, quote_closed: 409, quote_expired: 409, agreement_required: 409, failed: 500 } as const;
 const tokenInput = z.object({ token: z.string().regex(/^[a-f0-9]{64}$/) }).strict();
@@ -43,7 +45,7 @@ export const getPublicQuotePdf = createServerFn({ method: "GET" })
 export const respondToPublicQuote = createServerFn({ method: "POST" })
   .validator((data: unknown) =>
     tokenInput
-      .extend({ decision: z.enum(["accepted", "refused"]), signerName: z.string().trim().min(2).max(200) })
+      .extend({ decision: z.enum(["accepted", "refused"]), signerName: z.string().trim().min(2).max(200), locale: z.enum(PUBLIC_QUOTE_LOCALES).default("fr") })
       .strict()
       .parse(data),
   )
@@ -53,11 +55,20 @@ export const respondToPublicQuote = createServerFn({ method: "POST" })
       const done = await respondToQuote(sb, data.token, data.decision, data.signerName);
       const { view } = await loadPublicQuote(sb, data.token);
       // Le devis est déjà répondu : un échec d'e-mail ne le défait pas, la notification reste en base.
+      const brand = resolveMarketplaceBrandForRequest(getRequestHost(), process.env.MARKETPLACE_BRAND_OVERRIDE);
       try {
-        const brand = resolveMarketplaceBrandForRequest(getRequestHost(), process.env.MARKETPLACE_BRAND_OVERRIDE);
         await notifyQuoteResponse(sb, { binderId: done.binderId, quoteId: done.quoteId, number: view.number, clientName: view.clientName, signerName: data.signerName.trim(), decision: done.decision, brand });
       } catch (error) {
         console.error("quote_response_notice_failed", { quoteId: done.quoteId, error: String(error) });
+      }
+      // L'accusé de réception du client, devis accepté joint ; même règle : son échec ne défait rien.
+      try {
+        await sendQuoteResponseReceipt(sb, {
+          binderId: done.binderId, quoteId: done.quoteId, decision: done.decision, signerName: data.signerName.trim(),
+          respondedAt: view.response?.respondedAt ?? new Date().toISOString(), locale: data.locale, brand,
+        });
+      } catch (error) {
+        console.error("quote_response_receipt_failed", { quoteId: done.quoteId, error: String(error) });
       }
       return view;
     }),

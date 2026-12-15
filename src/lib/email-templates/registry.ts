@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 import { template as workshopDocumentTemplate } from "./workshop-document";
+import { template as quoteResponseReceiptTemplate } from "./quote-response-receipt";
 import { template as newDossierTemplate } from "./new-dossier";
 import { template as publicContactTemplate } from "./public-contact";
 import { template as visitorSummaryTemplate } from "./visitor-summary";
@@ -36,4 +37,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   "auth-magic-link": authMagicLinkTemplate,
   "auth-signup-confirmation": authSignupConfirmationTemplate,
   "workshop-document": workshopDocumentTemplate,
+  "quote-response-receipt": quoteResponseReceiptTemplate,
 };
