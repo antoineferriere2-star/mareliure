@@ -160,7 +160,7 @@ describe("refonte des sites publics — captures produit et Fine Bindery", () =>
   it.each(["en", "fr", "de", "it", "es"])("l'accueil Fine Bindery (%s) est celui de l'outil des relieurs", async (locale) => {
     const { fineBinderyCopy } = await import("@/marketplace/i18n/fineBinderyCopy");
     const copy = fineBinderyCopy(locale as never);
-    const home = JSON.stringify({ ...copy.home, offers: undefined, offersTitle: undefined, offersEyebrow: undefined, discover: undefined, photoCredit: undefined, shippingEyebrow: undefined, shippingTitle: undefined, shippingLead: undefined });
+    const home = JSON.stringify({ ...copy.home, offers: undefined, offersTitle: undefined, offersEyebrow: undefined, discover: undefined, shippingEyebrow: undefined, shippingTitle: undefined, shippingLead: undefined });
     expect(copy.home.steps).toHaveLength(3);
     expect(home).not.toMatch(/concierge|conciergerie|conserjer|commission|mise en relation/i);
     // Un seul tarif, public depuis le 25 novembre 2026 : 19,90 € HT par mois, essai de 14 jours.

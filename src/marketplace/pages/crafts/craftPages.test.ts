@@ -63,3 +63,14 @@ describe("les pages par besoin de Ma Reliure", () => {
     for (const shot of shots) expect(existsSync(resolve(process.cwd(), `public${shot.exampleSrc}`)), shot.exampleSrc).toBe(true);
   });
 });
+
+describe("photos des pages publiques", () => {
+  // Décision d'Antoine du 15/12/2026 : pas de légende « Atelier Reliure Ferrière » sous les photos.
+  // La provenance reste dans les mentions légales et les conditions, pas sur les pages.
+  it("ne portent aucune légende de crédit de l'atelier", () => {
+    for (const file of ["src/marketplace/pages/crafts/CraftPage.tsx", "src/marketplace/pages/fineBindery/FineBinderyDisciplinePage.tsx"]) {
+      const source = readFileSync(resolve(process.cwd(), file), "utf8");
+      expect(source, file).not.toMatch(/FERRIERE_SERVICE_PHOTO_CREDIT|credit=|Reliure Ferrière/);
+    }
+  });
+});
