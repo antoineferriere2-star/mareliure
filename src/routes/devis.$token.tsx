@@ -39,7 +39,7 @@ function PublicQuotePage() {
   const quote = useQuery({ queryKey: key, queryFn: () => load({ data: { token } }), retry: false });
   const pdf = useMutation({ mutationFn: () => pdfFn({ data: { token } }), onSuccess: ({ filename, base64 }) => downloadPdf(filename, base64) });
   const answer = useMutation({
-    mutationFn: (decision: "accepted" | "refused") => respond({ data: { token, decision, signerName: name } }),
+    mutationFn: (decision: "accepted" | "refused") => respond({ data: { token, decision, signerName: name, locale: l } }),
     onSuccess: (view) => queryClient.setQueryData(key, view),
   });
 
