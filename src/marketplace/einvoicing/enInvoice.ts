@@ -41,7 +41,8 @@ interface Identifier { value: string; scheme: string }
 export interface EnInvoice {
   number: string;
   issue_date: string;
-  type_code: 380 | 381;
+  /** 380 facture, 381 avoir, 386 facture d'acompte. */
+  type_code: 380 | 381 | 386;
   currency_code: string;
   payment_due_date?: string;
   payment_terms?: string;
@@ -160,9 +161,6 @@ export function buildEnInvoice(document: DocumentView | CreditNoteDocumentView, 
   if (issuer.vatOnDebits) blockers.add("vat_on_debits_not_mapped");
   // Un acompte demandé n'est ni un montant payé ni une facture d'acompte : son traitement reste à arrêter.
   if (document.depositCents > 0 || (document.payment?.depositPaidCents ?? 0) > 0) blockers.add("deposit_not_mapped");
-  // Facture d'acompte (type 386) et facture de solde qui la déduit (BT-113) : représentation à valider
-  // avec la plateforme avant tout envoi. D'ici là, elles restent des factures PDF.
-  if (document.invoiceKind === "deposit" || document.depositDeduction) blockers.add("deposit_not_mapped");
   const isIndividual = processingRule === "B2C";
   if (!isIndividual && !isCredit && (!present(compliance.latePenaltyTerms) || !present(compliance.earlyPaymentDiscountTerms))) blockers.add("missing_compliance");
   if (processingRule === "B2B" && !present(compliance.clientSiren)) blockers.add("missing_buyer_identity");
@@ -177,9 +175,23 @@ export function buildEnInvoice(document: DocumentView | CreditNoteDocumentView, 
   const category = franchise ? "E" : "S";
   if (!franchise && document.items.some((item) => item.vatRateBps === 0)) blockers.add("zero_rate_without_reason");
 
+  // Facture de solde (validée par l'expert-comptable, 15/12/2026) : les prestations complètes, puis une ligne
+  // négative par taux qui retire l'acompte déjà facturé, et la facture d'acompte citée en facture antérieure (BG-3).
+  // La TVA transmise est ainsi la TVA nette, celle de l'instantané : rien n'est déclaré deux fois.
+  const deduction = document.kind === "invoice" ? document.depositDeduction ?? null : null;
+  const deductionGroups = deduction
+    ? (deduction.vatBreakdown.length > 0
+      ? deduction.vatBreakdown
+      : [{ vatRateBps: 0, baseHtCents: deduction.totalHtCents, vatCents: deduction.totalVatCents }])
+      .filter((group) => group.baseHtCents !== 0)
+    : [];
+  const deductionLines = deductionGroups.map((group) => ({ bps: lineRate(group.vatRateBps), cents: -group.baseHtCents }));
+  const deductionHtCents = deductionLines.reduce((sum, line) => sum + line.cents, 0);
+
   // La remise est portée par taux : la base imprimée de chaque taux est celle de la ventilation figée.
   const lineTotals = new Map<number, number>();
   for (const item of document.items) lineTotals.set(lineRate(item.vatRateBps), (lineTotals.get(lineRate(item.vatRateBps)) ?? 0) + item.totalHtCents);
+  for (const line of deductionLines) lineTotals.set(line.bps, (lineTotals.get(line.bps) ?? 0) + line.cents);
   const breakdown = franchise
     ? [{ vatRateBps: 0, baseHtCents: document.totalHtCents, vatCents: 0 }]
     : document.vatBreakdown.filter((group) => group.baseHtCents !== 0 || group.vatCents !== 0);
@@ -189,7 +201,7 @@ export function buildEnInvoice(document: DocumentView | CreditNoteDocumentView, 
     .map(([bps, total]) => ({ bps, cents: total - (breakdown.find((group) => group.vatRateBps === bps)?.baseHtCents ?? 0) }))
     .filter((allowance) => allowance.cents !== 0);
   const allowanceCents = allowances.reduce((sum, allowance) => sum + allowance.cents, 0);
-  if (linesCents !== document.subtotalCents
+  if (linesCents !== document.subtotalCents + deductionHtCents
     || allowances.some((allowance) => allowance.cents < 0)
     || allowanceCents !== document.discountCents
     || linesCents - allowanceCents !== document.totalHtCents
@@ -218,7 +230,7 @@ export function buildEnInvoice(document: DocumentView | CreditNoteDocumentView, 
     invoice: {
       number: document.number,
       issue_date: document.issueDate,
-      type_code: isCredit ? 381 : 380,
+      type_code: isCredit ? 381 : document.invoiceKind === "deposit" ? 386 : 380,
       currency_code: document.currency,
       ...(!isCredit && compliance.dueDate ? { payment_due_date: compliance.dueDate } : {}),
       payment_terms: isCredit ? "Avoir : aucun règlement dû par le client." : document.paymentTerms?.trim() || "Paiement à réception de facture.",
@@ -226,6 +238,7 @@ export function buildEnInvoice(document: DocumentView | CreditNoteDocumentView, 
       notes,
       process_control: { business_process_type: nature === "goods" ? "B1" : nature === "mixed" ? "M1" : "S1", specification_identifier: SPECIFICATION },
       ...(document.kind === "credit_note" ? { preceding_invoice_references: [{ reference: document.originalInvoice.number, issue_date: document.originalInvoice.issueDate }] } : {}),
+      ...(deduction ? { preceding_invoice_references: [{ reference: deduction.number, issue_date: deduction.issueDate }] } : {}),
       seller: {
         name,
         ...(present(issuer.workshopName) && issuer.workshopName.trim() !== name ? { trading_name: issuer.workshopName.trim() } : {}),
@@ -267,18 +280,30 @@ export function buildEnInvoice(document: DocumentView | CreditNoteDocumentView, 
         vat_category_rate: rate(group.vatRateBps),
         ...(franchise ? { vat_exemption_reason: vatMention || "TVA non applicable, art. 293 B du CGI", vat_exemption_reason_code: FRANCHISE_REASON_CODE } : {}),
       })),
-      lines: document.items.map((item, index) => {
-        const quantity = item.quantity * (blockOf.get(item.blockKey)?.bookCount ?? 1);
-        return {
-          identifier: String(index + 1).padStart(3, "0"),
-          invoiced_quantity: String(quantity),
+      lines: [
+        ...document.items.map((item, index) => {
+          const quantity = item.quantity * (blockOf.get(item.blockKey)?.bookCount ?? 1);
+          return {
+            identifier: String(index + 1).padStart(3, "0"),
+            invoiced_quantity: String(quantity),
+            invoiced_quantity_code: "C62",
+            net_amount: money(item.totalHtCents),
+            price_details: { item_net_price: money(item.unitPriceCents) },
+            vat_information: { invoiced_item_vat_category_code: category, invoiced_item_vat_rate: rate(lineRate(item.vatRateBps)) },
+            item_information: { name: item.label, ...(present(item.description) ? { description: item.description } : {}) },
+          };
+        }),
+        // BR-27 : le prix net d'un article n'est jamais négatif ; la déduction porte une quantité de -1.
+        ...deductionLines.map((line, index) => ({
+          identifier: String(document.items.length + index + 1).padStart(3, "0"),
+          invoiced_quantity: "-1",
           invoiced_quantity_code: "C62",
-          net_amount: money(item.totalHtCents),
-          price_details: { item_net_price: money(item.unitPriceCents) },
-          vat_information: { invoiced_item_vat_category_code: category, invoiced_item_vat_rate: rate(lineRate(item.vatRateBps)) },
-          item_information: { name: item.label, ...(present(item.description) ? { description: item.description } : {}) },
-        };
-      }),
+          net_amount: money(line.cents),
+          price_details: { item_net_price: money(-line.cents) },
+          vat_information: { invoiced_item_vat_category_code: category, invoiced_item_vat_rate: rate(line.bps) },
+          item_information: { name: `Déduction de l'acompte facturé ${deduction!.number} du ${deduction!.issueDate}` },
+        })),
+      ],
     },
   };
 }

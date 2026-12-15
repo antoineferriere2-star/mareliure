@@ -149,11 +149,26 @@ describe("pièces refusées", () => {
     expect(blockers(invoice({ payment: { status: "deposit_paid", amountPaidCents: 6000, depositPaidCents: 6000 } }))).toEqual(["deposit_not_mapped"]);
   });
 
-  it("une facture d'acompte, et une facture de solde qui la déduit, tant que leur représentation n'est pas validée", () => {
-    expect(blockers(invoice({ invoiceKind: "deposit" }))).toEqual(["deposit_not_mapped"]);
-    const deduction = { invoiceId: "d", number: "F-2026-0001", issueDate: "2026-12-16", totalHtCents: 5000, totalVatCents: 1000, totalTtcCents: 6000, vatBreakdown: [] };
-    expect(blockers(invoice({ depositDeduction: deduction }))).toEqual(["deposit_not_mapped"]);
-    expect(blockers(invoice({ invoiceKind: "standard", depositDeduction: null }))).toEqual([]);
+  it("une facture d'acompte part en type 386, sans facture antérieure", () => {
+    const value = built(invoice({ invoiceKind: "deposit" }));
+    expect(value.type_code).toBe(386);
+    expect(value.preceding_invoice_references).toBeUndefined();
+  });
+
+  it("une facture de solde n'est plus bloquée : elle cite sa facture d'acompte", () => {
+    const deduction = { invoiceId: "d", number: "F-2026-0000", issueDate: "2026-10-01", totalHtCents: 5000, totalVatCents: 1000, totalTtcCents: 6000, vatBreakdown: [{ vatRateBps: 2000, baseHtCents: 5000, vatCents: 1000 }] };
+    const value = built(invoice({
+      depositDeduction: deduction, totalHtCents: 13000, totalVatCents: 2600, totalTtcCents: 15600,
+      vatBreakdown: [{ vatRateBps: 2000, baseHtCents: 13000, vatCents: 2600 }],
+    }));
+    expect(value.type_code).toBe(380);
+    expect(value.preceding_invoice_references).toEqual([{ reference: "F-2026-0000", issue_date: "2026-10-01" }]);
+    expect(value.lines.at(-1)).toMatchObject({ invoiced_quantity: "-1", net_amount: "-50.00", price_details: { item_net_price: "50.00" } });
+  });
+
+  it("une facture de solde dont l'acompte ne se recoupe pas avec ses totaux est refusée", () => {
+    const deduction = { invoiceId: "d", number: "F-2026-0000", issueDate: "2026-10-01", totalHtCents: 5000, totalVatCents: 1000, totalTtcCents: 6000, vatBreakdown: [{ vatRateBps: 2000, baseHtCents: 5000, vatCents: 1000 }] };
+    expect(blockers(invoice({ depositDeduction: deduction }))).toEqual(["amounts_mismatch"]);
   });
 
   it("un professionnel sans pénalités ni escompte", () => {

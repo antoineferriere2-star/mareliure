@@ -129,4 +129,71 @@ describe("corpus de pièces de reliure", () => {
     expectCoherent(credit, value);
     expect(value.type_code).toBe(381);
   });
+
+  const deduction = (number: string, issueDate: string, vatBreakdown: { vatRateBps: number; baseHtCents: number; vatCents: number }[]) => {
+    const totalHtCents = vatBreakdown.reduce((sum, group) => sum + group.baseHtCents, 0);
+    const totalVatCents = vatBreakdown.reduce((sum, group) => sum + group.vatCents, 0);
+    return { invoiceId: "dep", number, issueDate, totalHtCents, totalVatCents, totalTtcCents: totalHtCents + totalVatCents, vatBreakdown };
+  };
+
+  it("une facture d'acompte à deux taux : type 386, une ligne par taux", () => {
+    const document = piece(
+      [item("Acompte sur le devis n° D-2026-014 (TVA 5,5 %)", 6000, 550), item("Acompte sur le devis n° D-2026-014 (TVA 20 %)", 12000, 2000)],
+      { vat: [{ vatRateBps: 550, baseHtCents: 6000, vatCents: 330 }, { vatRateBps: 2000, baseHtCents: 12000, vatCents: 2400 }] },
+      { invoiceKind: "deposit", number: "F-2026-0031" },
+    );
+    const value = translate(document);
+    expectCoherent(document, value);
+    expect(value.type_code).toBe(386);
+    expect(value.totals.amount_due_for_payment).toBe("207.30");
+  });
+
+  it("la facture de solde à deux taux : prestations complètes, acompte retiré par taux, TVA nette", () => {
+    // Devis 600 € HT (400 € à 20 %, 200 € à 5,5 %) ; acompte de 30 % du TTC déjà facturé.
+    const net = [{ vatRateBps: 2000, baseHtCents: 28000, vatCents: 5600 }, { vatRateBps: 550, baseHtCents: 14000, vatCents: 770 }];
+    const document = piece(
+      [item("Reliure plein cuir", 40000, 2000), item("Étui", 20000, 550)],
+      { vat: net },
+      {
+        totalHtCents: 42000, totalTtcCents: 48370, balanceCents: 48370,
+        depositDeduction: deduction("F-2026-0031", "2026-12-02", [{ vatRateBps: 550, baseHtCents: 6000, vatCents: 330 }, { vatRateBps: 2000, baseHtCents: 12000, vatCents: 2400 }]),
+      },
+    );
+    const value = translate(document);
+    expectCoherent(document, value);
+    expect(value.type_code).toBe(380);
+    expect(value.document_level_allowances).toBeUndefined();
+    expect(value.lines.map((line) => [line.invoiced_quantity, line.net_amount, line.vat_information.invoiced_item_vat_rate])).toEqual([
+      ["1", "400.00", "20.00"], ["1", "200.00", "5.50"], ["-1", "-60.00", "5.50"], ["-1", "-120.00", "20.00"],
+    ]);
+    expect(value.lines[2].item_information.name).toBe("Déduction de l'acompte facturé F-2026-0031 du 2026-12-02");
+    expect(value.preceding_invoice_references).toEqual([{ reference: "F-2026-0031", issue_date: "2026-12-02" }]);
+    expect(value.totals.amount_due_for_payment).toBe("483.70");
+  });
+
+  it("la facture de solde avec remise : la remise reste une remise, l'acompte reste une déduction", () => {
+    const document = piece(
+      [item("Restauration complète", 40000, 2000)],
+      { discount: 4000, vat: [{ vatRateBps: 2000, baseHtCents: 25200, vatCents: 5040 }] },
+      { totalHtCents: 25200, totalTtcCents: 30240, depositDeduction: deduction("F-2026-0040", "2026-12-03", [{ vatRateBps: 2000, baseHtCents: 10800, vatCents: 2160 }]) },
+    );
+    const value = translate(document);
+    expectCoherent(document, value);
+    expect(value.document_level_allowances).toEqual([expect.objectContaining({ amount: "40.00" })]);
+    expect(value.lines.at(-1)?.net_amount).toBe("-108.00");
+  });
+
+  it("la facture de solde d'un atelier en franchise : déduction en catégorie E", () => {
+    const document = piece(
+      [item("Réparation de charnière", 12000, 0)],
+      { vat: [{ vatRateBps: 0, baseHtCents: 7000, vatCents: 0 }] },
+      {
+        vatRegime: "FRANCHISE", issuer: { ...piece([], { vat: [] }).issuer, vatNumber: null },
+        totalHtCents: 7000, totalTtcCents: 7000, depositDeduction: deduction("F-2026-0050", "2026-12-04", [{ vatRateBps: 0, baseHtCents: 5000, vatCents: 0 }]),
+      },
+    );
+    const value = translate(document);
+    expectCoherent(document, value);
+    expect(value.lines.at(-1)?.vat_information).toEqual({ invoiced_item_vat_category_code: "E", invoiced_item_vat_rate: "0.00" });
+  });
 });
