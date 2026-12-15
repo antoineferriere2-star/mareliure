@@ -23,6 +23,7 @@ import { Route as DemonstrationRouteImport } from './routes/demonstration'
 import { Route as DorureEtFinitionsRouteImport } from './routes/dorure-et-finitions'
 import { Route as EtuisEtBoitesRouteImport } from './routes/etuis-et-boites'
 import { Route as ExampleProjectBriefRouteImport } from './routes/example-project-brief'
+import { Route as FaviconDoticoRouteImport } from './routes/favicon[.]ico'
 import { Route as FineBinderyRouteImport } from './routes/fine-bindery'
 import { Route as FreeInquiryAuditRouteImport } from './routes/free-inquiry-audit'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
@@ -217,6 +218,11 @@ const EtuisEtBoitesRoute = EtuisEtBoitesRouteImport.update({
 const ExampleProjectBriefRoute = ExampleProjectBriefRouteImport.update({
   id: '/example-project-brief',
   path: '/example-project-brief',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaviconDoticoRoute = FaviconDoticoRouteImport.update({
+  id: '/favicon.ico',
+  path: '/favicon.ico',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FineBinderyRoute = FineBinderyRouteImport.update({
@@ -937,6 +943,7 @@ export interface FileRoutesByFullPath {
   '/dorure-et-finitions': typeof DorureEtFinitionsRoute
   '/etuis-et-boites': typeof EtuisEtBoitesRoute
   '/example-project-brief': typeof ExampleProjectBriefRoute
+  '/favicon.ico': typeof FaviconDoticoRoute
   '/fine-bindery': typeof FineBinderyRoute
   '/free-inquiry-audit': typeof FreeInquiryAuditRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -1077,6 +1084,7 @@ export interface FileRoutesByTo {
   '/dorure-et-finitions': typeof DorureEtFinitionsRoute
   '/etuis-et-boites': typeof EtuisEtBoitesRoute
   '/example-project-brief': typeof ExampleProjectBriefRoute
+  '/favicon.ico': typeof FaviconDoticoRoute
   '/fine-bindery': typeof FineBinderyRoute
   '/free-inquiry-audit': typeof FreeInquiryAuditRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -1212,6 +1220,7 @@ export interface FileRoutesById {
   '/dorure-et-finitions': typeof DorureEtFinitionsRoute
   '/etuis-et-boites': typeof EtuisEtBoitesRoute
   '/example-project-brief': typeof ExampleProjectBriefRoute
+  '/favicon.ico': typeof FaviconDoticoRoute
   '/fine-bindery': typeof FineBinderyRoute
   '/free-inquiry-audit': typeof FreeInquiryAuditRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -1354,6 +1363,7 @@ export interface FileRouteTypes {
     | '/dorure-et-finitions'
     | '/etuis-et-boites'
     | '/example-project-brief'
+    | '/favicon.ico'
     | '/fine-bindery'
     | '/free-inquiry-audit'
     | '/how-it-works'
@@ -1494,6 +1504,7 @@ export interface FileRouteTypes {
     | '/dorure-et-finitions'
     | '/etuis-et-boites'
     | '/example-project-brief'
+    | '/favicon.ico'
     | '/fine-bindery'
     | '/free-inquiry-audit'
     | '/how-it-works'
@@ -1628,6 +1639,7 @@ export interface FileRouteTypes {
     | '/dorure-et-finitions'
     | '/etuis-et-boites'
     | '/example-project-brief'
+    | '/favicon.ico'
     | '/fine-bindery'
     | '/free-inquiry-audit'
     | '/how-it-works'
@@ -1770,6 +1782,7 @@ export interface RootRouteChildren {
   DorureEtFinitionsRoute: typeof DorureEtFinitionsRoute
   EtuisEtBoitesRoute: typeof EtuisEtBoitesRoute
   ExampleProjectBriefRoute: typeof ExampleProjectBriefRoute
+  FaviconDoticoRoute: typeof FaviconDoticoRoute
   FineBinderyRoute: typeof FineBinderyRoute
   FreeInquiryAuditRoute: typeof FreeInquiryAuditRoute
   HowItWorksRoute: typeof HowItWorksRoute
@@ -1926,6 +1939,13 @@ declare module '@tanstack/react-router' {
       path: '/example-project-brief'
       fullPath: '/example-project-brief'
       preLoaderRoute: typeof ExampleProjectBriefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favicon.ico': {
+      id: '/favicon.ico'
+      path: '/favicon.ico'
+      fullPath: '/favicon.ico'
+      preLoaderRoute: typeof FaviconDoticoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fine-bindery': {
@@ -3101,6 +3121,7 @@ const rootRouteChildren: RootRouteChildren = {
   DorureEtFinitionsRoute: DorureEtFinitionsRoute,
   EtuisEtBoitesRoute: EtuisEtBoitesRoute,
   ExampleProjectBriefRoute: ExampleProjectBriefRoute,
+  FaviconDoticoRoute: FaviconDoticoRoute,
   FineBinderyRoute: FineBinderyRoute,
   FreeInquiryAuditRoute: FreeInquiryAuditRoute,
   HowItWorksRoute: HowItWorksRoute,
