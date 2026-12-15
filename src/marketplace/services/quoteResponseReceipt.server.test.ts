@@ -54,6 +54,13 @@ describe("accusé de réception de la réponse en ligne", () => {
     expect(sendTemplateEmail).not.toHaveBeenCalled();
   });
 
+  it("part à l'adresse qui a reçu le lien plutôt qu'à celle du devis", async () => {
+    getQuote.mockResolvedValue(doc("ancienne@example.com"));
+    await expect(sendQuoteResponseReceipt({} as never, { ...input, to: "camille@example.com" })).resolves.toEqual({ sent: true, to: "camille@example.com" });
+    getQuote.mockResolvedValue(doc(null));
+    await expect(sendQuoteResponseReceipt({} as never, { ...input, to: "camille@example.com" })).resolves.toEqual({ sent: true, to: "camille@example.com" });
+  });
+
   it("écrit dans la langue du lien", async () => {
     getQuote.mockResolvedValue(doc("camille@example.com"));
     await sendQuoteResponseReceipt({} as never, { ...input, locale: "en" });

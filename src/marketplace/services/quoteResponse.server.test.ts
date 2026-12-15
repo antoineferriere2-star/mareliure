@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("./binderQuotes.server", () => ({ BinderQuotesError: class extends Error { constructor(readonly code: string) { super(code); } }, getQuote: vi.fn() }));
 
 import { hashAccessToken } from "@/build/services/dossierAccessToken.server";
-import { createQuoteLink, PublicQuoteError, respondToQuote } from "./quoteResponse.server";
+import { createQuoteLink, linkRecipient, PublicQuoteError, respondToQuote } from "./quoteResponse.server";
 
 const insert = vi.fn();
 const rpc = vi.fn();
@@ -33,6 +33,33 @@ describe("le lien de réponse", () => {
   it("sans table pour le garder, le lien n'existe pas : l'e-mail part comme avant", async () => {
     insert.mockResolvedValue({ error: { message: "relation does not exist" } });
     expect(await createQuoteLink(sb, "b1", "q1", "MA_RELIURE", "fr")).toBeNull();
+  });
+});
+
+describe("l'adresse d'envoi du lien", () => {
+  it("est gardée avec le lien", async () => {
+    await createQuoteLink(sb, "b1", "q1", "MA_RELIURE", "fr", " camille@example.com ");
+    expect(insert.mock.calls[0][0].recipient_email).toBe("camille@example.com");
+  });
+
+  it("tant que la colonne manque, le lien est gardé sans elle", async () => {
+    insert.mockResolvedValueOnce({ error: { message: "column \"recipient_email\" of relation does not exist" } });
+    expect(await createQuoteLink(sb, "b1", "q1", "MA_RELIURE", "fr", "camille@example.com")).toMatch(/\/devis\//);
+    expect(insert).toHaveBeenCalledTimes(2);
+    expect(insert.mock.calls[1][0]).not.toHaveProperty("recipient_email");
+  });
+
+  it("une autre erreur ne relance pas l'écriture", async () => {
+    insert.mockResolvedValueOnce({ error: { message: "duplicate key" } });
+    expect(await createQuoteLink(sb, "b1", "q1", "MA_RELIURE", "fr", "camille@example.com")).toBeNull();
+    expect(insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("se relit par le lien, et vaut null si la base ne la connaît pas", async () => {
+    const reader = (result: unknown) => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => result }) }) }) }) as never;
+    expect(await linkRecipient(reader({ data: { recipient_email: "camille@example.com" }, error: null }), "a".repeat(64))).toBe("camille@example.com");
+    expect(await linkRecipient(reader({ data: { recipient_email: null }, error: null }), "a".repeat(64))).toBeNull();
+    expect(await linkRecipient(reader({ data: null, error: { message: "column does not exist" } }), "a".repeat(64))).toBeNull();
   });
 });
 
