@@ -12,7 +12,7 @@ import { notifyQuoteResponse } from "@/marketplace/notifications/quoteResponseNo
 import { renderDocumentPdf } from "@/marketplace/quotes/documentPdf";
 import { PUBLIC_QUOTE_LOCALES } from "@/marketplace/quotes/publicQuoteText";
 import { getQuote } from "./binderQuotes.server";
-import { loadPublicQuote, PublicQuoteError, respondToQuote } from "./quoteResponse.server";
+import { linkRecipient, loadPublicQuote, PublicQuoteError, respondToQuote } from "./quoteResponse.server";
 import { sendQuoteResponseReceipt } from "./quoteResponseReceipt.server";
 
 const STATUS_BY_CODE = { link_unavailable: 404, quote_closed: 409, quote_expired: 409, agreement_required: 409, failed: 500 } as const;
@@ -66,6 +66,7 @@ export const respondToPublicQuote = createServerFn({ method: "POST" })
         await sendQuoteResponseReceipt(sb, {
           binderId: done.binderId, quoteId: done.quoteId, decision: done.decision, signerName: data.signerName.trim(),
           respondedAt: view.response?.respondedAt ?? new Date().toISOString(), locale: data.locale, brand,
+          to: await linkRecipient(sb, data.token),
         });
       } catch (error) {
         console.error("quote_response_receipt_failed", { quoteId: done.quoteId, error: String(error) });

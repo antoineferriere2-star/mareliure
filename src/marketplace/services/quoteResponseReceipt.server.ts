@@ -1,8 +1,8 @@
 /**
  * L'accusé de réception envoyé au client après sa réponse en ligne à un devis.
  *
- * Il part à l'adresse du client portée par le devis ; sans adresse, rien ne part (la page
- * affiche déjà la réponse enregistrée). En cas d'accord, le devis accepté est joint : le
+ * Il part à l'adresse à laquelle le lien a été envoyé, à défaut à celle du client portée par
+ * le devis ; sans adresse, rien ne part (la page affiche déjà la réponse enregistrée). En cas d'accord, le devis accepté est joint : le
  * client garde une trace durable de ce qu'il a accepté. Une seule fois par devis : la
  * réponse est unique, la clé d'idempotence aussi.
  */
@@ -22,6 +22,8 @@ export interface QuoteResponseReceiptInput {
   respondedAt: string;
   locale: PublicQuoteLocale;
   brand: MarketplaceBrand;
+  /** L'adresse qui a reçu le lien, si elle est connue. */
+  to?: string | null;
 }
 
 export type QuoteResponseReceiptResult = { sent: true; to: string } | { sent: false; reason: "no_client_email" };
@@ -30,7 +32,7 @@ const fileName = (number: string) => `devis-${number.replace(/[^A-Za-z0-9_-]+/g,
 
 export async function sendQuoteResponseReceipt(sb: Supa, input: QuoteResponseReceiptInput): Promise<QuoteResponseReceiptResult> {
   const doc = await getQuote(sb, input.binderId, input.quoteId);
-  const to = doc.client.email?.trim();
+  const to = input.to?.trim() || doc.client.email?.trim();
   if (!to) return { sent: false, reason: "no_client_email" };
   const intl = INTL_LOCALE[input.locale];
   const total = new Intl.NumberFormat(intl, { style: "currency", currency: doc.currency }).format(doc.totalTtcCents / 100);

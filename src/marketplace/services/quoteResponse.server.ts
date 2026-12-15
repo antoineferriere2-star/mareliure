@@ -32,15 +32,27 @@ export function publicQuoteUrl(brand: MarketplaceBrand, token: string, locale: s
   return `${canonicalHome(brand)}devis/${token}?l=${encodeURIComponent(locale)}`;
 }
 
-/** Un lien neuf pour ce devis. `null` si la base ne sait pas encore en garder : le courriel part sans. */
-export async function createQuoteLink(sb: Supa, binderId: string, quoteId: string, brand: MarketplaceBrand, locale: string): Promise<string | null> {
+/**
+ * Un lien neuf pour ce devis, avec l'adresse à laquelle il part. `null` si la base ne sait pas
+ * encore en garder : le courriel part sans. Tant que la colonne de l'adresse manque, le lien est
+ * gardé sans elle (l'accusé de réception retombe alors sur l'adresse du devis).
+ */
+export async function createQuoteLink(
+  sb: Supa, binderId: string, quoteId: string, brand: MarketplaceBrand, locale: string, recipientEmail?: string | null,
+): Promise<string | null> {
   const token = generateAccessToken();
-  const { error } = await untyped(sb).from("marketplace_binder_quote_links").insert({
+  const row = {
     quote_id: quoteId,
     binder_id: binderId,
     token_hash: hashAccessToken(token),
     expires_at: new Date(Date.now() + LINK_TTL_DAYS * 86_400_000).toISOString(),
-  });
+  };
+  const recipient = recipientEmail?.trim() || null;
+  const withRecipient: Record<string, string> = recipient ? { ...row, recipient_email: recipient } : row;
+  let { error } = await untyped(sb).from("marketplace_binder_quote_links").insert(withRecipient);
+  if (error && recipient && String(error.message).includes("recipient_email")) {
+    ({ error } = await untyped(sb).from("marketplace_binder_quote_links").insert(row));
+  }
   if (error) {
     console.error("quote_link_unavailable", { quoteId, error: error.message });
     return null;
@@ -64,6 +76,17 @@ export async function quoteResponseOf(sb: Supa, binderId: string, quoteId: strin
     .maybeSingle();
   if (error) return null;
   return asResponse(data as ResponseRow | null);
+}
+
+/** L'adresse à laquelle ce lien a été envoyé, si la base la connaît. */
+export async function linkRecipient(sb: Supa, token: string): Promise<string | null> {
+  const { data, error } = await untyped(sb)
+    .from("marketplace_binder_quote_links")
+    .select("recipient_email")
+    .eq("token_hash", hashAccessToken(token))
+    .maybeSingle();
+  if (error || !data) return null;
+  return (data.recipient_email as string | null)?.trim() || null;
 }
 
 async function linkedQuote(sb: Supa, token: string): Promise<{ binderId: string; quoteId: string }> {

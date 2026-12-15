@@ -71,7 +71,7 @@ export async function sendDocumentEmail(
   // Un devis qui attend encore une réponse porte le lien pour la donner ; sans lien possible, il part comme avant.
   const respondUrl =
     input.kind === "quote" && (doc.status === "draft" || doc.status === "sent")
-      ? await createQuoteLink(sb, binderId, input.id, brand, input.locale)
+      ? await createQuoteLink(sb, binderId, input.id, brand, input.locale, input.to)
       : null;
   try {
     await sendTemplateEmail("workshop-document", input.to, {

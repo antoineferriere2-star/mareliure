@@ -46,7 +46,7 @@ describe("envoyer un devis ou une facture au client", () => {
 
   it("joint le lien de réponse à un devis qui attend encore une réponse", async () => {
     await run();
-    expect(link).toHaveBeenCalledWith({}, "b1", "q1", "MA_RELIURE", "fr");
+    expect(link).toHaveBeenCalledWith({}, "b1", "q1", "MA_RELIURE", "fr", "client@example.test");
     expect(send.mock.calls[0][2].templateData.respondUrl).toBe("https://mareliure.fr/devis/abc?l=fr");
   });
 
