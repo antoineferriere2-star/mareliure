@@ -36,6 +36,8 @@ import {
   attachOperationPhotoToQuoteItem,
   BinderQuotesError,
   convertQuoteToInvoice,
+  createDepositInvoice,
+  discardDepositInvoiceDraft,
   createFullCreditNote,
   createQuote,
   deleteQuoteItemPhoto,
@@ -88,6 +90,8 @@ const MESSAGES: Record<BinderQuotesErrorCode, string> = {
   workshop_suspended: WORKSHOP_SUSPENDED_MESSAGE,
   email_failed: wt("L'e-mail n'est pas parti. Vérifiez l'adresse du client puis réessayez."),
   email_limit: wt("Vous avez atteint la limite d'envois par e-mail pour aujourd'hui. Téléchargez le PDF, ou réessayez demain."),
+  // Code renvoyé tel quel : la page du devis affiche l'explication (comme agreement_required).
+  deposit_invoice_pending: "deposit_invoice_pending",
   failed: wt("L'opération n'a pas pu aboutir. Réessayez."),
 };
 
@@ -459,6 +463,24 @@ export const convertMyQuoteToInvoice = createServerFn({ method: "POST" })
     run(context.userId, (binderId, sb) =>
       convertQuoteToInvoice(sb, binderId, data.id, todayInParis()),
     ),
+  );
+
+// Une facture d'acompte précède le travail : refusée à un atelier suspendu (décision du 07/12/2026,
+// seule la facturation d'un travail déjà réalisé reste ouverte).
+export const createMyDepositInvoice = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data: unknown) => id.parse(data))
+  .handler(({ context, data }) =>
+    runWrite(context.userId, (binderId, sb) =>
+      createDepositInvoice(sb, binderId, data.id, todayInParis()),
+    ),
+  );
+
+export const discardMyDepositInvoiceDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data: unknown) => id.parse(data))
+  .handler(({ context, data }) =>
+    runWrite(context.userId, async (binderId, sb) => ({ quoteId: await discardDepositInvoiceDraft(sb, binderId, data.id) })),
   );
 
 export const getMyInvoices = createServerFn({ method: "GET" })

@@ -160,6 +160,9 @@ export function buildEnInvoice(document: DocumentView | CreditNoteDocumentView, 
   if (issuer.vatOnDebits) blockers.add("vat_on_debits_not_mapped");
   // Un acompte demandé n'est ni un montant payé ni une facture d'acompte : son traitement reste à arrêter.
   if (document.depositCents > 0 || (document.payment?.depositPaidCents ?? 0) > 0) blockers.add("deposit_not_mapped");
+  // Facture d'acompte (type 386) et facture de solde qui la déduit (BT-113) : représentation à valider
+  // avec la plateforme avant tout envoi. D'ici là, elles restent des factures PDF.
+  if (document.invoiceKind === "deposit" || document.depositDeduction) blockers.add("deposit_not_mapped");
   const isIndividual = processingRule === "B2C";
   if (!isIndividual && !isCredit && (!present(compliance.latePenaltyTerms) || !present(compliance.earlyPaymentDiscountTerms))) blockers.add("missing_compliance");
   if (processingRule === "B2B" && !present(compliance.clientSiren)) blockers.add("missing_buyer_identity");
