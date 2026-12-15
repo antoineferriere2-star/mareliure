@@ -236,12 +236,15 @@ describe("contacts", () => {
     ];
     world.tables.marketplace_binder_invoices = [
       { id: "i1", binder_id: BINDER_A, client_id: c.id, quote_id: "q1", invoice_number: "F-2026-0001", payment_status: "unpaid", issue_date: "2026-09-21", client_name: "Claire Martin", book_title: "Les Misérables", total_ttc_cents: 43000, currency: "EUR", created_at: "2026-09-21" },
+      { id: "i0", binder_id: BINDER_A, client_id: c.id, quote_id: "q1", invoice_number: "F-2026-0000", invoice_kind: "deposit", payment_status: "paid", issue_date: "2026-09-20", client_name: "Claire Martin", book_title: "Les Misérables", total_ttc_cents: 12900, currency: "EUR", created_at: "2026-09-20" },
     ];
     const detail = await getContact(world.sb, BINDER_A, c.id);
     expect(detail.works.map((x) => x.title)).toEqual(["Les Misérables"]);
     expect(detail.works[0].quoteCount).toBe(1);
     expect(detail.quotes.map((x) => x.number)).toEqual(["D-2026-0001"]);
-    expect(detail.invoices.map((x) => x.number)).toEqual(["F-2026-0001"]);
+    expect(detail.invoices.map((x) => x.number)).toEqual(["F-2026-0001", "F-2026-0000"]);
+    // La facture d'acompte se distingue de la facture de solde ; la facture ordinaire ne porte aucun type.
+    expect(detail.invoices.map((x) => x.invoiceKind)).toEqual([undefined, "deposit"]);
   });
 });
 

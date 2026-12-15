@@ -141,6 +141,7 @@ const invoiceSummary = (credited: Map<string, number>) => (row: Tables<"marketpl
   bookTitle: row.book_title,
   totalTtcCents: row.total_ttc_cents,
   currency: row.currency,
+  ...(row.invoice_kind === "deposit" ? { invoiceKind: "deposit" as const } : {}),
 });
 
 // ---------------------------------------------------------------------------
