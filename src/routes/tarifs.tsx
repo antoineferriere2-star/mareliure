@@ -2,25 +2,15 @@ import { createFileRoute } from "@tanstack/react-router";
 import { TarifsPage } from "@/marketplace/pages/TarifsPage";
 import { MARELIURE_CANONICAL_HOME } from "@/marketplace/config";
 import { EDITORIAL_FONT_PRELOAD } from "@/marketplace/pages/landing/content";
-import { breadcrumbSchema, jsonLdScript, MARELIURE_SITE_URL } from "@/lib/structured-data";
+import { breadcrumbSchema, jsonLdScript, mareliureSoftwareSchema, MARELIURE_SITE_URL } from "@/lib/structured-data";
 
 /**
- * `/tarifs` — la page prix de Ma Reliure.
+ * `/tarifs` — le prix de l'abonnement Ma Reliure (pivot du 22 novembre 2026).
  *
- * Elle répond à la recherche la plus fréquente du domaine sans afficher un
- * seul montant : nous n'avons pas encore de fourchette relevée auprès d'assez
- * d'ateliers pour en publier une honnêtement, et une grille inventée serait
- * pire que pas de grille.
- *
- * Le jour où le référentiel couvrira un travail avec au moins trois ateliers
- * de référence (`isPublishableRange`), la fourchette pourra apparaître ici —
- * relevée, jamais estimée.
- *
- * Aucune donnée structurée de prix (`Offer`, `AggregateOffer`) n'est déclarée,
- * pour la même raison : annoncer un prix à un moteur de recherche est un
- * engagement, pas une optimisation.
+ * Le seul montant publié est celui de l'abonnement, affiché sur la page : il est
+ * déclaré aux moteurs par `mareliureSoftwareSchema`, jamais un prix de reliure.
  */
-const TITLE = "Tarifs — Ma Reliure";
+const TITLE = "Tarifs du logiciel de devis et factures pour relieurs — Ma Reliure";
 const DESCRIPTION =
   "Ma Reliure, le logiciel de devis et factures des relieurs et ateliers de restauration : un seul abonnement à 19,90 € HT par mois, essai gratuit de 14 jours sans carte bancaire, sans engagement.";
 
@@ -46,6 +36,7 @@ export const Route = createFileRoute("/tarifs")({
     ],
     scripts: [
       jsonLdScript(breadcrumbSchema([{ name: "Tarifs", path: "/tarifs" }], MARELIURE_SITE_URL, "Accueil")),
+      jsonLdScript(mareliureSoftwareSchema),
     ],
   }),
   component: TarifsPage,

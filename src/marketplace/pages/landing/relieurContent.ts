@@ -11,7 +11,20 @@ export const RELIEUR_HERO = {
   title: "Le logiciel de devis et factures des relieurs et ateliers de restauration.",
   lead: "Préparez vos devis, transformez-les en factures et suivez les règlements, au même endroit. Vos clients peuvent aussi vous écrire par un lien : leur demande arrive déjà structurée, prête à chiffrer.",
   secondary: "Voir comment ça marche",
-  proof: ["Devis et factures numérotés", "Avoirs et règlements suivis", "Vos clients restent vos clients"],
+  proof: ["Devis et factures numérotés", "Accord du client en ligne", "Vos clients restent vos clients"],
+} as const;
+
+/**
+ * Le devis montré en tête de l'accueil : un vrai PDF du générateur de Ma Reliure (14 décembre 2026),
+ * rempli de données fictives (« Atelier du Quai », SIREN factice, mention « Exemple fictif » en pied).
+ * La légende le dit : ni l'atelier, ni le client, ni les montants n'existent.
+ */
+export const RELIEUR_HERO_DOCUMENT = {
+  file: "devis-exemple",
+  width: 800,
+  height: 1132,
+  alt: "Exemple de devis produit par Ma Reliure : en-tête de l'atelier, client, ouvrage et dimensions, prestations de reliure et de restauration, total TTC, acompte demandé et zone « Bon pour accord ».",
+  caption: "Un devis Ma Reliure, tel que votre client le reçoit. Données fictives.",
 } as const;
 
 export const RELIEUR_BEFORE_AFTER = {
@@ -65,6 +78,14 @@ export const RELIEUR_FEATURES = [
     body: "Ce qui est réglé, ce qui reste dû, et l’historique de chaque client.",
   },
   {
+    title: "Envoyés par e-mail, acceptés en ligne",
+    body: "Le devis part au nom de votre atelier, PDF joint. Votre client le lit et l’accepte ou le refuse en ligne ; vous êtes prévenu de sa réponse.",
+  },
+  {
+    title: "Acompte, solde et relances",
+    body: "Une facture d’acompte quand le devis en prévoit un, puis une facture de solde qui la déduit. Les factures échues se relancent en un clic.",
+  },
+  {
     title: "Des demandes déjà structurées",
     body: "Un lien à partager : le client décrit son livre (type de projet, état, dimensions, photos) et vous recevez une fiche prête à chiffrer.",
   },
@@ -76,6 +97,8 @@ export const RELIEUR_PRICING = {
   body: "Essai gratuit de 14 jours, sans carte bancaire. Sans engagement : vous pouvez résilier à tout moment.",
   included: [
     "Devis et factures illimités",
+    "Envoi par e-mail et accord du client en ligne",
+    "Factures d’acompte et de solde, relances",
     "CRM simple : clients, projets, historique",
     "Un lien de prise de projet à partager avec vos clients",
     "Votre page atelier sur mareliure.fr, avec vos réalisations",
@@ -99,6 +122,16 @@ export const RELIEUR_FAQ = [
     question: "Mes clients doivent-ils créer un compte ?",
     answer:
       "Non. S’ils vous écrivent par votre lien, ils suivent un parcours guidé sans compte, puis reçoivent un lien de suivi de leur projet.",
+  },
+  {
+    question: "Mon client peut-il accepter le devis en ligne ?",
+    answer:
+      "Oui. Le devis part par e-mail avec un lien : votre client le lit, confirme l’avoir lu, puis l’accepte ou le refuse en indiquant son nom. Vous êtes prévenu de sa réponse, et la date de l’accord reste attachée au devis.",
+  },
+  {
+    question: "Comment facturer un acompte ?",
+    answer:
+      "Sur un devis accepté qui prévoit un acompte, vous émettez une facture d’acompte. La facture de solde reprend ensuite tout le travail et déduit l’acompte déjà facturé.",
   },
   {
     question: "Combien de temps pour mettre en place mon compte ?",
