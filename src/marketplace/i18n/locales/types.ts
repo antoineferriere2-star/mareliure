@@ -1,5 +1,7 @@
 export interface FineBinderyHomeCopy {
   eyebrow: string; title: string; lead: string; secondary: string; proof: readonly string[];
+  /** Texte alternatif et légende du devis d'exemple affiché dans le héros. */
+  heroDocument: { alt: string; caption: string };
   beforeAfter: {
     eyebrow: string; title: string; withoutLabel: string; withoutCaption: string; withoutBody: string;
     withLabel: string; withCaption: string; rows: ReadonlyArray<readonly [string, string]>; note: string;
