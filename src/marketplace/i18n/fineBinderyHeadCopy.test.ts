@@ -11,7 +11,7 @@ describe("les métadonnées restent celles du contenu affiché",()=>{
   expect(head.start).toBe(full.common.start);
   expect(head.workshops).toBe(full.nav.workshops);
   expect(head.profileNotFound).toBe(full.profile.notFound);
-  const json=JSON.parse(fineBinderyHomeHead(locale).scripts[0].children);
+  const json=JSON.parse(fineBinderyHomeHead(locale).scripts[1].children);
   expect(json.mainEntity.map((entry:{name:string;acceptedAnswer:{text:string}})=>({question:entry.name,answer:entry.acceptedAnswer.text}))).toEqual(full.home.faq);
  });
 });

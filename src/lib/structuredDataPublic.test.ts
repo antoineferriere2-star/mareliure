@@ -26,7 +26,11 @@ describe("données structurées des sites publics", () => {
   });
 
   it.each([...FINE_BINDERY_LOCALES])("l'accueil Fine Bindery (%s) balise sa FAQ dans sa langue", (locale) => {
-    const [faq] = ldOf(fineBinderyHomeHead(locale));
+    const [software, faq] = ldOf(fineBinderyHomeHead(locale));
+    // Le logiciel et son tarif affiché (19,90 € HT par mois), puis la FAQ.
+    expect(software["@type"]).toBe("SoftwareApplication");
+    expect(software.offers).toMatchObject({ price: "19.90", priceCurrency: "EUR" });
+    expect(software.offers.priceSpecification.valueAddedTaxIncluded).toBe(false);
     expect(faq["@type"]).toBe("FAQPage");
     expect(faq.mainEntity.map((q: { name: string }) => q.name)).toEqual(fineBinderyCopy(locale).home.faq.map((item) => item.question));
   });
