@@ -6,9 +6,9 @@
  * client final n'arrive plus ici : il reçoit de son relieur le lien d'un
  * parcours de prise de projet (`/m/:publicToken`), qui n'a pas changé.
  *
- * Texte seul, sans photographie : chaque section dit une chose et n'affiche
- * aucun chiffre qui ne soit pas réel. Les tarifs sont un emplacement, pas une
- * grille.
+ * Sans photographie : chaque section dit une chose et n'affiche aucun chiffre
+ * qui ne soit pas réel. Une seule image, en tête : un devis sorti du vrai
+ * générateur, données fictives, légendé comme tel (16 décembre 2026).
  */
 import { LandingFooter, LandingHeader, SectionHead, SectionRule, SHELL, FAQ_ANCHOR, FEATURES_ANCHOR, WORKSHOP_SIGNUP_HREF, WORKSHOP_SIGNUP_LABEL } from "./landing/LandingChrome";
 import { ActionLink } from "./landing/actions";
@@ -19,6 +19,7 @@ import {
   RELIEUR_FEATURES,
   RELIEUR_FINAL,
   RELIEUR_HERO,
+  RELIEUR_HERO_DOCUMENT,
   RELIEUR_PRICING,
   RELIEUR_STEPS,
 } from "./landing/relieurContent";
@@ -34,7 +35,8 @@ function SignupCta({ size = "default" }: { size?: "default" | "compact" }) {
 function Hero() {
   return (
     <section className={`${SHELL} pt-10 pb-14 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24`}>
-      <div className="max-w-[46rem]">
+      <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+      <div className="max-w-[46rem] lg:col-span-7">
         <p className="mr-eyebrow">{RELIEUR_HERO.eyebrow}</p>
         <h1 className="mr-display mt-6 text-mr-ink">{RELIEUR_HERO.title}</h1>
         <p className="mr-lead mt-7 max-w-[38rem]">{RELIEUR_HERO.lead}</p>
@@ -45,6 +47,8 @@ function Hero() {
           </a>
         </div>
       </div>
+      <HeroDocument />
+      </div>
       <ul className="mt-14 grid gap-3 border-t border-mr-rule pt-6 sm:grid-cols-3 sm:gap-8">
         {RELIEUR_HERO.proof.map((item) => (
           <li key={item} className="mr-small text-mr-ink">
@@ -53,6 +57,30 @@ function Hero() {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Le devis d'exemple, posé comme une feuille sur la table : il montre ce que le client reçoit. */
+function HeroDocument() {
+  const { file, width, height, alt, caption } = RELIEUR_HERO_DOCUMENT;
+  const base = `/photos/product/${file}`;
+  return (
+    <figure className="mx-auto w-full max-w-[24rem] sm:max-w-[26rem] lg:col-span-5 lg:mx-0 lg:mt-4 lg:max-w-none">
+      <div className="overflow-hidden rounded-[2px] border border-mr-rule-strong/70 bg-white shadow-[0_1px_2px_rgba(23,19,15,0.06),0_24px_48px_-28px_rgba(23,19,15,0.45)] lg:rotate-[0.6deg]">
+        <img
+          src={`${base}-800.webp`}
+          srcSet={`${base}-480.webp 480w, ${base}-800.webp 800w`}
+          sizes="(min-width: 1024px) 420px, (min-width: 640px) 416px, 384px"
+          width={width}
+          height={height}
+          alt={alt}
+          loading="eager"
+          decoding="async"
+          className="block h-auto w-full"
+        />
+      </div>
+      <figcaption className="mr-meta mt-3">{caption}</figcaption>
+    </figure>
   );
 }
 

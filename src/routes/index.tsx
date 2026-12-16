@@ -2,7 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
 import { useForwardStrayAuthHash } from "@/hooks/use-forward-stray-auth-hash";
 import { ReliureLanding } from "@/marketplace/pages/ReliureLanding";
-import { faqPageSchema, jsonLdScript, ORGANIZATION_ID, SITE_URL, WEBSITE_ID } from "@/lib/structured-data";
+import { faqPageSchema, jsonLdScript, mareliureSoftwareSchema, ORGANIZATION_ID, SITE_URL, WEBSITE_ID } from "@/lib/structured-data";
+import { RELIEUR_FAQ } from "@/marketplace/pages/landing/relieurContent";
 import { fineBinderyHeadCopy } from "@/marketplace/i18n/fineBinderyHeadCopy";
 import { isMaReliure } from "@/brand";
 import { MARELIURE_CANONICAL_HOME } from "@/marketplace/config";
@@ -50,6 +51,8 @@ function maReliureHead() {
       { name: "twitter:description", content: reliureDescription },
     ],
     links: [{ rel: "canonical", href: MARELIURE_CANONICAL_HOME }, EDITORIAL_FONT_PRELOAD],
+    // Le logiciel et son tarif, puis la FAQ affichée sur la page (même tableau, mêmes mots).
+    scripts: [jsonLdScript(mareliureSoftwareSchema), jsonLdScript(faqPageSchema(RELIEUR_FAQ))],
   };
 }
 

@@ -154,6 +154,41 @@ export const mareliureWebsiteSchema = {
   publisher: { "@id": MARELIURE_ORGANIZATION_ID },
 } as const;
 
+/**
+ * Le logiciel lui-même, avec son seul tarif publié (25 novembre 2026) : 19,90 € HT par mois,
+ * essai gratuit de 14 jours. Le prix figure en toutes lettres sur l'accueil et sur /tarifs ;
+ * le déclarer ici n'ajoute aucun engagement que la page ne prenne déjà.
+ */
+export const mareliureSoftwareSchema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id": `${MARELIURE_SITE_URL}/#logiciel`,
+  name: "Ma Reliure",
+  url: `${MARELIURE_SITE_URL}/`,
+  applicationCategory: "BusinessApplication",
+  applicationSubCategory: "Logiciel de devis et factures pour relieurs",
+  operatingSystem: "Web",
+  inLanguage: "fr-FR",
+  description:
+    "Logiciel de devis et factures pour les relieurs et les ateliers de restauration de livres : devis envoyés par e-mail et acceptés en ligne, factures d'acompte et de solde, avoirs, relances et suivi des règlements.",
+  publisher: { "@id": MARELIURE_ORGANIZATION_ID },
+  offers: {
+    "@type": "Offer",
+    url: `${MARELIURE_SITE_URL}/tarifs`,
+    price: "19.90",
+    priceCurrency: "EUR",
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price: "19.90",
+      priceCurrency: "EUR",
+      valueAddedTaxIncluded: false,
+      unitText: "mois",
+      billingDuration: "P1M",
+    },
+    eligibleRegion: { "@type": "Country", name: "France" },
+  },
+} as const;
+
 // ---------------------------------------------------------------------------
 // Fine Bindery
 // ---------------------------------------------------------------------------

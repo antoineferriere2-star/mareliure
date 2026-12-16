@@ -224,3 +224,32 @@ describe("pivot du 22 novembre 2026 — accès atelier", () => {
     expect(stripComments(read("src/marketplace/pages/auth/MaReliureAuthPage.tsx"))).not.toContain('tabBinder: "Atelier partenaire"');
   });
 });
+
+describe("accueil et tarifs Ma Reliure — produit montré, prix déclaré (16 décembre 2026)", () => {
+  it("le héros montre le devis d'exemple, en deux largeurs, déclaré au registre et légendé comme fictif", async () => {
+    const { RELIEUR_HERO_DOCUMENT } = await import("./relieurContent");
+    for (const size of ["480", "800"]) {
+      expect(existsSync(resolve(process.cwd(), `public/photos/product/${RELIEUR_HERO_DOCUMENT.file}-${size}.webp`)), size).toBe(true);
+    }
+    expect(read("docs/content-assets.md")).toContain(RELIEUR_HERO_DOCUMENT.file);
+    expect(RELIEUR_HERO_DOCUMENT.caption).toMatch(/fictives/);
+    expect(read("src/marketplace/pages/ReliureLanding.tsx")).toContain("<HeroDocument />");
+  });
+
+  it("le tarif déclaré aux moteurs est celui que la page affiche", async () => {
+    const { mareliureSoftwareSchema } = await import("@/lib/structured-data");
+    const { RELIEUR_PRICING } = await import("./relieurContent");
+    expect(RELIEUR_PRICING.title).toContain("19,90 € HT par mois");
+    expect(mareliureSoftwareSchema.offers.price).toBe("19.90");
+    expect(mareliureSoftwareSchema.offers.priceSpecification.valueAddedTaxIncluded).toBe(false);
+    for (const route of ["src/routes/index.tsx", "src/routes/tarifs.tsx"]) {
+      expect(read(route), route).toContain("jsonLdScript(mareliureSoftwareSchema)");
+    }
+  });
+
+  it("la FAQ déclarée est celle affichée, et /tarifs a son titre principal", () => {
+    expect(read("src/routes/index.tsx")).toContain("faqPageSchema(RELIEUR_FAQ)");
+    expect(read("src/marketplace/pages/ReliureLanding.tsx")).toContain("RELIEUR_FAQ.map(");
+    expect(read("src/marketplace/pages/TarifsPage.tsx")).toMatch(/<h1 [^>]*>\{RELIEUR_PRICING\.title\}<\/h1>/);
+  });
+});
