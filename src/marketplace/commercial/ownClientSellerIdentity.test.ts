@@ -242,3 +242,43 @@ describe("C2 — devis postérieurs à la publication", () => {
     expect(table.a).toBe(false);
   });
 });
+
+// 17 décembre 2026 : depuis le pivot, l'atelier est le seul vendeur de ses travaux. Les factures
+// d'un devis avec acompte ou accepté sans accord référencé ouvrent aussi la déclaration des règlements.
+describe("règlements ouverts à toutes les factures du client propre (20261217100000)", () => {
+  const OPEN = "20261217100000_settlements_all_own_invoices";
+  const invoiceOf = async (n: number) => (await fixed.db.query<{ id: string }>(
+    `SELECT id FROM marketplace_binder_invoices WHERE quote_id='${id(n)}'`)).rows[0].id;
+  const state = async (invoice: string) => (await fixed.db.query<{ s: { eligible: boolean; reason: string | null } }>(
+    "SELECT marketplace_external_settlement_state($1,$2,$3) s", [invoice, id(2), id(1)])).rows[0].s;
+  it("rend déclarables les factures « sans accord » et « avec acompte », réglées en plusieurs temps", async () => {
+    // Colonnes ajoutées par 20261023100000, hors de cette chaîne.
+    await fixed.db.exec(`ALTER TABLE marketplace_external_settlements ADD COLUMN IF NOT EXISTS payment_method text, ADD COLUMN IF NOT EXISTS payment_reference text;
+      ALTER TABLE marketplace_binder_invoices ADD COLUMN IF NOT EXISTS paid_at timestamptz;`);
+    await fixed.db.exec(migration(OPEN));
+    await fixed.db.exec(migration(OPEN));
+    const withoutAgreement = await invoiceOf(20), withDeposit = await invoiceOf(23);
+    expect(await state(withoutAgreement)).toMatchObject({ eligible: true, reason: null });
+    expect(await state(withDeposit)).toMatchObject({ eligible: true, reason: null });
+    const total = (await fixed.db.query<{ t: number }>(`SELECT total_ttc_cents::int t FROM marketplace_binder_invoices WHERE id='${withDeposit}'`)).rows[0].t;
+    const pay = (n: number, cents: number) => fixed.db.query("SELECT marketplace_record_external_settlement($1,$2,$3,$4,'receipt',$5,'cheque',$6,$7)",
+      [id(n), withDeposit, id(2), id(1), cents, `QA-${n}`, `Chèque QA fictif ${n}`]);
+    await pay(700, 3000);
+    expect((await fixed.db.query(`SELECT payment_status FROM marketplace_binder_invoices WHERE id='${withDeposit}'`)).rows).toEqual([{ payment_status: "partial" }]);
+    await pay(701, total - 3000);
+    expect((await fixed.db.query(`SELECT payment_status FROM marketplace_binder_invoices WHERE id='${withDeposit}'`)).rows).toEqual([{ payment_status: "paid" }]);
+    await expect(pay(702, 1)).rejects.toThrow("receipt_not_due");
+  });
+  it("garde fermées les factures de projets vendus par le réseau et les brouillons", async () => {
+    const open = (snapshot: string | null, status: string) => fixed.db.query<{ o: boolean }>(
+      "SELECT marketplace_external_settlement_open($1::jsonb,$2) o", [snapshot, status]).then((r) => r.rows[0].o);
+    for (const circuit of ["network_sale", "legacy_resale", "concierge"]) expect(await open(JSON.stringify({ circuit }), "issued"), circuit).toBe(false);
+    expect(await open(JSON.stringify({ circuit: "review_required", provenance: { source: "workshop_platform" } }), "issued")).toBe(false);
+    expect(await open(JSON.stringify({ circuit: "review_required", provenance: { source: "unverified_contact" } }), "issued")).toBe(true);
+    expect(await open(JSON.stringify({ circuit: "own_client" }), "draft")).toBe(false);
+    expect(await open(null, "issued")).toBe(false);
+    const rows = (await fixed.db.query<{ a: boolean; u: boolean; s: boolean }>(
+      "SELECT has_function_privilege('anon','public.marketplace_external_settlement_open(jsonb,text)','EXECUTE') a, has_function_privilege('authenticated','public.marketplace_external_settlement_open(jsonb,text)','EXECUTE') u, has_function_privilege('service_role','public.marketplace_external_settlement_open(jsonb,text)','EXECUTE') s")).rows[0];
+    expect(rows).toEqual({ a: false, u: false, s: true });
+  });
+});
