@@ -13,3 +13,12 @@ describe("accueil Fine Bindery — langue des documents", () => {
     if (locale !== "fr") expect(copy.pricingIncluded.some((item) => FRENCH[locale].test(item)), "inclus").toBe(true);
   });
 });
+
+describe("accueil Fine Bindery — le devis d'exemple du héros", () => {
+  it.each(Object.keys(FINE_BINDERY_HOME) as (keyof typeof FINE_BINDERY_HOME)[])("(%s) est décrit et légendé ; hors français, la légende dit la langue du document", (locale) => {
+    const { alt, caption } = FINE_BINDERY_HOME[locale].heroDocument;
+    expect(alt.length).toBeGreaterThan(60);
+    expect(caption).toContain("Fine Bindery");
+    if (locale !== "fr") expect(caption).toMatch(FRENCH[locale]);
+  });
+});

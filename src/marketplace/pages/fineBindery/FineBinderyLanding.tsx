@@ -29,7 +29,8 @@ export function FineBinderyLandingPage({ locale = "en" }: { locale?: FineBindery
 
 function Hero({ copy, locale }: { copy: Copy; locale: FineBinderyLocale }) {
   return <section className="bg-mr-umber text-mr-paper"><div className={`${SHELL} pt-14 pb-14 sm:pt-20 sm:pb-20 lg:pt-24 lg:pb-24`}>
-    <div className="max-w-[46rem]">
+    <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+    <div className="max-w-[46rem] lg:col-span-7">
       <p className="mr-eyebrow text-mr-paper/80 [text-wrap:balance]">{copy.home.eyebrow}</p>
       <h1 className="mr-display mt-7 text-mr-paper">{copy.home.title}</h1>
       <p className="mr-lead mt-8 max-w-[38rem] text-mr-paper/85">{copy.home.lead}</p>
@@ -38,10 +39,24 @@ function Hero({ copy, locale }: { copy: Copy; locale: FineBinderyLocale }) {
         <ActionLink href="#how-it-works" variant="secondary" onInk>{copy.home.secondary}</ActionLink>
       </div>
     </div>
+    <HeroDocument copy={copy} />
+    </div>
     <ul className="mt-14 grid gap-3 border-t border-mr-paper/20 pt-6 sm:grid-cols-3 sm:gap-8">
       {copy.home.proof.map((fact) => <li key={fact} className="mr-small text-mr-paper/90">{fact}</li>)}
     </ul>
   </div></section>;
+}
+
+/** Le devis d'exemple (données fictives), le même que sur mareliure.fr : il montre ce que le client reçoit. */
+function HeroDocument({ copy }: { copy: Copy }) {
+  const { alt, caption } = copy.home.heroDocument;
+  const base = "/photos/product/devis-exemple";
+  return <figure className="mx-auto w-full max-w-[24rem] sm:max-w-[26rem] lg:col-span-5 lg:mx-0 lg:mt-4 lg:max-w-none">
+    <div className="overflow-hidden rounded-[2px] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.2),0_24px_48px_-24px_rgba(0,0,0,0.6)] lg:rotate-[0.6deg]">
+      <img src={`${base}-800.webp`} srcSet={`${base}-480.webp 480w, ${base}-800.webp 800w`} sizes="(min-width: 1024px) 420px, (min-width: 640px) 416px, 384px" width={800} height={1132} alt={alt} loading="eager" decoding="async" className="block h-auto w-full" />
+    </div>
+    <figcaption className="mr-meta mt-3 text-mr-paper/75">{caption}</figcaption>
+  </figure>;
 }
 
 function BeforeAfter({ copy }: { copy: Copy }) {
