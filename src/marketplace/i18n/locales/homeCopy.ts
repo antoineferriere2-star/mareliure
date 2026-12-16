@@ -7,6 +7,7 @@ import type { FineBinderyHomeCopy } from "./types";
  *
  * L'anglais est la référence. Le bloc « en pratique » illustre un principe, sans
  * document réel. Tarif unique : 19,90 € HT par mois (en euros, y compris pour Fine Bindery ; décision du 6 décembre 2026), essai de 14 jours.
+ * Les PDF (devis, factures, avoirs) ne sortent qu’en français : la FAQ et la liste « inclus » le disent dans chaque langue (16 décembre 2026).
  */
 export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBinderyHomeCopy> = {
   en: {
@@ -38,13 +39,14 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
     ],
     pricingEyebrow: "Pricing", pricingTitle: "One plan: €19.90 per month (excl. VAT).",
     pricingBody: "14-day free trial, no credit card required. No commitment: cancel anytime.",
-    pricingIncluded: ["Unlimited quotes and invoices","Simple CRM: clients, projects, history","A project intake link to share with your own clients","Your workshop page on Fine Bindery, with your work","Your prices and your own photos on every quote","PDF export"],
+    pricingIncluded: ["Unlimited quotes and invoices","Simple CRM: clients, projects, history","A project intake link to share with your own clients","Your workshop page on Fine Bindery, with your work","Your prices and your own photos on every quote","PDF export (documents in French for now)"],
     faqEyebrow: "Questions", faqTitle: "Before you start.",
     faq: [
       { question: "Does Fine Bindery collect my clients’ payments?", answer: "No. You set your prices, you invoice and you are paid directly by your client. Fine Bindery takes nothing on your sales." },
       { question: "Do I keep the relationship with my own clients?", answer: "Yes. Fine Bindery is your tool, not a middleman: your clients stay your clients." },
       { question: "Do my clients need to create an account?", answer: "No. If they write to you through your link, they follow a guided flow without an account, then receive a link to follow their project." },
       { question: "How long does it take to set up my account?", answer: "You create your workshop account in a few minutes, then you can prepare your first quotes." },
+      { question: "In which language are quotes and invoices?", answer: "In French, for now, whatever the language of this site: the PDF of your quotes, invoices and credit notes is produced in French. The e-mail that sends them and the page where your client accepts a quote are available in English, French, German, Italian and Spanish." },
     ],
     finalTitle: "Your quotes and your invoices, in one place.", finalLead: "Create your workshop account.",
   },
@@ -84,6 +86,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       { question: "Est-ce que je garde la relation avec mes clients ?", answer: "Oui. Fine Bindery est votre outil, pas un intermédiaire : vos clients restent vos clients." },
       { question: "Mes clients doivent-ils créer un compte ?", answer: "Non. S’ils vous écrivent par votre lien, ils suivent un parcours guidé sans compte, puis reçoivent un lien de suivi de leur projet." },
       { question: "Combien de temps pour mettre en place mon compte ?", answer: "Vous créez votre compte atelier en quelques minutes, puis vous pouvez préparer vos premiers devis." },
+      { question: "En quelle langue sont les devis et les factures ?", answer: "En français. Le PDF de vos devis, factures et avoirs est produit en français. L’e-mail qui les accompagne et la page où votre client accepte un devis existent en anglais, français, allemand, italien et espagnol." },
     ],
     finalTitle: "Vos devis et vos factures, au même endroit.", finalLead: "Créez votre compte atelier.",
   },
@@ -116,13 +119,14 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
     ],
     pricingEyebrow: "Preise", pricingTitle: "Ein einziges Abo: 19,90 € netto pro Monat.",
     pricingBody: "14 Tage kostenlos testen, ohne Kreditkarte. Keine Bindung: jederzeit kündbar.",
-    pricingIncluded: ["Unbegrenzte Angebote und Rechnungen","Einfaches CRM: Kunden, Projekte, Verlauf","Ein Link zur Projektaufnahme für Ihre eigenen Kunden","Ihre Werkstattseite auf Fine Bindery, mit Ihren Arbeiten","Ihre Preise und Ihre eigenen Fotos in jedem Angebot","PDF-Export"],
+    pricingIncluded: ["Unbegrenzte Angebote und Rechnungen","Einfaches CRM: Kunden, Projekte, Verlauf","Ein Link zur Projektaufnahme für Ihre eigenen Kunden","Ihre Werkstattseite auf Fine Bindery, mit Ihren Arbeiten","Ihre Preise und Ihre eigenen Fotos in jedem Angebot","PDF-Export (Dokumente vorerst auf Französisch)"],
     faqEyebrow: "Fragen", faqTitle: "Bevor Sie starten.",
     faq: [
       { question: "Zieht Fine Bindery die Zahlungen meiner Kunden ein?", answer: "Nein. Sie legen Ihre Preise fest, stellen die Rechnung und werden direkt von Ihrem Kunden bezahlt. Fine Bindery erhält nichts von Ihren Verkäufen." },
       { question: "Behalte ich die Beziehung zu meinen Kunden?", answer: "Ja. Fine Bindery ist Ihr Werkzeug, kein Vermittler: Ihre Kunden bleiben Ihre Kunden." },
       { question: "Müssen meine Kunden ein Konto anlegen?", answer: "Nein. Wenn sie Ihnen über Ihren Link schreiben, durchlaufen sie eine geführte Abfolge ohne Konto und erhalten danach einen Link, um ihr Projekt zu verfolgen." },
       { question: "Wie lange dauert die Einrichtung meines Kontos?", answer: "Sie legen Ihr Werkstattkonto in wenigen Minuten an und können dann Ihre ersten Angebote erstellen." },
+      { question: "In welcher Sprache sind Angebote und Rechnungen?", answer: "Vorerst auf Französisch, unabhängig von der Sprache dieser Website: Das PDF Ihrer Angebote, Rechnungen und Gutschriften wird auf Französisch erstellt. Die E-Mail, mit der sie versendet werden, und die Seite, auf der Ihr Kunde ein Angebot annimmt, gibt es auf Englisch, Französisch, Deutsch, Italienisch und Spanisch." },
     ],
     finalTitle: "Ihre Angebote und Ihre Rechnungen, an einem Ort.", finalLead: "Legen Sie Ihr Werkstattkonto an.",
   },
@@ -155,13 +159,14 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
     ],
     pricingEyebrow: "Prezzi", pricingTitle: "Un solo abbonamento: 19,90 € IVA esclusa al mese.",
     pricingBody: "Prova gratuita di 14 giorni, senza carta di credito. Nessun vincolo: disdicibile in qualsiasi momento.",
-    pricingIncluded: ["Preventivi e fatture illimitati","CRM semplice: clienti, progetti, storico","Un link di raccolta del progetto da condividere con i vostri clienti","La pagina del vostro laboratorio su Fine Bindery, con i vostri lavori","I vostri prezzi e le vostre foto in ogni preventivo","Esportazione PDF"],
+    pricingIncluded: ["Preventivi e fatture illimitati","CRM semplice: clienti, progetti, storico","Un link di raccolta del progetto da condividere con i vostri clienti","La pagina del vostro laboratorio su Fine Bindery, con i vostri lavori","I vostri prezzi e le vostre foto in ogni preventivo","Esportazione PDF (documenti per ora in francese)"],
     faqEyebrow: "Domande", faqTitle: "Prima di iniziare.",
     faq: [
       { question: "Fine Bindery incassa i pagamenti dei miei clienti?", answer: "No. Fissate voi i prezzi, fatturate e siete pagati direttamente dal vostro cliente. Fine Bindery non trattiene nulla sulle vostre vendite." },
       { question: "Mantengo il rapporto con i miei clienti?", answer: "Sì. Fine Bindery è il vostro strumento, non un intermediario: i vostri clienti restano vostri." },
       { question: "I miei clienti devono creare un account?", answer: "No. Se vi scrivono tramite il vostro link, seguono un percorso guidato senza account, poi ricevono un link per seguire il proprio progetto." },
       { question: "Quanto ci vuole per attivare il mio account?", answer: "Create il vostro account laboratorio in pochi minuti, poi potete preparare i primi preventivi." },
+      { question: "In quale lingua sono i preventivi e le fatture?", answer: "Per ora in francese, qualunque sia la lingua di questo sito: il PDF dei vostri preventivi, fatture e note di credito è prodotto in francese. L’e-mail con cui vengono inviati e la pagina in cui il vostro cliente accetta un preventivo sono disponibili in inglese, francese, tedesco, italiano e spagnolo." },
     ],
     finalTitle: "I vostri preventivi e le vostre fatture, in un unico posto.", finalLead: "Create il vostro account laboratorio.",
   },
@@ -194,13 +199,14 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
     ],
     pricingEyebrow: "Precios", pricingTitle: "Una sola suscripción: 19,90 € sin IVA al mes.",
     pricingBody: "Prueba gratuita de 14 días, sin tarjeta. Sin permanencia: cancele cuando quiera.",
-    pricingIncluded: ["Presupuestos y facturas ilimitados","CRM sencillo: clientes, proyectos, historial","Un enlace de toma de proyecto para compartir con sus propios clientes","La página de su taller en Fine Bindery, con sus trabajos","Sus precios y sus propias fotos en cada presupuesto","Exportación a PDF"],
+    pricingIncluded: ["Presupuestos y facturas ilimitados","CRM sencillo: clientes, proyectos, historial","Un enlace de toma de proyecto para compartir con sus propios clientes","La página de su taller en Fine Bindery, con sus trabajos","Sus precios y sus propias fotos en cada presupuesto","Exportación a PDF (documentos en francés por ahora)"],
     faqEyebrow: "Preguntas", faqTitle: "Antes de empezar.",
     faq: [
       { question: "¿Fine Bindery cobra los pagos de mis clientes?", answer: "No. Usted fija sus precios, factura y cobra directamente de su cliente. Fine Bindery no percibe nada de sus ventas." },
       { question: "¿Conservo la relación con mis clientes?", answer: "Sí. Fine Bindery es su herramienta, no un intermediario: sus clientes siguen siendo suyos." },
       { question: "¿Deben mis clientes crear una cuenta?", answer: "No. Si le escriben por su enlace, siguen un recorrido guiado sin cuenta y después reciben un enlace para seguir su proyecto." },
       { question: "¿Cuánto tarda en estar lista mi cuenta?", answer: "Crea su cuenta de taller en unos minutos y ya puede preparar sus primeros presupuestos." },
+      { question: "¿En qué idioma están los presupuestos y las facturas?", answer: "Por ahora en francés, sea cual sea el idioma de este sitio: el PDF de sus presupuestos, facturas y abonos se genera en francés. El correo con el que se envían y la página donde su cliente acepta un presupuesto están disponibles en inglés, francés, alemán, italiano y español." },
     ],
     finalTitle: "Sus presupuestos y sus facturas, en un solo lugar.", finalLead: "Cree su cuenta de taller.",
   },
