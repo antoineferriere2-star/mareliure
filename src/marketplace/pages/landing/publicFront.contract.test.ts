@@ -252,4 +252,10 @@ describe("accueil et tarifs Ma Reliure — produit montré, prix déclaré (16 d
     expect(read("src/marketplace/pages/ReliureLanding.tsx")).toContain("RELIEUR_FAQ.map(");
     expect(read("src/marketplace/pages/TarifsPage.tsx")).toMatch(/<h1 [^>]*>\{RELIEUR_PRICING\.title\}<\/h1>/);
   });
+
+  it("/demonstration ouvre sur son titre principal (h1), avec un titre de page qui dit ce qu'on y voit", () => {
+    expect(read("src/marketplace/pages/DemonstrationPage.tsx")).toContain('<SectionHead as="h1" eyebrow={DEMO_HERO.eyebrow}');
+    expect(read("src/marketplace/pages/landing/LandingChrome.tsx")).toContain('as: Heading = "h2"');
+    expect(read("src/routes/demonstration.tsx")).toMatch(/const TITLE = "Démonstration : de la demande du client au devis/);
+  });
 });

@@ -8,7 +8,7 @@ import { breadcrumbSchema, jsonLdScript, MARELIURE_SITE_URL } from "@/lib/struct
  * `/demonstration` : ce que voit le client d'un atelier derrière le lien partagé, la fiche reçue
  * par l'atelier et le devis qui en sort. Exemple fictif, sans montant (demonstrationContent.ts).
  */
-const TITLE = "Démonstration — Ma Reliure";
+const TITLE = "Démonstration : de la demande du client au devis — Ma Reliure";
 const DESCRIPTION =
   "Voyez le parcours de votre client derrière votre lien Ma Reliure, la fiche structurée que vous recevez, puis le devis qui en sort. Exemple fictif.";
 
