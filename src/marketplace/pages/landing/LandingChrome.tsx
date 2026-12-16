@@ -52,6 +52,7 @@ export function SectionHead({
   tone = "ink",
   folio,
   className = "",
+  as: Heading = "h2",
 }: {
   eyebrow: string;
   title: ReactNode;
@@ -60,21 +61,23 @@ export function SectionHead({
   /** Chiffre romain du chapitre. Avec lui, la section s'ouvre sur le double filet, pleine largeur. */
   folio?: string;
   className?: string;
+  /** h1 pour l'ouverture d'une page dont c'est le titre principal ; h2 partout ailleurs. */
+  as?: "h1" | "h2";
 }) {
   if (folio) {
     return (
       <div className={className}>
         <SectionRule folio={folio} tone={tone} />
-        <SectionHead eyebrow={eyebrow} title={title} lead={lead} tone={tone} className="mt-8" />
+        <SectionHead eyebrow={eyebrow} title={title} lead={lead} tone={tone} className="mt-8" as={Heading} />
       </div>
     );
   }
   return (
     <div className={`max-w-[46rem] ${className}`}>
       <p className="mr-eyebrow">{eyebrow}</p>
-      <h2 className={`mr-title mt-4 ${tone === "paper" ? "text-mr-paper" : "text-mr-ink"}`}>
+      <Heading className={`mr-title mt-4 ${tone === "paper" ? "text-mr-paper" : "text-mr-ink"}`}>
         {title}
-      </h2>
+      </Heading>
       {lead && <p className="mr-lead mt-5">{lead}</p>}
     </div>
   );

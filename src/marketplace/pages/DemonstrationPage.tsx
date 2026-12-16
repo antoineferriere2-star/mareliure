@@ -14,7 +14,7 @@ export function DemonstrationPage() {
       <LandingHeader />
       <main id="contenu">
         <section className={`${SHELL} py-section-sm sm:py-section`}>
-          <SectionHead eyebrow={DEMO_HERO.eyebrow} title={DEMO_HERO.title} lead={DEMO_HERO.lead} />
+          <SectionHead as="h1" eyebrow={DEMO_HERO.eyebrow} title={DEMO_HERO.title} lead={DEMO_HERO.lead} />
         </section>
 
         <section aria-labelledby="demo-client" className={`${SHELL} border-t border-mr-rule pb-section-sm sm:pb-section`}>
