@@ -5,6 +5,7 @@ import { FINE_BINDERY_LOCALES } from "@/marketplace/i18n/fineBinderyLocale";
 import { FINE_BINDERY_TRANSLATED_SERVICE_KEYS } from "@/marketplace/i18n/fineBinderyGlossary";
 import { fineBinderyCopy } from "@/marketplace/i18n/fineBinderyCopy";
 import { FINE_BINDERY_ENTRIES } from "@/marketplace/brand/brandPages";
+import { canonicalRedirectUrl } from "@/marketplace/brand/wwwRedirect";
 import { FERRIERE_SERVICE_PHOTO_NUMBERS } from "@/marketplace/pages/pricing/ferriereServiceIllustrations";
 import { DISCIPLINE_LABELS, DISCIPLINES } from "./disciplines";
 import { fineBinderyDisciplineHead } from "./disciplineHead";
@@ -40,9 +41,15 @@ describe("les pages par discipline de Fine Bindery", () => {
     expect(text).not.toMatch(/\d+\s*(€|eur|£|\$)|\b\d+\s*(days?|weeks?|months?|jours?|semaines?|mois|tage|wochen|giorni|settimane|días|semanas)\b|review(?!ed)|avis|témoignage|stars?|étoiles/i);
   });
 
-  it("sont au plan du site dans les cinq langues, avec canonique et alternatives hreflang", () => {
+  it("sont retirées du plan du site et renvoient (301) à l'accueil de leur langue — pivot relieurs, 16 décembre 2026", () => {
     for (const d of DISCIPLINES) for (const locale of FINE_BINDERY_LOCALES) {
-      expect(FINE_BINDERY_ENTRIES.map((e) => e.path)).toContain(`/${locale}/${d.slug}`);
+      expect(FINE_BINDERY_ENTRIES.map((e) => e.path)).not.toContain(`/${locale}/${d.slug}`);
+      expect(canonicalRedirectUrl(`https://finebindery.com/${locale}/${d.slug}`)).toBe(`https://finebindery.com/${locale}`);
+    }
+  });
+
+  it("gardent un rendu valide si on les sert un jour à nouveau (canonique, hreflang, FAQ)", () => {
+    for (const d of DISCIPLINES) for (const locale of FINE_BINDERY_LOCALES) {
       const head = fineBinderyDisciplineHead(locale, d.slug);
       expect(head.links).toContainEqual({ rel: "canonical", href: `https://finebindery.com/${locale}/${d.slug}` });
       expect(head.links.filter((l) => l.rel === "alternate").length).toBeGreaterThanOrEqual(FINE_BINDERY_LOCALES.length);

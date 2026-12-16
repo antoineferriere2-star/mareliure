@@ -1,5 +1,5 @@
 import { EDITORIAL_FONT_PRELOAD } from "@/marketplace/pages/landing/content";
-import { faqPageSchema, jsonLdScript } from "@/lib/structured-data";
+import { FINE_BINDERY_ORGANIZATION_ID, faqPageSchema, jsonLdScript } from "@/lib/structured-data";
 import { fineBinderyHeadCopy } from "./fineBinderyHeadCopy";
 import { fineBinderyAlternates, HTML_LOCALE, type FineBinderyLocale } from "./fineBinderyLocale";
 
@@ -32,7 +32,36 @@ export function fineBinderyLocalizedHead(locale: FineBinderyLocale, options: { t
 /** L'accueil affiche ses questions fréquentes : le balisage reprend le même tableau, dans la langue de la page. */
 export function fineBinderyHomeHead(locale: FineBinderyLocale) {
   const copy = fineBinderyHeadCopy(locale);
-  return { ...fineBinderyLocalizedHead(locale, { title: copy.seo.homeTitle, description: copy.seo.homeDescription }), scripts: [jsonLdScript(faqPageSchema(copy.faq))] };
+  return {
+    ...fineBinderyLocalizedHead(locale, { title: copy.seo.homeTitle, description: copy.seo.homeDescription }),
+    scripts: [jsonLdScript(fineBinderySoftwareSchema(locale)), jsonLdScript(faqPageSchema(copy.faq))],
+  };
+}
+
+/**
+ * Le logiciel et son seul tarif, affiché sur chaque accueil : 19,90 € HT par mois, en euros quelle que
+ * soit la langue (décision du 6 décembre 2026). Même offre que `mareliureSoftwareSchema`.
+ */
+export function fineBinderySoftwareSchema(locale: FineBinderyLocale) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://finebindery.com/#software",
+    name: "Fine Bindery",
+    url: `https://finebindery.com/${locale}`,
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    inLanguage: HTML_LOCALE[locale],
+    description: fineBinderyHeadCopy(locale).seo.homeDescription,
+    publisher: { "@id": FINE_BINDERY_ORGANIZATION_ID },
+    offers: {
+      "@type": "Offer",
+      url: `https://finebindery.com/${locale}#pricing`,
+      price: "19.90",
+      priceCurrency: "EUR",
+      priceSpecification: { "@type": "UnitPriceSpecification", price: "19.90", priceCurrency: "EUR", valueAddedTaxIncluded: false, billingDuration: "P1M" },
+    },
+  };
 }
 
 /**

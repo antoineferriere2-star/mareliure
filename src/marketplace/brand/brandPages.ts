@@ -30,12 +30,10 @@ export const MARELIURE_ENTRIES: SitemapEntry[] = [
 ];
 
 // La racine de finebindery.com redirige vers /en (wwwRedirect.ts) : elle n'est
-// pas listée.
+// pas listée. Les pages savoir-faire (/en/fine-binding…) non plus : elles parlaient au
+// propriétaire du livre, plus au relieur (voir LEGACY_PAGE_REDIRECTS).
 export const FINE_BINDERY_ENTRIES: SitemapEntry[] = [
-  ...FINE_BINDERY_LOCALES.flatMap((locale) => [
-    { path: `/${locale}`, changefreq: "weekly" as const, priority: locale === "en" ? "1.0" : "0.9" },
-    ...DISCIPLINES.map((discipline) => ({ path: `/${locale}/${discipline.slug}`, changefreq: "monthly" as const, priority: "0.8" })),
-  ]),
+  ...FINE_BINDERY_LOCALES.map((locale) => ({ path: `/${locale}`, changefreq: "weekly" as const, priority: locale === "en" ? "1.0" : "0.9" })),
   { path: "/legal-notice", changefreq: "yearly", priority: "0.3" },
   { path: "/privacy-policy", changefreq: "yearly", priority: "0.3" },
   { path: "/terms-of-use", changefreq: "yearly", priority: "0.3" },
@@ -62,6 +60,14 @@ export const LEGACY_PAGE_REDIRECTS: Record<string, { owner: PageOwner; path: str
   "/dorure-et-finitions": { owner: "MA_RELIURE", path: "/" },
   "/reliure-de-creation": { owner: "MA_RELIURE", path: "/" },
   "/etuis-et-boites": { owner: "MA_RELIURE", path: "/" },
+  // Même pivot, côté Fine Bindery (16 décembre 2026) : les 4 pages savoir-faire × 5 langues
+  // invitaient le propriétaire du livre à « présenter son projet » sur un site qui vend
+  // désormais le logiciel aux relieurs. Chacune renvoie à l'accueil de sa langue.
+  ...Object.fromEntries(
+    FINE_BINDERY_LOCALES.flatMap((locale) =>
+      DISCIPLINES.map((discipline) => [`/${locale}/${discipline.slug}`, { owner: "FINE_BINDERY" as const, path: `/${locale}` }]),
+    ),
+  ),
 };
 
 /** Pages d'une marque hors sitemap (documents contractuels), redirigées comme les autres vers leur domaine. */
