@@ -25,7 +25,7 @@ function query(table: string) {
 }
 
 vi.mock("@/build/services/adminAuth.server", () => ({
-  admin: async () => { if (state.adminFails) throw new Error("Missing SUPABASE_SERVICE_ROLE_KEY"); return { from: query }; },
+  admin: async () => { if (state.adminFails) throw new Error("Missing service key secret-name"); return { from: query }; },
 }));
 vi.mock("@/brand", () => ({ isMaReliure: true }));
 
@@ -73,7 +73,7 @@ describe("/api/stats.json", () => {
     expect(response.headers.get("content-type")).toContain("application/json");
     const text = await response.text();
     expect(text).not.toContain("boom");
-    expect(text).not.toContain("SUPABASE");
+    expect(text).not.toContain("secret-name");
     spy.mockRestore();
   });
 });
