@@ -89,6 +89,11 @@ export const getExternalSettlements = createServerFn({ method: "GET" }).middlewa
     if (result.error) fail(409, wt("Suivi des règlements indisponible."));
     return result.data as unknown as SettlementState;
   });
+/**
+ * Volontairement ouvert à un atelier suspendu (décision du 19/12/2026) : il peut encore facturer un
+ * travail déjà réalisé, il doit donc pouvoir déclarer le règlement reçu, sinon la facture resterait
+ * impayée et relancée. Lecture seule ailleurs ; voir suspendedWorkshopReadOnly.test.ts.
+ */
 export const recordExternalSettlement = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .validator((data: unknown) => z.object({ id: z.string().uuid(), invoiceId: z.string().uuid(),
     kind: z.enum(["receipt", "refund", "dispute_open", "dispute_close"]), amountCents: z.number().int().min(0).max(2147483647),
