@@ -62,6 +62,7 @@ import { Route as AuthenticatedMarketplaceRouteRouteImport } from './routes/_aut
 import { Route as AuthenticatedMesLivresRouteRouteImport } from './routes/_authenticated/mes-livres/route'
 import { Route as AuthenticatedPortalRouteRouteImport } from './routes/_authenticated/portal/route'
 import { Route as ASlugRouteImport } from './routes/a.$slug'
+import { Route as ApiStatsDotjsonRouteImport } from './routes/api/stats[.]json'
 import { Route as AteliersSlugRouteImport } from './routes/ateliers.$slug'
 import { Route as DemoDeckProjectRouteImport } from './routes/demo.deck-project'
 import { Route as DevisTokenRouteImport } from './routes/devis.$token'
@@ -421,6 +422,11 @@ const AuthenticatedPortalRouteRoute =
 const ASlugRoute = ASlugRouteImport.update({
   id: '/a/$slug',
   path: '/a/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStatsDotjsonRoute = ApiStatsDotjsonRouteImport.update({
+  id: '/api/stats.json',
+  path: '/api/stats.json',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AteliersSlugRoute = AteliersSlugRouteImport.update({
@@ -981,6 +987,7 @@ export interface FileRoutesByFullPath {
   '/$locale/project': typeof LocaleProjectRoute
   '/activer-mon-atelier': typeof AuthenticatedActiverMonAtelierRoute
   '/a/$slug': typeof ASlugRoute
+  '/api/stats.json': typeof ApiStatsDotjsonRoute
   '/ateliers/$slug': typeof AteliersSlugRoute
   '/demo/deck-project': typeof DemoDeckProjectRoute
   '/devis/$token': typeof DevisTokenRoute
@@ -1116,6 +1123,7 @@ export interface FileRoutesByTo {
   '/$locale/project': typeof LocaleProjectRoute
   '/activer-mon-atelier': typeof AuthenticatedActiverMonAtelierRoute
   '/a/$slug': typeof ASlugRoute
+  '/api/stats.json': typeof ApiStatsDotjsonRoute
   '/ateliers/$slug': typeof AteliersSlugRoute
   '/demo/deck-project': typeof DemoDeckProjectRoute
   '/devis/$token': typeof DevisTokenRoute
@@ -1258,6 +1266,7 @@ export interface FileRoutesById {
   '/$locale/project': typeof LocaleProjectRoute
   '/_authenticated/activer-mon-atelier': typeof AuthenticatedActiverMonAtelierRoute
   '/a/$slug': typeof ASlugRoute
+  '/api/stats.json': typeof ApiStatsDotjsonRoute
   '/ateliers/$slug': typeof AteliersSlugRoute
   '/demo/deck-project': typeof DemoDeckProjectRoute
   '/devis/$token': typeof DevisTokenRoute
@@ -1401,6 +1410,7 @@ export interface FileRouteTypes {
     | '/$locale/project'
     | '/activer-mon-atelier'
     | '/a/$slug'
+    | '/api/stats.json'
     | '/ateliers/$slug'
     | '/demo/deck-project'
     | '/devis/$token'
@@ -1536,6 +1546,7 @@ export interface FileRouteTypes {
     | '/$locale/project'
     | '/activer-mon-atelier'
     | '/a/$slug'
+    | '/api/stats.json'
     | '/ateliers/$slug'
     | '/demo/deck-project'
     | '/devis/$token'
@@ -1677,6 +1688,7 @@ export interface FileRouteTypes {
     | '/$locale/project'
     | '/_authenticated/activer-mon-atelier'
     | '/a/$slug'
+    | '/api/stats.json'
     | '/ateliers/$slug'
     | '/demo/deck-project'
     | '/devis/$token'
@@ -1813,6 +1825,7 @@ export interface RootRouteChildren {
   LocaleProfessionalsRoute: typeof LocaleProfessionalsRoute
   LocaleProjectRoute: typeof LocaleProjectRoute
   ASlugRoute: typeof ASlugRoute
+  ApiStatsDotjsonRoute: typeof ApiStatsDotjsonRoute
   AteliersSlugRoute: typeof AteliersSlugRoute
   DemoDeckProjectRoute: typeof DemoDeckProjectRoute
   DevisTokenRoute: typeof DevisTokenRoute
@@ -2212,6 +2225,13 @@ declare module '@tanstack/react-router' {
       path: '/a/$slug'
       fullPath: '/a/$slug'
       preLoaderRoute: typeof ASlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/stats.json': {
+      id: '/api/stats.json'
+      path: '/api/stats.json'
+      fullPath: '/api/stats.json'
+      preLoaderRoute: typeof ApiStatsDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ateliers/$slug': {
@@ -3152,6 +3172,7 @@ const rootRouteChildren: RootRouteChildren = {
   LocaleProfessionalsRoute: LocaleProfessionalsRoute,
   LocaleProjectRoute: LocaleProjectRoute,
   ASlugRoute: ASlugRoute,
+  ApiStatsDotjsonRoute: ApiStatsDotjsonRoute,
   AteliersSlugRoute: AteliersSlugRoute,
   DemoDeckProjectRoute: DemoDeckProjectRoute,
   DevisTokenRoute: DevisTokenRoute,

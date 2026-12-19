@@ -74,6 +74,8 @@ import {
   resolvePendingInvitationEmail,
 } from "./binderMembership.server";
 import { createPendingBinderWorkspace } from "./binderSelfRegistration.server";
+import { getRequestHost } from "@tanstack/react-start/server";
+import { resolveMarketplaceBrandForRequest } from "@/marketplace/brand/resolveRequestBrand.server";
 import { isValidReferralSlug } from "@/marketplace/binders/referral";
 import { unreadCountsByCase } from "./messaging.data.functions";
 import { MESSAGE_AUDIENCES, readableAudiences } from "@/marketplace/messaging/audience";
@@ -1300,7 +1302,8 @@ export const createMyBinderWorkspace = createServerFn({ method: "POST" })
     if (pendingInvitations.length > 0) {
       fail(409, "Une invitation à un atelier vous attend déjà. Activez-la d'abord.");
     }
-    return createPendingBinderWorkspace(sb, context.userId, data);
+    const signupBrand = resolveMarketplaceBrandForRequest(getRequestHost(), process.env.MARKETPLACE_BRAND_OVERRIDE);
+    return createPendingBinderWorkspace(sb, context.userId, { ...data, signupBrand });
   });
 
 // ---------------------------------------------------------------------------

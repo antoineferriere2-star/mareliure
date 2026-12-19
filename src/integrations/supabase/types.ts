@@ -2978,6 +2978,7 @@ export type Database = {
           public_technique_keys: string[]
           rating_avg: number | null
           rating_count: number
+          signup_brand: string | null
           response_rate: number | null
           spoken_languages: string[]
           status: string
@@ -3018,6 +3019,7 @@ export type Database = {
           public_technique_keys?: string[]
           rating_avg?: number | null
           rating_count?: number
+          signup_brand?: string | null
           response_rate?: number | null
           spoken_languages?: string[]
           status?: string
@@ -3058,6 +3060,7 @@ export type Database = {
           public_technique_keys?: string[]
           rating_avg?: number | null
           rating_count?: number
+          signup_brand?: string | null
           response_rate?: number | null
           spoken_languages?: string[]
           status?: string

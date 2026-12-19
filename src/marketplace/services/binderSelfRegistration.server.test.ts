@@ -67,6 +67,15 @@ describe("création autonome d'un espace atelier", () => {
     expect(alerts.joined.filter((call) => call[0] === "new-workshop").map((call) => call[2])).toEqual(["self_registration"]);
   });
 
+  it("enregistre le site d'inscription transmis par le serveur (widget d'audience)", async () => {
+    const fb = makeDb();
+    await createPendingBinderWorkspace(fb.sb, userId, { ...input, signupBrand: "FINE_BINDERY" });
+    expect(fb.tables.marketplace_binders[0]).toMatchObject({ signup_brand: "FINE_BINDERY" });
+    const unknown = makeDb();
+    await createPendingBinderWorkspace(unknown.sb, userId, input);
+    expect(unknown.tables.marketplace_binders[0]).toMatchObject({ signup_brand: null });
+  });
+
   it("réutilise un atelier déjà actif sans créer de doublon", async () => {
     const db = makeDb(
       [{ id: "existing", status: "pending_review", user_id: userId }],

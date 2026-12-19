@@ -9,6 +9,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { alertWorkshopJoined } from "@/marketplace/notifications/adminEventAlerts.server";
+import type { MarketplaceBrand } from "@/marketplace/brand/brandConfig";
 
 type Supa = SupabaseClient<Database>;
 
@@ -16,6 +17,8 @@ export type SelfRegistrationInput = {
   displayName: string;
   workshopName: string;
   city?: string;
+  /** Site sur lequel l'atelier s'inscrit, tiré du domaine de la requête (jamais du client). */
+  signupBrand?: MarketplaceBrand;
 };
 
 export async function createPendingBinderWorkspace(
@@ -47,6 +50,7 @@ export async function createPendingBinderWorkspace(
         display_name: input.displayName,
         workshop_name: input.workshopName,
         city: input.city || null,
+        signup_brand: input.signupBrand ?? null,
         status: "pending_review",
       })
       .select("id, status").single();
