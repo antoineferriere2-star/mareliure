@@ -7,6 +7,7 @@ import type { FineBinderyHomeCopy } from "./types";
  *
  * L'anglais est la référence. Le bloc « en pratique » illustre un principe, sans
  * document réel. Tarif unique : 19,90 € HT par mois (en euros, y compris pour Fine Bindery ; décision du 6 décembre 2026), essai de 14 jours.
+ * Le héros montre le devis d’exemple (public/photos/product/devis-exemple-*.webp, données fictives) ; sa légende dit, hors français, que les documents sont en français.
  * Les PDF (devis, factures, avoirs) ne sortent qu’en français : la FAQ et la liste « inclus » le disent dans chaque langue (16 décembre 2026).
  */
 export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBinderyHomeCopy> = {
@@ -16,6 +17,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
     lead: "Prepare your quotes, turn them into invoices and track payments, all in one place. Your clients can also write to you through a link: their request arrives already structured, ready to quote.",
     secondary: "See how it works",
     proof: ["Numbered quotes and invoices","Credit notes and payments tracked","Your clients stay your clients"],
+    heroDocument: {"alt":"Sample quote produced with Fine Bindery: workshop header, client, book and dimensions, binding and restoration services, total including VAT, deposit requested and signature area.","caption":"A Fine Bindery quote, as your client receives it. Sample data; documents in French for now."},
     beforeAfter: {
       eyebrow: "In practice", title: "From quote to payment, without switching tools.",
       withoutLabel: "Without software", withoutCaption: "How it is often done",
@@ -56,6 +58,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
     lead: "Préparez vos devis, transformez-les en factures et suivez les règlements, au même endroit. Vos clients peuvent aussi vous écrire par un lien : leur demande arrive déjà structurée, prête à chiffrer.",
     secondary: "Voir comment ça marche",
     proof: ["Devis et factures numérotés","Avoirs et règlements suivis","Vos clients restent vos clients"],
+    heroDocument: {"alt":"Exemple de devis produit avec Fine Bindery : en-tête de l'atelier, client, ouvrage et dimensions, prestations de reliure et de restauration, total TTC, acompte demandé et zone « Bon pour accord ».","caption":"Un devis Fine Bindery, tel que votre client le reçoit. Données fictives."},
     beforeAfter: {
       eyebrow: "En pratique", title: "Du devis au règlement, sans changer d’outil.",
       withoutLabel: "Sans logiciel", withoutCaption: "Comment on s’y prend souvent",
@@ -96,6 +99,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
     lead: "Erstellen Sie Ihre Angebote, machen Sie daraus Rechnungen und verfolgen Sie die Zahlungen – an einem Ort. Ihre Kunden können Ihnen außerdem über einen Link schreiben: Die Anfrage kommt bereits strukturiert an, bereit zum Kalkulieren.",
     secondary: "So funktioniert es",
     proof: ["Nummerierte Angebote und Rechnungen","Gutschriften und Zahlungen im Blick","Ihre Kunden bleiben Ihre Kunden"],
+    heroDocument: {"alt":"Beispielangebot aus Fine Bindery: Kopf der Werkstatt, Kunde, Buch und Maße, Einband- und Restaurierungsleistungen, Gesamtbetrag inkl. MwSt., angeforderte Anzahlung und Unterschriftsfeld.","caption":"Ein Angebot aus Fine Bindery, so wie Ihr Kunde es erhält. Fiktive Daten; Dokumente vorerst auf Französisch."},
     beforeAfter: {
       eyebrow: "In der Praxis", title: "Vom Angebot zur Zahlung, ohne das Werkzeug zu wechseln.",
       withoutLabel: "Ohne Software", withoutCaption: "So läuft es oft",
@@ -136,6 +140,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
     lead: "Preparate i vostri preventivi, trasformateli in fatture e seguite i pagamenti, nello stesso posto. I vostri clienti possono anche scrivervi tramite un link: la richiesta arriva già strutturata, pronta per il preventivo.",
     secondary: "Come funziona",
     proof: ["Preventivi e fatture numerati","Note di credito e pagamenti seguiti","I vostri clienti restano vostri"],
+    heroDocument: {"alt":"Esempio di preventivo prodotto con Fine Bindery: intestazione del laboratorio, cliente, libro e dimensioni, lavori di legatura e restauro, totale IVA inclusa, acconto richiesto e spazio per la firma.","caption":"Un preventivo Fine Bindery, così come lo riceve il vostro cliente. Dati fittizi; documenti per ora in francese."},
     beforeAfter: {
       eyebrow: "In pratica", title: "Dal preventivo al pagamento, senza cambiare strumento.",
       withoutLabel: "Senza software", withoutCaption: "Come si fa spesso",
@@ -176,6 +181,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
     lead: "Prepare sus presupuestos, conviértalos en facturas y siga los cobros, en un solo lugar. Sus clientes también pueden escribirle por un enlace: la solicitud llega ya estructurada, lista para presupuestar.",
     secondary: "Ver cómo funciona",
     proof: ["Presupuestos y facturas numerados","Abonos y cobros al día","Sus clientes siguen siendo suyos"],
+    heroDocument: {"alt":"Ejemplo de presupuesto generado con Fine Bindery: encabezado del taller, cliente, libro y medidas, trabajos de encuadernación y restauración, total con IVA, anticipo solicitado y espacio para la firma.","caption":"Un presupuesto de Fine Bindery, tal como lo recibe su cliente. Datos ficticios; documentos en francés por ahora."},
     beforeAfter: {
       eyebrow: "En la práctica", title: "Del presupuesto al cobro, sin cambiar de herramienta.",
       withoutLabel: "Sin software", withoutCaption: "Cómo se suele hacer",
