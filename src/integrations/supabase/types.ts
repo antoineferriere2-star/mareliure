@@ -2978,6 +2978,7 @@ export type Database = {
           public_technique_keys: string[]
           rating_avg: number | null
           rating_count: number
+          signup_brand: string | null
           response_rate: number | null
           spoken_languages: string[]
           status: string
@@ -3018,6 +3019,7 @@ export type Database = {
           public_technique_keys?: string[]
           rating_avg?: number | null
           rating_count?: number
+          signup_brand?: string | null
           response_rate?: number | null
           spoken_languages?: string[]
           status?: string
@@ -3058,6 +3060,7 @@ export type Database = {
           public_technique_keys?: string[]
           rating_avg?: number | null
           rating_count?: number
+          signup_brand?: string | null
           response_rate?: number | null
           spoken_languages?: string[]
           status?: string
@@ -4802,26 +4805,29 @@ export type Database = {
           marketplace_own_client_agreements: {
         Row: {
           accepted_at: string
-          actor_id: string
+          actor_id: string | null
           binder_id: string
           evidence: string
           quote_id: string
+          response_link_id: string | null
           terms: Json
         }
         Insert: {
           accepted_at?: string
-          actor_id: string
+          actor_id?: string | null
           binder_id: string
           evidence: string
           quote_id: string
+          response_link_id?: string | null
           terms: Json
         }
         Update: {
           accepted_at?: string
-          actor_id?: string
+          actor_id?: string | null
           binder_id?: string
           evidence?: string
           quote_id?: string
+          response_link_id?: string | null
           terms?: Json
         }
         Relationships: [

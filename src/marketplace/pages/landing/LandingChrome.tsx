@@ -13,6 +13,7 @@ import { isMaReliure } from "@/brand";
 import { ANCHORS } from "./content";
 import { MARELIURE_CONTACT_EMAIL } from "@/marketplace/legal/legalEntity";
 import { actionClass } from "./actions";
+import { usePageViewTracking } from "@/build/pages/public/usePageViewTracking";
 
 /**
  * Le lien d'évitement : premier élément atteint au clavier, invisible tant
@@ -218,6 +219,10 @@ const HEADER_LINK =
  * livre ») ; `cta={false}` le retire, pour la page même où l'on crée cet espace.
  */
 export function LandingHeader({ workshop = false, cta = true }: { workshop?: boolean; cta?: boolean }) {
+  // Toutes les pages Ma Reliure portent cet en-tête : il compte la vue (fréquentation du pilotage et
+  // widget d'audience /api/stats.json). Les pages non publiques (connexion, espace atelier) sont
+  // écartées au calcul par viewBrand. Une page ne doit pas appeler usePageViewTracking en plus.
+  usePageViewTracking();
   return (
     <header className="sticky top-0 z-40 border-b border-mr-rule/70 bg-mr-paper">
       <SkipLink label="Aller au contenu" />

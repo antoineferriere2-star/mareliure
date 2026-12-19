@@ -1,6 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Rendu hors routeur : la mesure des visites de l'en-tête (qui lit la route courante) n'a rien à mesurer ici.
+vi.mock("@/build/pages/public/usePageViewTracking", () => ({ usePageViewTracking: () => undefined }));
+
 import { FineBinderyWorkshopPage } from "./PublicWorkshopPages";
 
 const profile = {

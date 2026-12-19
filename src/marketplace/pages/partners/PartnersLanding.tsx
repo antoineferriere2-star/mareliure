@@ -17,7 +17,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { IntakeCta, IntakeTextLink, LandingFooter, LandingHeader, SectionHead, SectionRule, SHELL } from "@/marketplace/pages/landing/LandingChrome";
 import { ActionLink, actionClass } from "@/marketplace/pages/landing/actions";
 import { ProductShot, type ProductShotKey } from "@/marketplace/pages/landing/ProductShot";
-import { usePageViewTracking } from "@/build/pages/public/usePageViewTracking";
 import { submitBinderApplication } from "@/marketplace/services/binderApplications.data.functions";
 import type { ApplicationField, ApplicationFieldErrors } from "@/marketplace/binders/applicationValidation";
 import { BINDER_SKILLS } from "@/marketplace/binders/skills";
@@ -36,7 +35,6 @@ import {
 const CREATE_WORKSHOP = "/auth?space=atelier&mode=inscription";
 
 export function PartnersLandingPage() {
-  usePageViewTracking();
   return (
     <div className="mr-site flex min-h-screen flex-col bg-mr-paper text-mr-graphite">
       <LandingHeader workshop />
