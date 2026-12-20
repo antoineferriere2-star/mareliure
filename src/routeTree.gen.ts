@@ -23,6 +23,7 @@ import { Route as DemonstrationRouteImport } from './routes/demonstration'
 import { Route as DorureEtFinitionsRouteImport } from './routes/dorure-et-finitions'
 import { Route as EtuisEtBoitesRouteImport } from './routes/etuis-et-boites'
 import { Route as ExampleProjectBriefRouteImport } from './routes/example-project-brief'
+import { Route as FactureElectroniqueRouteImport } from './routes/facture-electronique'
 import { Route as FaviconDoticoRouteImport } from './routes/favicon[.]ico'
 import { Route as FineBinderyRouteImport } from './routes/fine-bindery'
 import { Route as FreeInquiryAuditRouteImport } from './routes/free-inquiry-audit'
@@ -219,6 +220,11 @@ const EtuisEtBoitesRoute = EtuisEtBoitesRouteImport.update({
 const ExampleProjectBriefRoute = ExampleProjectBriefRouteImport.update({
   id: '/example-project-brief',
   path: '/example-project-brief',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FactureElectroniqueRoute = FactureElectroniqueRouteImport.update({
+  id: '/facture-electronique',
+  path: '/facture-electronique',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaviconDoticoRoute = FaviconDoticoRouteImport.update({
@@ -949,6 +955,7 @@ export interface FileRoutesByFullPath {
   '/dorure-et-finitions': typeof DorureEtFinitionsRoute
   '/etuis-et-boites': typeof EtuisEtBoitesRoute
   '/example-project-brief': typeof ExampleProjectBriefRoute
+  '/facture-electronique': typeof FactureElectroniqueRoute
   '/favicon.ico': typeof FaviconDoticoRoute
   '/fine-bindery': typeof FineBinderyRoute
   '/free-inquiry-audit': typeof FreeInquiryAuditRoute
@@ -1091,6 +1098,7 @@ export interface FileRoutesByTo {
   '/dorure-et-finitions': typeof DorureEtFinitionsRoute
   '/etuis-et-boites': typeof EtuisEtBoitesRoute
   '/example-project-brief': typeof ExampleProjectBriefRoute
+  '/facture-electronique': typeof FactureElectroniqueRoute
   '/favicon.ico': typeof FaviconDoticoRoute
   '/fine-bindery': typeof FineBinderyRoute
   '/free-inquiry-audit': typeof FreeInquiryAuditRoute
@@ -1228,6 +1236,7 @@ export interface FileRoutesById {
   '/dorure-et-finitions': typeof DorureEtFinitionsRoute
   '/etuis-et-boites': typeof EtuisEtBoitesRoute
   '/example-project-brief': typeof ExampleProjectBriefRoute
+  '/facture-electronique': typeof FactureElectroniqueRoute
   '/favicon.ico': typeof FaviconDoticoRoute
   '/fine-bindery': typeof FineBinderyRoute
   '/free-inquiry-audit': typeof FreeInquiryAuditRoute
@@ -1372,6 +1381,7 @@ export interface FileRouteTypes {
     | '/dorure-et-finitions'
     | '/etuis-et-boites'
     | '/example-project-brief'
+    | '/facture-electronique'
     | '/favicon.ico'
     | '/fine-bindery'
     | '/free-inquiry-audit'
@@ -1514,6 +1524,7 @@ export interface FileRouteTypes {
     | '/dorure-et-finitions'
     | '/etuis-et-boites'
     | '/example-project-brief'
+    | '/facture-electronique'
     | '/favicon.ico'
     | '/fine-bindery'
     | '/free-inquiry-audit'
@@ -1650,6 +1661,7 @@ export interface FileRouteTypes {
     | '/dorure-et-finitions'
     | '/etuis-et-boites'
     | '/example-project-brief'
+    | '/facture-electronique'
     | '/favicon.ico'
     | '/fine-bindery'
     | '/free-inquiry-audit'
@@ -1794,6 +1806,7 @@ export interface RootRouteChildren {
   DorureEtFinitionsRoute: typeof DorureEtFinitionsRoute
   EtuisEtBoitesRoute: typeof EtuisEtBoitesRoute
   ExampleProjectBriefRoute: typeof ExampleProjectBriefRoute
+  FactureElectroniqueRoute: typeof FactureElectroniqueRoute
   FaviconDoticoRoute: typeof FaviconDoticoRoute
   FineBinderyRoute: typeof FineBinderyRoute
   FreeInquiryAuditRoute: typeof FreeInquiryAuditRoute
@@ -1952,6 +1965,13 @@ declare module '@tanstack/react-router' {
       path: '/example-project-brief'
       fullPath: '/example-project-brief'
       preLoaderRoute: typeof ExampleProjectBriefRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/facture-electronique': {
+      id: '/facture-electronique'
+      path: '/facture-electronique'
+      fullPath: '/facture-electronique'
+      preLoaderRoute: typeof FactureElectroniqueRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favicon.ico': {
@@ -3141,6 +3161,7 @@ const rootRouteChildren: RootRouteChildren = {
   DorureEtFinitionsRoute: DorureEtFinitionsRoute,
   EtuisEtBoitesRoute: EtuisEtBoitesRoute,
   ExampleProjectBriefRoute: ExampleProjectBriefRoute,
+  FactureElectroniqueRoute: FactureElectroniqueRoute,
   FaviconDoticoRoute: FaviconDoticoRoute,
   FineBinderyRoute: FineBinderyRoute,
   FreeInquiryAuditRoute: FreeInquiryAuditRoute,

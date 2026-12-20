@@ -41,7 +41,7 @@ export function TarifsPage() {
             ))}
           </div>
           <p className="mr-small mt-6 text-mr-muted">
-            Le détail figure dans les <a className="underline underline-offset-4 hover:text-mr-bordeaux" href="/conditions-ateliers">conditions ateliers</a>.
+            Le détail figure dans les <a className="underline underline-offset-4 hover:text-mr-bordeaux" href="/conditions-ateliers">conditions ateliers</a>. Le calendrier de la facture électronique est expliqué sur la page <a className="underline underline-offset-4 hover:text-mr-bordeaux" href="/facture-electronique">facture électronique</a>.
           </p>
         </section>
       </main>

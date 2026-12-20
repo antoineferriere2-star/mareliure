@@ -299,3 +299,21 @@ describe("facture de solde d'exemple (20 décembre 2026)", () => {
     }
   });
 });
+
+describe("/facture-electronique (20 décembre 2026)", () => {
+  it("est listée au plan du site, liée depuis le pied de page et /tarifs, et déclarée en FAQPage", () => {
+    expect(read("src/marketplace/brand/brandPages.ts")).toContain('{ path: "/facture-electronique"');
+    expect(read("src/marketplace/pages/landing/LandingChrome.tsx")).toContain('{ href: "/facture-electronique", label: "Facture électronique" }');
+    expect(read("src/marketplace/pages/TarifsPage.tsx")).toContain('href="/facture-electronique"');
+    expect(read("src/routes/facture-electronique.tsx")).toContain("faqPageSchema(FACTURE_ELECTRONIQUE_FAQ)");
+  });
+
+  it("annonce les deux dates officielles, sans promettre ce que l'outil ne fait pas encore", async () => {
+    const content = await import("./factureElectroniqueContent");
+    const text = JSON.stringify(content);
+    expect(content.FACTURE_ELECTRONIQUE_TIMELINE.map((step) => step.date)).toEqual(["1er septembre 2026", "1er septembre 2027"]);
+    expect(content.FACTURE_ELECTRONIQUE_TODAY.next).toContain("sera proposée dans l’outil");
+    expect(text).not.toMatch(/conforme|certifi|Factur-X/i);
+    for (const source of content.FACTURE_ELECTRONIQUE_SOURCES) expect(source.href).toMatch(/^https:\/\/www\.(economie|impots)\.gouv\.fr\//);
+  });
+});
