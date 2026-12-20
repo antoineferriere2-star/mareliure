@@ -13,6 +13,7 @@
 import { LandingFooter, LandingHeader, SectionHead, SectionRule, SHELL, FAQ_ANCHOR, FEATURES_ANCHOR, WORKSHOP_SIGNUP_HREF, WORKSHOP_SIGNUP_LABEL } from "./landing/LandingChrome";
 import { ActionLink } from "./landing/actions";
 import { ANCHORS } from "./landing/content";
+import { InvoiceShowcase } from "./landing/InvoiceShowcase";
 import {
   RELIEUR_BEFORE_AFTER,
   RELIEUR_FAQ,
@@ -20,6 +21,7 @@ import {
   RELIEUR_FINAL,
   RELIEUR_HERO,
   RELIEUR_HERO_DOCUMENT,
+  RELIEUR_INVOICE_SHOWCASE,
   RELIEUR_PRICING,
   RELIEUR_STEPS,
 } from "./landing/relieurContent";
@@ -128,6 +130,7 @@ function HowItWorks() {
           </li>
         ))}
       </ol>
+      <InvoiceShowcase copy={RELIEUR_INVOICE_SHOWCASE} />
     </section>
   );
 }

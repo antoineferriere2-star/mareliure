@@ -224,6 +224,7 @@ PDF est rendu par le vrai moteur (`renderDocumentPdf`) puis rastérisé.
 | `devis-pdf-{960,1600}.webp` | Devis PDF (en-tête et prestations) | Page relieurs — Documents & factures |
 | `atelier-projets-{960,1600}.webp` | Projets confiés par Ma Reliure | Page relieurs — Le réseau |
 | `devis-exemple-{480,800}.webp` | Devis PDF complet, vrai générateur, données fictives « Atelier du Quai » (16/12/2026) | Accueil Ma Reliure, héros |
+| `facture-exemple-{480,800}.webp` | Facture de solde PDF complète, vrai générateur, mêmes données fictives « Atelier du Quai », issue du devis d’exemple, acompte F-2026-038 déduit (20/12/2026) | Accueils Ma Reliure et Fine Bindery, section « Comment ça marche » |
 
 ---
 

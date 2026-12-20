@@ -27,6 +27,19 @@ export const RELIEUR_HERO_DOCUMENT = {
   caption: "Un devis Ma Reliure, tel que votre client le reçoit. Données fictives.",
 } as const;
 
+/** La facture de solde d'exemple, issue du devis du héros (données fictives, 20 décembre 2026). */
+export const RELIEUR_INVOICE_SHOWCASE = {
+  title: "La facture suit le devis, sans ressaisie.",
+  points: [
+    ["Issue du devis", "Le numéro du devis est rappelé, les prestations reprises telles qu’elles ont été acceptées."],
+    ["Acompte déduit", "La facture d’acompte et sa TVA déjà facturée sont retranchées : votre client voit ce qui reste à payer."],
+    ["Mentions en place", "Date de prestation, échéance, nature de l’opération et identifiants de l’atelier figurent sur la facture."],
+    ["Figée à l’émission", "Numérotée, archivable et inscrite au journal de l’atelier ; une erreur se corrige par un avoir."],
+  ],
+  alt: "Exemple de facture de solde produite par Ma Reliure : issue du devis D-2026-014, prestations de reliure et de restauration, total TTC, acompte facturé déduit avec sa TVA, net à payer, conditions de paiement et mentions réglementaires.",
+  caption: "Une facture de solde Ma Reliure, issue du devis d’exemple. Données fictives.",
+} as const;
+
 export const RELIEUR_BEFORE_AFTER = {
   eyebrow: "En pratique",
   title: "Du devis au règlement, sans changer d’outil.",
