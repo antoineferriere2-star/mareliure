@@ -7,6 +7,8 @@ export interface FineBinderyHomeCopy {
     withLabel: string; withCaption: string; rows: ReadonlyArray<readonly [string, string]>; note: string;
   };
   howEyebrow: string; howTitle: string; steps: ReadonlyArray<{ title: string; body: string }>;
+  /** La facture de solde d'exemple, sous les trois étapes (données fictives). */
+  invoiceShowcase: { title: string; points: ReadonlyArray<readonly [string, string]>; alt: string; caption: string };
   featuresEyebrow: string; featuresTitle: string; features: ReadonlyArray<{ title: string; body: string }>;
   pricingEyebrow: string; pricingTitle: string; pricingBody: string; pricingIncluded: string[];
   faqEyebrow: string; faqTitle: string; faq: Array<{ question: string; answer: string }>;
