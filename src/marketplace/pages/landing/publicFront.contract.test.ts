@@ -166,8 +166,8 @@ describe("refonte des sites publics — captures produit et Fine Bindery", () =>
     // Un seul tarif, public depuis le 25 novembre 2026 : 19,90 € HT par mois, essai de 14 jours.
     expect(copy.home.pricingTitle).toMatch(/19[.,]90/);
     expect(copy.home.pricingBody).toMatch(/14/);
-    // Page atelier et photos d'opération incluses depuis le 7 décembre 2026.
-    expect(copy.home.pricingIncluded).toHaveLength(6);
+    // Page atelier et photos d'opération incluses depuis le 7 décembre 2026 ; envoi et accord en ligne, acompte et solde, archive comptable depuis le 20 décembre 2026.
+    expect(copy.home.pricingIncluded).toHaveLength(9);
     // Pas d'étiquette liée au nombre de personnes dans l'atelier.
     expect(JSON.stringify(copy.home)).not.toMatch(/\bSolo\b/);
   });
