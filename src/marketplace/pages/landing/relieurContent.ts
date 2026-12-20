@@ -89,6 +89,14 @@ export const RELIEUR_FEATURES = [
     title: "Des demandes déjà structurées",
     body: "Un lien à partager : le client décrit son livre (type de projet, état, dimensions, photos) et vous recevez une fiche prête à chiffrer.",
   },
+  {
+    title: "Des factures qui ne bougent plus",
+    body: "Numérotation continue, PDF archivable figé à l’émission, inscription dans un journal chaîné propre à votre atelier. Une erreur se corrige par un avoir, jamais en retouchant la facture.",
+  },
+  {
+    title: "Une archive pour votre comptable",
+    body: "Vous choisissez une période et téléchargez tout en un fichier : factures et avoirs en PDF, tableaux des factures et des encaissements, journal et empreintes pour vérifier que rien n’a bougé.",
+  },
 ] as const;
 
 export const RELIEUR_PRICING = {
@@ -104,6 +112,7 @@ export const RELIEUR_PRICING = {
     "Votre page atelier sur mareliure.fr, avec vos réalisations",
     "Vos prix et vos photos d’opération sur chaque devis",
     "Export PDF",
+    "Journal chaîné et archive par période pour votre comptable",
   ],
 } as const;
 
@@ -127,6 +136,10 @@ export const RELIEUR_FAQ = [
     question: "Mon client peut-il accepter le devis en ligne ?",
     answer:
       "Oui. Le devis part par e-mail avec un lien : votre client le lit, confirme l’avoir lu, puis l’accepte ou le refuse en indiquant son nom. Vous êtes prévenu de sa réponse, et la date de l’accord reste attachée au devis.",
+  },
+  {
+    question: "Que faire si je me trompe sur une facture émise ?",
+    answer: "Une facture émise ne se modifie plus : vous émettez un avoir, total ou partiel, qui la référence. Les deux pièces restent dans vos archives, numérotées et datées.",
   },
   {
     question: "Comment facturer un acompte ?",
