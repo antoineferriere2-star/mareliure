@@ -277,3 +277,25 @@ describe("/tarifs : questions sur l'abonnement (20 décembre 2026)", () => {
     expect(text).not.toMatch(/conforme|certifi/i);
   });
 });
+
+describe("facture de solde d'exemple (20 décembre 2026)", () => {
+  it("les deux tailles existent et les deux accueils l'affichent", async () => {
+    const { INVOICE_SHOWCASE_IMAGE } = await import("./InvoiceShowcase");
+    for (const width of [480, 800]) expect(existsSync(resolve(process.cwd(), `public${INVOICE_SHOWCASE_IMAGE.file}-${width}.webp`))).toBe(true);
+    expect(read("src/marketplace/pages/ReliureLanding.tsx")).toContain("<InvoiceShowcase copy={RELIEUR_INVOICE_SHOWCASE} />");
+    expect(read("src/marketplace/pages/fineBindery/FineBinderyLanding.tsx")).toContain("<InvoiceShowcase copy={copy.home.invoiceShowcase} />");
+  });
+
+  it("reste légendée comme fictive, et en français hors du français", async () => {
+    const { RELIEUR_INVOICE_SHOWCASE } = await import("./relieurContent");
+    expect(RELIEUR_INVOICE_SHOWCASE.caption).toMatch(/fictives/);
+    const { fineBinderyCopy } = await import("@/marketplace/i18n/fineBinderyCopy");
+    const french = { en: /French/, de: /Französisch/, it: /francese/, es: /francés/ } as const;
+    for (const locale of ["en", "fr", "de", "it", "es"] as const) {
+      const { caption, points } = fineBinderyCopy(locale as never).home.invoiceShowcase;
+      expect(caption, locale).toMatch(/fictiv|fiktiv|fittizi|ficticios|Sample data/i);
+      if (locale !== "fr") expect(caption, locale).toMatch(french[locale]);
+      expect(points, locale).toHaveLength(4);
+    }
+  });
+});

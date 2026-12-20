@@ -27,6 +27,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       note: "An illustration of the principle, not a real document.",
     },
     howEyebrow: "How it works", howTitle: "Three steps, from quote to payment.",
+    invoiceShowcase: {"title":"The invoice follows the quote, with no retyping.","points":[["From the quote","The quote number is shown and the services are carried over as they were accepted."],["Deposit deducted","The deposit invoice and the VAT already invoiced are taken off: your client sees what is left to pay."],["Notices in place","Service date, due date, nature of the transaction and the workshop’s identifiers appear on the invoice."],["Frozen at issue","Numbered, archivable and entered in the workshop’s ledger; a mistake is corrected with a credit note."]],"alt":"Sample final invoice produced with Fine Bindery: issued from quote D-2026-014, binding and restoration services, total including VAT, invoiced deposit deducted with its VAT, net amount due, payment terms and legal notices.","caption":"A Fine Bindery final invoice, issued from the sample quote. Sample data; documents in French for now."},
     steps: [
       { title: "You write the quote", body: "You prepare a clear quote for each project, from your services and your books." },
       { title: "You invoice", body: "The accepted quote becomes an invoice; a credit note corrects it if the work changes." },
@@ -73,6 +74,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       note: "Illustration du principe, pas un document réel.",
     },
     howEyebrow: "Comment ça marche", howTitle: "Trois étapes, du devis au règlement.",
+    invoiceShowcase: {"title":"La facture suit le devis, sans ressaisie.","points":[["Issue du devis","Le numéro du devis est rappelé, les prestations reprises telles qu’elles ont été acceptées."],["Acompte déduit","La facture d’acompte et sa TVA déjà facturée sont retranchées : votre client voit ce qui reste à payer."],["Mentions en place","Date de prestation, échéance, nature de l’opération et identifiants de l’atelier figurent sur la facture."],["Figée à l’émission","Numérotée, archivable et inscrite au journal de l’atelier ; une erreur se corrige par un avoir."]],"alt":"Exemple de facture de solde produite avec Fine Bindery : issue du devis D-2026-014, prestations de reliure et de restauration, total TTC, acompte facturé déduit avec sa TVA, net à payer, conditions de paiement et mentions réglementaires.","caption":"Une facture de solde Fine Bindery, issue du devis d’exemple. Données fictives."},
     steps: [
       { title: "Vous faites le devis", body: "Vous préparez un devis clair pour chaque projet, à partir de vos prestations et de vos ouvrages." },
       { title: "Vous facturez", body: "Le devis accepté devient une facture ; un avoir corrige si le travail change." },
@@ -119,6 +121,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       note: "Veranschaulichung des Prinzips, kein echtes Dokument.",
     },
     howEyebrow: "So funktioniert es", howTitle: "Drei Schritte, vom Angebot zur Zahlung.",
+    invoiceShowcase: {"title":"Die Rechnung folgt dem Angebot, ohne erneute Eingabe.","points":[["Aus dem Angebot","Die Angebotsnummer wird genannt, die Leistungen werden so übernommen, wie sie angenommen wurden."],["Anzahlung abgezogen","Die Anzahlungsrechnung und die bereits berechnete MwSt. werden abgezogen: Ihr Kunde sieht, was noch zu zahlen ist."],["Angaben vollständig","Leistungsdatum, Fälligkeit, Art des Umsatzes und die Kennungen der Werkstatt stehen auf der Rechnung."],["Bei Ausstellung festgeschrieben","Nummeriert, archivierbar und im Journal der Werkstatt erfasst; ein Fehler wird mit einer Gutschrift korrigiert."]],"alt":"Beispiel einer Schlussrechnung aus Fine Bindery: aus dem Angebot D-2026-014, Einband- und Restaurierungsleistungen, Gesamtbetrag inkl. MwSt., abgezogene Anzahlung mit ihrer MwSt., Zahlbetrag, Zahlungsbedingungen und Pflichtangaben.","caption":"Eine Schlussrechnung aus Fine Bindery, aus dem Beispielangebot. Fiktive Daten; Dokumente vorerst auf Französisch."},
     steps: [
       { title: "Sie erstellen das Angebot", body: "Sie bereiten für jedes Projekt ein klares Angebot vor, aus Ihren Leistungen und Ihren Büchern." },
       { title: "Sie schreiben die Rechnung", body: "Das angenommene Angebot wird zur Rechnung; eine Gutschrift korrigiert, wenn sich die Arbeit ändert." },
@@ -165,6 +168,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       note: "Illustrazione del principio, non un documento reale.",
     },
     howEyebrow: "Come funziona", howTitle: "Tre passaggi, dal preventivo al pagamento.",
+    invoiceShowcase: {"title":"La fattura segue il preventivo, senza ridigitare nulla.","points":[["Dal preventivo","Il numero del preventivo è richiamato, le prestazioni riprese così come sono state accettate."],["Acconto detratto","La fattura di acconto e l’IVA già fatturata vengono sottratte: il cliente vede ciò che resta da pagare."],["Indicazioni presenti","Data della prestazione, scadenza, natura dell’operazione e identificativi del laboratorio compaiono sulla fattura."],["Fissata all’emissione","Numerata, archiviabile e registrata nel registro del laboratorio; un errore si corregge con una nota di credito."]],"alt":"Esempio di fattura di saldo prodotta con Fine Bindery: emessa dal preventivo D-2026-014, lavori di legatura e restauro, totale IVA inclusa, acconto fatturato detratto con la sua IVA, netto da pagare, condizioni di pagamento e indicazioni obbligatorie.","caption":"Una fattura di saldo Fine Bindery, emessa dal preventivo di esempio. Dati fittizi; documenti per ora in francese."},
     steps: [
       { title: "Fate il preventivo", body: "Preparate un preventivo chiaro per ogni progetto, a partire dalle vostre prestazioni e dai vostri volumi." },
       { title: "Fatturate", body: "Il preventivo accettato diventa una fattura; una nota di credito corregge se il lavoro cambia." },
@@ -211,6 +215,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
       note: "Ilustración del principio, no un documento real.",
     },
     howEyebrow: "Cómo funciona", howTitle: "Tres pasos, del presupuesto al cobro.",
+    invoiceShowcase: {"title":"La factura sigue al presupuesto, sin volver a teclear.","points":[["Del presupuesto","Se indica el número del presupuesto y los trabajos se recogen tal como fueron aceptados."],["Anticipo descontado","La factura de anticipo y el IVA ya facturado se restan: su cliente ve lo que queda por pagar."],["Menciones en su sitio","Fecha de la prestación, vencimiento, naturaleza de la operación e identificadores del taller figuran en la factura."],["Fijada al emitirse","Numerada, archivable y registrada en el diario del taller; un error se corrige con un abono."]],"alt":"Ejemplo de factura de saldo generada con Fine Bindery: emitida a partir del presupuesto D-2026-014, trabajos de encuadernación y restauración, total con IVA, anticipo facturado descontado con su IVA, neto a pagar, condiciones de pago y menciones obligatorias.","caption":"Una factura de saldo de Fine Bindery, emitida a partir del presupuesto de ejemplo. Datos ficticios; documentos en francés por ahora."},
     steps: [
       { title: "Usted hace el presupuesto", body: "Prepara un presupuesto claro para cada proyecto, a partir de sus servicios y de sus obras." },
       { title: "Usted factura", body: "El presupuesto aceptado se convierte en factura; un abono corrige si el trabajo cambia." },

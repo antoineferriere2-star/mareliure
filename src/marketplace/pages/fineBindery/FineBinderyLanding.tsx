@@ -5,6 +5,7 @@ import { FineBinderyFooter, FineBinderyHeader, FineBinderySignupCta } from "./Fi
 import { fineBinderyCopy } from "@/marketplace/i18n/fineBinderyCopy";
 import { ENGINE_LOCALE, type FineBinderyLocale } from "@/marketplace/i18n/fineBinderyLocale";
 import { useFineBinderyDocumentLocale } from "@/marketplace/i18n/FineBinderyLanguageSwitch";
+import { InvoiceShowcase } from "@/marketplace/pages/landing/InvoiceShowcase";
 
 type Copy = ReturnType<typeof fineBinderyCopy>;
 
@@ -77,6 +78,7 @@ function HowItWorks({ copy }: { copy: Copy }) {
   return <section id="how-it-works" className="scroll-mt-32"><div className={`${SHELL} py-section-sm sm:py-section`}>
     <SectionHead folio="II" eyebrow={copy.home.howEyebrow} title={copy.home.howTitle} />
     <ol className="mt-12 grid gap-10 sm:grid-cols-3 sm:gap-8 lg:mt-16 lg:gap-12">{copy.home.steps.map((step, index) => <li key={step.title}><span className="mr-display text-[2.75rem] leading-none text-mr-bordeaux sm:text-[3.25rem]">{index + 1}</span><h3 className="mr-title mt-5 text-[1.5rem] text-mr-ink sm:text-[1.625rem]">{step.title}</h3><p className="mr-body mt-3 max-w-[24rem]">{step.body}</p></li>)}</ol>
+    <InvoiceShowcase copy={copy.home.invoiceShowcase} />
   </div></section>;
 }
 
