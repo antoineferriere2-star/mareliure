@@ -260,6 +260,24 @@ describe("accueil et tarifs Ma Reliure — produit montré, prix déclaré (16 d
   });
 });
 
+describe("/tarifs : questions sur l'abonnement (20 décembre 2026)", () => {
+  it("affichées sur la page et déclarées en FAQPage, avec le lien vers les conditions ateliers", () => {
+    expect(read("src/marketplace/pages/TarifsPage.tsx")).toContain("RELIEUR_PRICING_FAQ.map(");
+    expect(read("src/marketplace/pages/TarifsPage.tsx")).toContain('href="/conditions-ateliers"');
+    expect(read("src/routes/tarifs.tsx")).toContain("faqPageSchema(RELIEUR_PRICING_FAQ)");
+  });
+
+  it("reprend les montants et la règle de résiliation des conditions ateliers", async () => {
+    const { RELIEUR_PRICING_FAQ } = await import("./relieurContent");
+    const text = RELIEUR_PRICING_FAQ.map((item) => item.answer).join(" ");
+    expect(text).toContain("19,90 € HT par mois");
+    expect(text).toContain("23,88 € TTC par mois");
+    expect(text).toContain("14 jours, sans carte bancaire");
+    expect(text).toContain("la résiliation prend effet à la fin de la période en cours");
+    expect(text).not.toMatch(/conforme|certifi/i);
+  });
+});
+
 describe("facture de solde d'exemple (20 décembre 2026)", () => {
   it("les deux tailles existent et les deux accueils l'affichent", async () => {
     const { INVOICE_SHOWCASE_IMAGE } = await import("./InvoiceShowcase");
