@@ -116,6 +116,37 @@ export const RELIEUR_PRICING = {
   ],
 } as const;
 
+/**
+ * Questions sur l'abonnement, page /tarifs. Chaque réponse reprend les conditions ateliers
+ * (version du 6 décembre 2026, /conditions-ateliers) : n'en changer une qu'avec elles.
+ */
+export const RELIEUR_PRICING_FAQ = [
+  {
+    question: "Combien coûte l’abonnement, TVA comprise ?",
+    answer: "19,90 € HT par mois, page atelier comprise. Pour un atelier établi en France métropolitaine, la TVA de 20 % s’ajoute, soit 23,88 € TTC par mois.",
+  },
+  {
+    question: "Comment se passe l’essai ?",
+    answer: "L’essai est gratuit pendant 14 jours, sans carte bancaire.",
+  },
+  {
+    question: "Puis-je arrêter quand je veux ?",
+    answer: "Oui. L’abonnement se renouvelle chaque mois, sans engagement ; la résiliation prend effet à la fin de la période en cours.",
+  },
+  {
+    question: "Que deviennent mes devis et mes factures si j’arrête ?",
+    answer: "La création de devis et de factures et la publication de votre page s’arrêtent. Les documents déjà émis restent consultables et téléchargeables.",
+  },
+  {
+    question: "Ma Reliure prend-il une part de mes ventes ?",
+    answer: "Non. Ma Reliure n’encaisse aucun paiement de vos clients et ne prélève aucun frais sur vos ventes : vous payez l’abonnement, rien d’autre.",
+  },
+  {
+    question: "Et la facturation électronique obligatoire ?",
+    answer: "Vos factures et vos avoirs sont conservés sous une forme figée, avec un journal d’émission. L’émission par une plateforme agréée, obligatoire pour les petites entreprises à partir du 1er septembre 2027, sera proposée dans l’outil ; d’ici là, vous restez responsable de vos obligations déclaratives.",
+  },
+] as const;
+
 export const RELIEUR_FAQ = [
   {
     question: "Ma Reliure encaisse-t-il les paiements de mes clients ?",

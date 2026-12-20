@@ -7,7 +7,7 @@
  */
 import { LandingFooter, LandingHeader, SHELL, WORKSHOP_SIGNUP_HREF, WORKSHOP_SIGNUP_LABEL } from "./landing/LandingChrome";
 import { ActionLink } from "./landing/actions";
-import { RELIEUR_PRICING } from "./landing/relieurContent";
+import { RELIEUR_PRICING, RELIEUR_PRICING_FAQ } from "./landing/relieurContent";
 
 export function TarifsPage() {
   return (
@@ -25,6 +25,25 @@ export function TarifsPage() {
         <div className="mt-10">
           <ActionLink href={WORKSHOP_SIGNUP_HREF}>{WORKSHOP_SIGNUP_LABEL}</ActionLink>
         </div>
+        <section aria-labelledby="tarifs-questions" className="mt-16 max-w-[46rem] border-t border-mr-rule pt-12 sm:mt-20">
+          <h2 id="tarifs-questions" className="mr-title text-[1.5rem] text-mr-ink sm:text-[1.75rem]">Questions sur l’abonnement</h2>
+          <div className="mt-6 divide-y divide-mr-rule-strong border-y border-mr-rule-strong">
+            {RELIEUR_PRICING_FAQ.map((item) => (
+              <details key={item.question} className="group py-5">
+                <summary className="mr-body flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-semibold text-mr-ink [&::-webkit-details-marker]:hidden">
+                  {item.question}
+                  <span aria-hidden="true" className="text-mr-bordeaux transition-transform group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mr-body mt-3 max-w-[38rem]">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mr-small mt-6 text-mr-muted">
+            Le détail figure dans les <a className="underline underline-offset-4 hover:text-mr-bordeaux" href="/conditions-ateliers">conditions ateliers</a>.
+          </p>
+        </section>
       </main>
       <LandingFooter />
     </div>
