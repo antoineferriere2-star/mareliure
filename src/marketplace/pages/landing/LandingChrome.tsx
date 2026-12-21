@@ -169,6 +169,8 @@ export const FEATURES_ANCHOR = "fonctionnalites";
 export const FAQ_ANCHOR = "faq";
 /** Bouton principal : on ne « démarre » plus un projet, on crée son compte atelier. */
 export const WORKSHOP_SIGNUP_LABEL = "Créer mon compte atelier";
+/** Le même bouton sur petit écran : l’essai de 14 jours, sans carte bancaire. */
+export const WORKSHOP_SIGNUP_SHORT_LABEL = "Essai gratuit";
 export const WORKSHOP_SIGNUP_HREF = "/auth?space=atelier&mode=inscription";
 
 const NAV = [
@@ -224,56 +226,69 @@ export function LandingHeader({ workshop = false, cta = true }: { workshop?: boo
   // écartées au calcul par viewBrand. Une page ne doit pas appeler usePageViewTracking en plus.
   usePageViewTracking();
   return (
-    <header className="sticky top-0 z-40 border-b border-mr-rule/70 bg-mr-paper">
-      <SkipLink label="Aller au contenu" />
-      <div className="mx-auto flex max-w-[78rem] items-center justify-between gap-6 px-5 py-3 sm:px-8 lg:py-5">
-        {/* Absolu pour la même raison que les ancres : depuis /tarifs, `#top`
+    <>
+      <header className="sticky top-0 z-40 border-b border-mr-rule/70 bg-mr-paper">
+        <SkipLink label="Aller au contenu" />
+        <div className="mx-auto flex max-w-[78rem] items-center justify-between gap-6 px-5 py-3 sm:px-8 lg:py-5">
+          {/* Absolu pour la même raison que les ancres : depuis /tarifs, `#top`
             ne ramènerait pas à l'accueil, il ne ferait rien. */}
-        <a
-          href={`${LANDING_PATH}#top`}
-          className="shrink-0"
-          aria-label={`${MARELIURE_BRAND} — accueil`}
-        >
-          <Wordmark />
-        </a>
+          <a
+            href={`${LANDING_PATH}#top`}
+            className="shrink-0"
+            aria-label={`${MARELIURE_BRAND} — accueil`}
+          >
+            <Wordmark />
+          </a>
 
-        <nav aria-label="Navigation principale" className="hidden lg:block">
-          <ul className="flex items-center gap-9">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  className="mr-tap mr-small text-mr-graphite underline-offset-[6px] transition-colors hover:text-mr-ink hover:underline"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          <nav aria-label="Navigation principale" className="hidden lg:block">
+            <ul className="flex items-center gap-9">
+              {NAV.map((item) => (
+                <li key={item.href}>
+                  <a
+                    href={item.href}
+                    className="mr-tap mr-small text-mr-graphite underline-offset-[6px] transition-colors hover:text-mr-ink hover:underline"
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-        <div className="flex items-center gap-4 sm:gap-5">
-          {/* Hors du <nav> repliable : contrairement aux ancres de la
+          <div className="flex items-center gap-4 sm:gap-5">
+            {/* Hors du <nav> repliable : contrairement aux ancres de la
               landing, retrouver son espace doit rester possible même sur
               mobile — c'est le seul chemin vers /auth depuis le site public.
               `<a href>`, pas `<Link to>`, comme le reste de la navigation
               secondaire de ce fichier (NAV, SERVICE_LINKS) : landingHonesty.test.ts
               garde `/m/$publicToken` comme seule porte *typée* de la landing —
               une page d'accès au compte n'est pas une seconde Mission. */}
-          {/* Masqué par son conteneur : `.mr-tap` impose `display` et l'emporterait sur `hidden`. */}
-          <span className="hidden lg:inline">
-            <a href="/auth" className={HEADER_LINK}>
-              Se connecter
-            </a>
-          </span>
-          {!cta ? null : (
-            <a href={WORKSHOP_SIGNUP_HREF} className={actionClass("primary", "compact")}>
-              {WORKSHOP_SIGNUP_LABEL}
-            </a>
-          )}
+            {/* Masqué par son conteneur : `.mr-tap` impose `display` et l'emporterait sur `hidden`. */}
+            <span className="hidden lg:inline">
+              <a href="/auth" className={HEADER_LINK}>
+                Se connecter
+              </a>
+            </span>
+            {!cta ? null : (
+              // Sur mobile, le libellé complet passait sur deux lignes et l’en-tête collant
+              // montait à 129 px (16 % de l’écran) : un libellé court, sur une ligne (21/12/2026).
+              <a
+                href={WORKSHOP_SIGNUP_HREF}
+                className={`${actionClass("primary", "compact")} whitespace-nowrap`}
+              >
+                <span className="sm:hidden">{WORKSHOP_SIGNUP_SHORT_LABEL}</span>
+                <span className="hidden sm:inline">{WORKSHOP_SIGNUP_LABEL}</span>
+              </a>
+            )}
+          </div>
         </div>
-      </div>
-      <nav aria-label="Navigation mobile" className="border-t border-mr-rule/70 lg:hidden">
+      </header>
+      {/* Hors de l’en-tête collant : sur mobile, elle défile avec la page au lieu de garder
+        un second bandeau à l’écran (21/12/2026). */}
+      <nav
+        aria-label="Navigation mobile"
+        className="border-b border-mr-rule/70 bg-mr-paper lg:hidden"
+      >
         <div className="mx-auto flex max-w-[78rem] items-center justify-between gap-6 px-5 py-1 sm:px-8">
           <a href="/demonstration" className={HEADER_LINK}>
             Démonstration
@@ -286,7 +301,7 @@ export function LandingHeader({ workshop = false, cta = true }: { workshop?: boo
           </a>
         </div>
       </nav>
-    </header>
+    </>
   );
 }
 
@@ -378,7 +393,8 @@ export function LandingFooter() {
         </div>
 
         <p className="mr-small mt-14 border-t border-mr-rule pt-8 text-mr-graphite">
-          {MARELIURE_BRAND} — le logiciel de devis et factures des relieurs et ateliers de restauration.
+          {MARELIURE_BRAND} — le logiciel de devis et factures des relieurs et ateliers de
+          restauration.
         </p>
       </div>
     </footer>

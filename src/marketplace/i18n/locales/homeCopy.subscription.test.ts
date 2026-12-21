@@ -15,3 +15,9 @@ describe("FAQ Fine Bindery : arrêter l'abonnement", () => {
     expect(answers.some((answer) => DOCUMENTS_KEPT[locale].test(answer))).toBe(true);
   });
 });
+
+describe("titre allemand sur mobile (21 décembre 2026)", () => {
+  it("porte une césure explicite dans le mot composé qui débordait", () => {
+    expect(FINE_BINDERY_HOME.de.title).toContain("Restaurierungs\u00ADwerkstätten");
+  });
+});
