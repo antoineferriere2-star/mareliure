@@ -111,7 +111,11 @@ describe("lot 2 — filet, entête mobile, contrastes", () => {
   it("propose Tarifs et l'accès au compte dans l'entête mobile", () => {
     const CHROME = read("src/marketplace/pages/landing/LandingChrome.tsx");
     const mobileNav = CHROME.slice(CHROME.indexOf('aria-label="Navigation mobile"'));
-    expect(mobileNav).toContain('className="border-t border-mr-rule/70 lg:hidden"');
+    expect(mobileNav).toContain('className="border-b border-mr-rule/70 bg-mr-paper lg:hidden"');
+    // Hors de l’en-tête collant depuis le 21/12/2026 : sur mobile, elle défile avec la page
+    // et l’en-tête collant tombe de 129 à 69 px, avec un bouton court sur une ligne.
+    expect(CHROME.indexOf("</header>")).toBeLessThan(CHROME.indexOf('aria-label="Navigation mobile"'));
+    expect(CHROME).toContain('<span className="sm:hidden">{WORKSHOP_SIGNUP_SHORT_LABEL}</span>');
     expect(mobileNav.slice(0, 600)).toContain('href="/tarifs"');
     expect(mobileNav.slice(0, 600)).toContain('href="/auth"');
   });

@@ -589,6 +589,19 @@
   font-weight: 350;
   text-wrap: balance;
 }
+/* Les mots composés allemands (« Restaurierungswerkstätten ») ne tenaient pas
+   sur un mobile à la taille d’affichage : la page /de débordait de 44 px
+   (constaté le 21/12/2026). Le titre porte une césure explicite (\u00AD dans
+   homeCopy.ts) ; ici, la césure automatique en allemand quand le navigateur a
+   son dictionnaire, et la coupure d’un mot trop long en dernier recours. */
+.fb-site .mr-display,
+.fb-site .mr-title {
+  overflow-wrap: anywhere;
+}
+.fb-site .mr-display:lang(de),
+.fb-site .mr-title:lang(de) {
+  hyphens: auto;
+}
 .fb-site .mr-eyebrow {
   letter-spacing: 0.18em;
 }

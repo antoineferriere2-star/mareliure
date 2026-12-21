@@ -111,7 +111,7 @@ export const FINE_BINDERY_HOME: Record<"en" | "fr" | "de" | "it" | "es", FineBin
   },
   de: {
     eyebrow: "Software für Angebote und Rechnungen",
-    title: "Die Software für Angebote und Rechnungen von Buchbindern und Restaurierungswerkstätten.",
+    title: "Die Software für Angebote und Rechnungen von Buchbindern und Restaurierungs\u00ADwerkstätten.",
     lead: "Erstellen Sie Ihre Angebote, machen Sie daraus Rechnungen und verfolgen Sie die Zahlungen – an einem Ort. Ihre Kunden können Ihnen außerdem über einen Link schreiben: Die Anfrage kommt bereits strukturiert an, bereit zum Kalkulieren.",
     secondary: "So funktioniert es",
     proof: ["Nummerierte Angebote und Rechnungen","Gutschriften und Zahlungen im Blick","Ihre Kunden bleiben Ihre Kunden"],
