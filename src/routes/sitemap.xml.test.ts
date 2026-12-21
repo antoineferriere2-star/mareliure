@@ -36,6 +36,7 @@ describe("sitemapFor", () => {
       "/",
       "/tarifs",
       "/demonstration",
+      "/facture-electronique",
       "/candidature-atelier",
       "/mentions-legales",
       "/confidentialite",

@@ -308,6 +308,7 @@ const SERVICE_LINKS = [
   { href: `${LANDING_PATH}#${FEATURES_ANCHOR}`, label: "Fonctionnalités" },
   { href: "/demonstration", label: "Démonstration" },
   { href: "/tarifs", label: "Tarifs" },
+  { href: "/facture-electronique", label: "Facture électronique" },
   { href: `${LANDING_PATH}#${FAQ_ANCHOR}`, label: "FAQ" },
   { href: WORKSHOP_SIGNUP_HREF, label: WORKSHOP_SIGNUP_LABEL },
 ] as const;
